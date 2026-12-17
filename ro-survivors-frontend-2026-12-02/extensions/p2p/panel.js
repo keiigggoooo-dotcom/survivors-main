@@ -2,6 +2,9 @@ import { createRoom, MAX_PLAYERS } from "./room.js";
 import { createClient } from "./client.js";
 import { createTransport } from "./transport.js";
 
+const SUPABASE_URL = "https://cfpdporfialegbxqtmxp.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_CCPd95HUlCRFRUy5hantWA_RPnHqjcJ";
+
 export function createPanel(entry) {
   const css = document.createElement("link");
   css.rel = "stylesheet";
@@ -34,6 +37,11 @@ export function createPanel(entry) {
   document.body.append(dialog);
   const get = key => dialog.querySelector("#p2p-" + key);
   let room, client, pending, joining, plazaButton, disposed = false;
+  let realtimeClient, realtimeChannel, realtimeRole = null, hostOffer = null, realtimeOfferHostId = null;
+  const hostSessionId = crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
+  const guestSessionId = crypto.randomUUID?.() ?? Math.random().toString(36).slice(2);
+  const pendingGuests = new Set();
+  let handledOffer = null;
   const peers = new Set();
   const randomRoomNumber = () => String(Math.floor(Math.random() * 10000)).padStart(4, "0");
   const validRoomNumber = value => /^\d{4}$/.test(value);
@@ -66,8 +74,11 @@ export function createPanel(entry) {
     clear();
     update();
   }
-  function shutdown() {
+  async function shutdown() {
     cancel();
+    if (realtimeChannel && realtimeClient) await realtimeClient.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+    realtimeRole = null;
     const previous = client;
     client = null;
     room?.close();
@@ -81,13 +92,63 @@ export function createPanel(entry) {
     update();
     get("output").hidden = true;
     get("join-room").hidden = !joining;
-    get("input").hidden = false;
+    get("input").hidden = joining;
     get("input").querySelector("span").textContent = joining ? "貼上房主的邀請碼" : "貼上朋友的回應碼";
     get("next").hidden = false;
     get("next").disabled = false;
-    get("next").textContent = joining ? "產生回應碼" : "連線";
+    get("next").textContent = joining ? "加入房間" : "連線";
   }
-  async function generate(guest) {
+  async function broadcastSignal(payload) {
+    if (!realtimeChannel) return false;
+    return (await realtimeChannel.send({ type: "broadcast", event: "p2p", payload })) !== "timed out";
+  }
+  async function acceptRealtimeAnswer(answer, target) {
+    if (target !== hostSessionId || !pending) return;
+    try {
+      await pending.accept(answer);
+    } catch (error) {
+      note(error.message);
+    }
+  }
+  async function joinFromRealtimeOffer(offer, target) {
+    if (target !== guestSessionId || handledOffer === offer) return;
+    handledOffer = offer;
+    await generate(true, offer, true);
+  }
+  function realtimeHandler(payload) {
+    if (!payload || typeof payload !== "object") return;
+    if (realtimeRole === "host") {
+      if (payload.type === "join" && payload.guestId) {
+        pendingGuests.add(payload.guestId);
+        if (hostOffer) void broadcastSignal({ type: "offer", code: hostOffer, target: payload.guestId, hostId: hostSessionId });
+      } else if (payload.type === "answer" && payload.target === hostSessionId) {
+        void acceptRealtimeAnswer(payload.code, payload.target);
+      }
+    } else if (realtimeRole === "guest" && payload.type === "offer" && payload.target === guestSessionId) {
+      realtimeOfferHostId = payload.hostId;
+      void joinFromRealtimeOffer(payload.code, payload.target);
+    }
+  }
+  async function openRealtime(roomNumber, role) {
+    if (!realtimeClient) {
+      const { createClient: createSupabaseClient } = await import("../../vendor/supabase-client.js");
+      realtimeClient = createSupabaseClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        realtime: { heartbeatIntervalMs: 20000 },
+      });
+    }
+    if (realtimeChannel) await realtimeClient.removeChannel(realtimeChannel);
+    realtimeRole = role;
+    realtimeChannel = realtimeClient.channel(`p2p-room:${roomNumber}`, { config: { broadcast: { ack: true, self: false } } });
+    realtimeChannel.on("broadcast", { event: "p2p" }, ({ payload }) => realtimeHandler(payload));
+    await new Promise((resolve, reject) => {
+      realtimeChannel.subscribe(status => {
+        if (status === "SUBSCRIBED") resolve();
+        else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) reject(Error("無法連線房號頻道，請檢查網路或 Supabase 設定。"));
+      });
+    });
+  }
+  async function generate(guest, offerCode = null, automatic = false) {
     if (pending) return;
     const roomNumber = (guest ? get("room-join-input").value : get("room-host-input").value).trim();
     if (!validRoomNumber(roomNumber)) {
@@ -134,29 +195,69 @@ export function createPanel(entry) {
       });
       pending = transport;
       showExchange();
-      get("next").disabled = true;
+      get("next").disabled = automatic;
       note("正在取得連線位址…");
-      const code = await transport.generate(guest ? get("paste").value : undefined, roomNumber);
+      const code = await transport.generate(guest ? (automatic ? offerCode : get("paste").value) : undefined, roomNumber);
       if (pending !== transport) return;
       get("paste").value = "";
       get("code").value = code;
       get("room-number").textContent = roomNumber;
       get("output").hidden = false;
-      get("input").hidden = get("next").hidden = guest;
+      get("input").hidden = get("next").hidden = guest && automatic;
       get("next").disabled = false;
-      note(guest ? "請將回應碼傳回房主，並保持視窗開啟。" : "請將邀請碼傳給一位朋友，在兩分鐘內完成連線。");
+      if (automatic && realtimeChannel) {
+        if (guest) {
+          await broadcastSignal({ type: "answer", code, target: realtimeOfferHostId, guestId: guestSessionId });
+          note("已自動回傳回應碼，正在等待房主連線。");
+        } else {
+          hostOffer = code;
+          for (const guestId of pendingGuests) {
+            await broadcastSignal({ type: "offer", code, target: guestId, hostId: hostSessionId });
+          }
+          note("房號已建立，朋友加入後會自動交換連線碼。");
+        }
+      } else {
+        note(guest ? "請將回應碼傳回房主，並保持視窗開啟。" : "請將邀請碼傳給一位朋友，在兩分鐘內完成連線。");
+      }
     } catch (error) {
       if (transport && pending !== transport) return;
       cancel();
       note(error.message);
     }
   }
-  get("host").onclick = () => generate(false);
+  get("host").onclick = async () => {
+    const roomNumber = get("room-host-input").value.trim();
+    if (!validRoomNumber(roomNumber)) {
+      note("房號格式不符：請輸入剛好 4 位數字（例如 0042 或 9999）。");
+      get("room-host-input").focus();
+      return;
+    }
+    try {
+      await openRealtime(roomNumber, "host");
+      await generate(false, null, true);
+    } catch (error) {
+      note(error.message);
+    }
+  };
   get("join").onclick = () => {
     joining = true; note(""); showExchange(); get("room-join-input").focus();
   };
   get("next").onclick = async () => {
-    if (joining) return generate(true);
+    if (joining) {
+      const roomNumber = get("room-join-input").value.trim();
+      if (!validRoomNumber(roomNumber)) {
+        note("房號格式不符：請輸入剛好 4 位數字（例如 0042 或 9999）。");
+        get("room-join-input").focus();
+        return;
+      }
+      try {
+        await openRealtime(roomNumber, "guest");
+        get("next").disabled = true;
+        note("已加入房號頻道，正在等待房主連線碼…");
+        await broadcastSignal({ type: "join", guestId: guestSessionId });
+      } catch (error) { note(error.message); }
+      return;
+    }
     const current = pending;
     get("next").disabled = true;
     note("等待連線…");
