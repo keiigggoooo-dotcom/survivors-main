@@ -19,6 +19,11 @@
 #ro-private-plaza section { padding: 14px 18px 18px; }
 #ro-private-plaza p { margin: 0 0 12px; }
 #ro-private-plaza label { display: block; margin: 10px 0; font-weight: 600; }
+#ro-private-plaza input[type="text"] {
+  display: block; width: 8em; box-sizing: border-box; border-radius: 6px;
+  padding: 7px 8px; margin: 5px 0; border: 1px solid #90a5c4; background: white; color: #1f345a;
+  font: 18px/1.4 monospace; letter-spacing: .2em;
+}
 #ro-private-plaza textarea {
   display: block; width: 100%; box-sizing: border-box; border-radius: 6px;
   padding: 8px; margin: 5px 0; border: 1px solid #90a5c4; background: white; color: #1f345a;

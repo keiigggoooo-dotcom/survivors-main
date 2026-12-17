@@ -18,10 +18,13 @@ export function createPanel(entry) {
     '<div id="p2p-form">',
     '<p>房主與每位朋友透過私訊交換一次連線碼。</p>',
     '<small id="p2p-warning">⚠️ P2P 直連可能讓對方取得你的 IP，請只與信任的朋友連線。</small>',
+    '<label id="p2p-host-room">房號（4 位數字）<input id="p2p-room-host-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}" /></label>',
     '<div class="actions"><button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning">產生邀請碼</button><button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning">加入朋友房間</button></div>',
     '</div>',
     '<div id="p2p-exchange" hidden>',
-    '<label id="p2p-output">將這串代碼傳給朋友<textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy">複製連線碼</button></label>',
+    '<label id="p2p-output">房號 <strong id="p2p-room-number"></strong><button class="ro-btn small" id="p2p-copy-room">複製房號</button></label>',
+    '<label>將這串代碼傳給朋友<textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy">複製連線碼</button></label>',
+    '<label id="p2p-join-room">加入房號（4 位數字）<input id="p2p-room-join-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}" /></label>',
     '<label id="p2p-input"><span></span><textarea id="p2p-paste" rows="3" maxlength="1504" spellcheck="false" autocomplete="off"></textarea></label>',
     '<div class="actions"><button class="ro-btn primary" id="p2p-next"></button><button class="ro-btn" id="p2p-cancel">取消</button></div></div>',
     '<p id="p2p-note" aria-live="polite"></p>',
@@ -32,6 +35,9 @@ export function createPanel(entry) {
   const get = key => dialog.querySelector("#p2p-" + key);
   let room, client, pending, joining, plazaButton, disposed = false;
   const peers = new Set();
+  const randomRoomNumber = () => String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+  const validRoomNumber = value => /^\d{4}$/.test(value);
+  get("room-host-input").value = randomRoomNumber();
   const note = text => { get("note").textContent = text; };
   const notify = text => { note(text); if (!dialog.open) dialog.showModal(); };
   function update() {
@@ -74,6 +80,7 @@ export function createPanel(entry) {
   function showExchange() {
     update();
     get("output").hidden = true;
+    get("join-room").hidden = !joining;
     get("input").hidden = false;
     get("input").querySelector("span").textContent = joining ? "貼上房主的邀請碼" : "貼上朋友的回應碼";
     get("next").hidden = false;
@@ -82,6 +89,12 @@ export function createPanel(entry) {
   }
   async function generate(guest) {
     if (pending) return;
+    const roomNumber = (guest ? get("room-join-input").value : get("room-host-input").value).trim();
+    if (!validRoomNumber(roomNumber)) {
+      note("房號格式不符：請輸入剛好 4 位數字（例如 0042 或 9999）。");
+      (guest ? get("room-join-input") : get("room-host-input")).focus();
+      return;
+    }
     let transport;
     try {
       if (!globalThis.RTCPeerConnection || !crypto.subtle) throw Error("請使用支援 WebRTC 的瀏覽器，並透過 HTTPS 或本機開啟。");
@@ -123,10 +136,11 @@ export function createPanel(entry) {
       showExchange();
       get("next").disabled = true;
       note("正在取得連線位址…");
-      const code = await transport.generate(guest ? get("paste").value : undefined);
+      const code = await transport.generate(guest ? get("paste").value : undefined, roomNumber);
       if (pending !== transport) return;
       get("paste").value = "";
       get("code").value = code;
+      get("room-number").textContent = roomNumber;
       get("output").hidden = false;
       get("input").hidden = get("next").hidden = guest;
       get("next").disabled = false;
@@ -139,7 +153,7 @@ export function createPanel(entry) {
   }
   get("host").onclick = () => generate(false);
   get("join").onclick = () => {
-    joining = true; note(""); showExchange(); get("paste").focus();
+    joining = true; note(""); showExchange(); get("room-join-input").focus();
   };
   get("next").onclick = async () => {
     if (joining) return generate(true);
@@ -152,6 +166,10 @@ export function createPanel(entry) {
   get("copy").onclick = async () => {
     try { await navigator.clipboard.writeText(get("code").value); note("已複製。請私下傳送，等待連線時保持視窗開啟。"); }
     catch { get("code").select(); note("請手動複製已選取的代碼。"); }
+  };
+  get("copy-room").onclick = async () => {
+    try { await navigator.clipboard.writeText(get("room-number").textContent); note("已複製房號。"); }
+    catch { note("請手動複製顯示的房號。"); }
   };
   get("cancel").onclick = () => { cancel(); note(""); };
   get("close").onclick = get("done").onclick = () => dialog.close();
