@@ -1,0 +1,13 @@
+/ro-survivors-frontend-2026-12-02.zip
+.DS_Store
+node_modules/
+server/.env
+server/.env.*
+server/.secrets/
+test-results/
+__pycache__/
+/.impeccable/review/
+
+/rust/collision/target/
+/server/game-guard/*.env
+/server/game-guard/.env*

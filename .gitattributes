@@ -1,0 +1,2 @@
+# Preserve whitespace inside generated JavaScript template literals.
+ro-survivors-frontend-2026-12-02/vendor/** linguist-vendored=true -whitespace

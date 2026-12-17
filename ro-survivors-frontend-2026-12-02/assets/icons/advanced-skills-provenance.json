@@ -1,0 +1,17 @@
+{
+  "hw_ganbantein": {
+    "source": "grf-content/data/data/texture/유저인터페이스/item/hw_ganbantein.bmp",
+    "sourceSha256": "b957dff70624911085744db58b96f54772678db8b28c691cee0071d9439aec8c",
+    "outputSha256": "ad99e2b4d3b929b23e8445f5a5f5c55fb07a6d0462410786f0dd4de323863567"
+  },
+  "pf_mindbreaker": {
+    "source": "grf-content/data/data/texture/유저인터페이스/item/pf_mindbreaker.bmp",
+    "sourceSha256": "efe6f6ae8c51c29a759032be2901ebf926d039e35cab21d327416f15af8ec4f1",
+    "outputSha256": "55b87d1d8c2208a5e5d25a6b4c45c38df8b0aec8f001702851fa158cd3a100c5"
+  },
+  "am_spheremine": {
+    "source": "grf-content/data/data/texture/유저인터페이스/item/am_spheremine.bmp",
+    "sourceSha256": "c053dd2ec8411b3e866549c223234c7deac5ddc8e298f2863d35b0b428aab2d7",
+    "outputSha256": "aca9d8fbc4ef8d0d29bd9fc96a8640c73e1ed84d50f9d91d0bbeb593a907161d"
+  }
+}

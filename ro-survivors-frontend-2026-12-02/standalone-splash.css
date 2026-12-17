@@ -1,0 +1,248 @@
+/* The roster keeps the splash behind its transparent menu. Phone portrait
+   crops the same artwork separately to align the horizon with the sprites. */
+:root {
+  --entry-field: url("./assets/stages/prontera.jpg") 55% center / cover no-repeat;
+}
+
+#splash .sp-bg {
+  background: var(--entry-field);
+  filter: none;
+}
+
+/* The original blur mask and tower lighting only fit the Geffen artwork. */
+#splash .sp-bg::before {
+  content: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#splash .sp-veil,
+#splash.menu .sp-veil {
+  background: linear-gradient(transparent 56%, rgb(19 38 33 / 20%) 76%, rgb(19 38 33 / 48%));
+}
+
+/* Keep the existing logo and native RO windows. The second row gives the
+   latest release its own reading space without covering the play controls. */
+#splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) {
+  grid-template-rows: auto auto;
+  align-content: center;
+  row-gap: 24px;
+}
+
+#splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-logo {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  min-width: 0;
+}
+
+#splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-card {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+#sp-today {
+  position: relative;
+  z-index: 3;
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  min-width: 0;
+  color: var(--ro-text);
+}
+
+#sp-today[hidden],
+#sp-today [hidden],
+#splash:is(.menu, .sp-updating, .sp-checking) #sp-today {
+  display: none;
+}
+
+#splash:is(.menu, .leaving, .hidden, .sp-updating, .sp-checking) {
+  overflow: clip;
+}
+
+#sp-today .sp-today-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 14px;
+  color: var(--ro-blue-3);
+  background: linear-gradient(#e4ecff, #bdcff2);
+  text-shadow: none;
+}
+
+#sp-today .sp-today-heading::before {
+  flex: none;
+  margin-right: 0;
+  background: var(--ro-blue-2);
+  box-shadow: none;
+}
+
+#sp-today-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+#sp-today .sp-today-meta {
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#sp-today .sp-today-body {
+  box-sizing: border-box;
+  height: 216px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  color: var(--ro-text);
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+  touch-action: pan-y;
+}
+
+#sp-today .sp-today-state {
+  margin: 0;
+  color: var(--ro-blue-3);
+}
+
+#sp-today .sp-today-list {
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+#sp-today .sp-today-list li + li {
+  margin-top: 8px;
+}
+
+#sp-today .sp-today-list strong {
+  color: var(--ro-blue-3);
+  font-weight: 900;
+}
+
+#sp-today .sp-today-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--ro-line);
+  background: var(--ro-panel-2);
+}
+
+#sp-today-more {
+  min-height: 44px;
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+#sp-today-more:focus-visible,
+#sp-today .sp-today-body:focus-visible {
+  outline: 3px solid var(--ro-blue-2);
+  outline-offset: -3px;
+}
+
+/* Short viewports scroll the title screen rather than putting new content on
+   top of the existing copyright footer or the primary play controls. */
+@media (max-height: 800px) {
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) {
+    grid-template-rows: max-content max-content max-content;
+    align-content: start;
+    row-gap: 20px;
+    padding-top: max(64px, calc(env(safe-area-inset-top) + 48px));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-foot {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    padding: 0;
+  }
+
+  #sp-today .sp-today-body {
+    height: 208px;
+  }
+}
+
+/* DOM and focus order put play before the secondary news on narrow screens. */
+@media (max-width: 1000px) and (min-height: 561px) {
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: max(72px, calc(env(safe-area-inset-top) + 48px)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-logo {
+    align-self: center;
+    flex: none;
+  }
+
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-card,
+  #sp-today {
+    align-self: center;
+    flex: none;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-foot {
+    position: static;
+    flex: none;
+    width: 100%;
+    margin-top: 8px;
+    padding: 0;
+  }
+}
+
+@media (max-height: 560px) {
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) .sp-card {
+    align-self: start;
+    max-height: calc(100dvh - 88px);
+  }
+
+  #sp-today .sp-today-body {
+    height: 160px;
+  }
+}
+
+@media (max-height: 800px), (max-width: 1000px) {
+  #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) > :is(.sp-bg, .sp-veil, .sp-motes, #sp-parade, #sp-parade-fly) {
+    position: fixed;
+  }
+}
+
+/* Give occupied slots an explicit loading state on a cold connection. */
+#slots .slot canvas[aria-busy="true"] {
+  background: radial-gradient(circle, #839dcf 2px, transparent 3px) center / 10px 10px no-repeat,
+              radial-gradient(circle, #b2c5e7 2px, transparent 3px) calc(50% - 10px) center / 10px 10px no-repeat,
+              radial-gradient(circle, #6283bb 2px, transparent 3px) calc(50% + 10px) center / 10px 10px no-repeat;
+}
+#slots .slot canvas[data-pose="unavailable"] {
+  background: linear-gradient(45deg, transparent 45%, #839dcf 46% 54%, transparent 55%) center / 16px 16px no-repeat,
+              linear-gradient(-45deg, transparent 45%, #839dcf 46% 54%, transparent 55%) center / 16px 16px no-repeat;
+}

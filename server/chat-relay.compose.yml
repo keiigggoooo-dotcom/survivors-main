@@ -1,0 +1,23 @@
+services:
+  chat-relay:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile.chat-relay
+    restart: unless-stopped
+    environment:
+      CHAT_RELAY_KEY_FILE: /run/secrets/chat-relay-key
+    volumes:
+      - ${CHAT_RELAY_KEY_PATH:?Set the existing private key path}:/run/secrets/chat-relay-key:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    mem_limit: 256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'

@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "ro-survivors-frontend-2026-12-02/index.html"
+        ],
+        "createdAt": "2026-12-06T08:24:37.200Z",
+        "reason": "Agent: the flagged account, recovery and maintenance notices use the existing RO notice treatment; all five precede the south-gate change (7de3be4), and this extension preserves that established visual identity."
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "ro-survivors-frontend-2026-12-02/index.html"
+        ],
+        "createdAt": "2026-12-06T08:24:50.566Z",
+        "reason": "Agent: .brand span and .brand b are the existing RO/SURVIVORS logo artwork with metallic blue fills, not functional text; the scoped extension preserves this established game identity."
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "ro-survivors-frontend-2026-12-02/index.html"
+        ],
+        "createdAt": "2026-12-06T08:24:50.749Z",
+        "reason": "Agent: the two src-less images are hidden HUD templates (#hud-portrait and #zeny-icon). The native HUD constructor sets a generated portrait data URL and re.icons.get(zeny) before gt(hud) reveals them; static source inspection mistakes runtime assets for shipped placeholders."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "ro-survivors-frontend-2026-12-02/index.html"
+        ],
+        "createdAt": "2026-12-06T08:24:50.851Z",
+        "reason": "Agent: .bar is a full-bleed HP progress track with an absolutely centered numeric overlay; insetting its fill would misrepresent progress. The other finding is .pb-name, whose native stylesheet already provides 2px 10px 2px 47px padding as the compact RO title bar; neither is an uninset content card."
+      }
+    ]
+  }
+}

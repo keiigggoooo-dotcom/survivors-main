@@ -1,0 +1,174 @@
+name: Deploy RO Survivors to GitHub Pages
+
+# Keep this file thin. GitHub refuses to let Auto Sync push workflow-file
+# changes into forks, so every edit here makes each fork owner press
+# Sync fork once. Put decisions in scripts/ (ci-policy.mjs, ci-validate.mjs).
+
+on:
+  push:
+  # Keep Validate on every PR; documentation-only PRs skip the full game suite.
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      skip_full_tests:
+        description: '緊急發布：略過完整遊戲測試，仍執行部署檔案檢查'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  # Serialize default-branch pushes and manual runs so identical content cannot
+  # pass the publication gate twice while an earlier deployment is still running.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      validate: ${{ steps.route.outputs.validate }}
+      release: ${{ steps.route.outputs.release }}
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Fetch the CI scripts
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: scripts
+      - name: Choose which jobs run
+        id: route
+        run: node scripts/ci-policy.mjs
+
+  validate:
+    name: Validate
+    needs: plan
+    if: needs.plan.outputs.validate == 'true'
+    # Playwright 1.57.0 supports Ubuntu 24.04; ubuntu-latest can move ahead of it.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      deploy: ${{ steps.policy.outputs.deploy }}
+      game_changed: ${{ steps.policy.outputs.game_changed }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          # Include both parents of the PR merge commit for complete file routing.
+          fetch-depth: 2
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Choose checks, tests and deployment
+        id: policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-validate.mjs
+      - name: Verify CI routing rules
+        run: npm run test:ci
+      - name: Run lightweight deployment checks
+        run: npm run check:light
+      # Step-level skipping keeps Validate successful on docs-only PRs and forks;
+      # deploy never depends on a skipped full-test job.
+      - name: Run upstream full test suite
+        if: steps.policy.outputs.full_tests == 'true'
+        uses: ./.github/actions/full-tests
+
+  deploy:
+    needs: validate
+    if: needs.validate.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Set up Python for the Service Worker cache versions
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Stage the game
+        run: node scripts/stage-pages.mjs
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+      - name: Wait for the uploaded site to be visible
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/wait-pages-artifact.mjs
+      - name: Deploy the site
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+      # deploy-pages uses a separate artifact service; allow it one bounded retry.
+      - name: Wait before retrying publication
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 5
+      - name: Retry site deployment
+        if: steps.deployment.outcome == 'failure'
+        id: deployment_retry
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
+
+  publish-release:
+    name: Release to main for forks
+    needs: [plan, validate, deploy]
+    # A release advances only once its game content is live: deployed now, or
+    # unchanged from the last successful deployment.
+    if: >-
+      always() && !cancelled() &&
+      needs.plan.outputs.release == 'true' &&
+      needs.validate.result == 'success' &&
+      (needs.deploy.result == 'success' ||
+       (needs.deploy.result == 'skipped' && needs.validate.outputs.game_changed == 'false'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      deployments: read
+    steps:
+      - name: Check out the validated release revision
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Fast-forward main and published only when this game content is live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/publish-release.mjs

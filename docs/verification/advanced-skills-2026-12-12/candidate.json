@@ -1,0 +1,4265 @@
+{
+  "routes": [
+    {
+      "job": "lord_knight",
+      "name": "騎士領主",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_concentration",
+          "name": "集中攻擊",
+          "branch": "騎兵",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 13.333333333333334
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5
+              }
+            },
+            {
+              "name": "暴擊率增益實際觸發暴擊，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9139,
+                "during": 14623
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_tension_relax",
+          "name": "極速回復",
+          "branch": "騎兵",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 20
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "立即回復與持續回復會實際增加 HP",
+              "passed": true
+            },
+            {
+              "name": "HP 觸發門檻",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_spiral",
+          "name": "螺旋擊刺",
+          "branch": "長矛",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.2799999999999443,
+                "cooldown": 6
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 5,
+                "primaryHpLost": 91,
+                "secondaryHits": 0
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 18,
+                "mastered": 25.2
+              }
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 5,
+                "firstDamage": 18
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 0.7
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_aura_blade",
+          "name": "靈氣劍",
+          "branch": "長矛",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 16
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 11999
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_parrying",
+          "name": "雙劍挌擋",
+          "branch": "雙手劍",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "防禦機率實際阻止扣血，未觸發與到期後仍會受傷",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_berserk",
+          "name": "狂怒之槍",
+          "branch": "雙手劍",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 18.333333333333336
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 13498
+              }
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5
+              }
+            },
+            {
+              "name": "HP 觸發門檻",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "paladin",
+      "name": "聖殿十字軍",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_martyr",
+          "name": "捨命攻擊",
+          "branch": "神聖騎兵",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 526,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 578,
+                "mastered": 809.1999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 578
+              }
+            },
+            {
+              "name": "HP 觸發門檻",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_defender",
+          "name": "光之盾",
+          "branch": "神聖騎兵",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 800
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_pressure",
+          "name": "神之威壓",
+          "branch": "信仰",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.43999999999991246,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 84,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 83,
+                "mastered": 116.19999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 103.75
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_gospel",
+          "name": "聖音",
+          "branch": "信仰",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 18
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 880
+              }
+            },
+            {
+              "name": "立即回復與持續回復會實際增加 HP",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_shield_chain",
+          "name": "連續盾擊",
+          "branch": "盾牌",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 6.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 5,
+                "primaryHpLost": 78,
+                "secondaryHits": 0
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 16,
+                "mastered": 22.4
+              }
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 5,
+                "firstDamage": 16
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_reflect_shield",
+          "name": "反射盾",
+          "branch": "盾牌",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "反射會實際扣敵人 HP，結束後停止",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "high_wizard",
+      "name": "超魔導師",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_magic_power",
+          "name": "魔力增幅",
+          "branch": "火",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 16
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 12498
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_ganbantein",
+          "name": "咖般塔音",
+          "branch": "火",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.3999999999999204,
+                "cooldown": 11
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 31,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 33,
+                "mastered": 46.199999999999996
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 33
+              }
+            },
+            {
+              "name": "易傷實際增加後續傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "base": 9999,
+                "marked": 11199,
+                "bossBase": 9999,
+                "bossMarked": 11199
+              }
+            },
+            {
+              "name": "弱化實際降低敵人造成的傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "after": 900
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_gravity",
+          "name": "重力原野",
+          "branch": "冰",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.6599999999998687,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 4,
+                "primaryHpLost": 107,
+                "secondaryHits": 4
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 27,
+                "mastered": 37.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 4,
+                "firstDamage": 27
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_napalm_vulcan",
+          "name": "念力連擊",
+          "branch": "冰",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 5,
+                "primaryHpLost": 105,
+                "secondaryHits": 5
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 20,
+                "mastered": 28
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 5,
+                "firstDamage": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_magic_crasher",
+          "name": "魔擊術",
+          "branch": "暴風雨",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.21999999999995623,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 76,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 72,
+                "mastered": 100.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 72
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_soul_drain",
+          "name": "吸魂術",
+          "branch": "暴風雨",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 54,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 54,
+                "mastered": 75.6
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 54
+              }
+            },
+            {
+              "name": "擊殺才回復生命，未擊殺不回復",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "professor",
+      "name": "智者",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_fog",
+          "name": "薄霧牆",
+          "branch": "領域",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 4,
+                "primaryHpLost": 46,
+                "secondaryHits": 4
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 15,
+                "mastered": 21
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 4,
+                "firstDamage": 15
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            },
+            {
+              "name": "失明實際阻止近身攻擊",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_spider_web",
+          "name": "易燃之網",
+          "branch": "領域",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 31,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 30,
+                "mastered": 42
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 30
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1
+              }
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_soul_burn",
+          "name": "精神耗弱術",
+          "branch": "地",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 69,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 72,
+                "mastered": 100.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 72
+              }
+            },
+            {
+              "name": "弱化實際降低敵人造成的傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "after": 850
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_mind_breaker",
+          "name": "精神撼動",
+          "branch": "地",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 54,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 53,
+                "mastered": 74.19999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 53
+              }
+            },
+            {
+              "name": "易傷實際增加後續傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "base": 9999,
+                "marked": 11399,
+                "bossBase": 9999,
+                "bossMarked": 10799
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_double_casting",
+          "name": "雙倍投擲",
+          "branch": "學者",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "雙倍投擲會追加兩次實際施放，用盡與到期後停止",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_memorize",
+          "name": "速讀術",
+          "branch": "學者",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15.454545454545453
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5.454545454545454
+              }
+            },
+            {
+              "name": "詠唱加速實際縮短詠唱，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 0.65,
+                "during": 0.5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "sniper",
+      "name": "神射手",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_falcon_assault",
+          "name": "獵鷹突擊",
+          "branch": "獵鷹",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 5,
+                "primaryHpLost": 99,
+                "secondaryHits": 0
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 20,
+                "mastered": 28
+              }
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 5,
+                "firstDamage": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_wind_walk",
+          "name": "風之步",
+          "branch": "獵鷹",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "加速會實際增加移動距離，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 10.724999999999454,
+                "during": 12.333749999998872
+              }
+            },
+            {
+              "name": "防禦機率實際阻止扣血，未觸發與到期後仍會受傷",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_ankle_snare",
+          "name": "定位陷阱",
+          "branch": "陷阱",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 26,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 28,
+                "mastered": 39.199999999999996
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 28
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1
+              }
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_freezing_trap",
+          "name": "霜凍陷阱",
+          "branch": "陷阱",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 2,
+                "primaryHpLost": 43,
+                "secondaryHits": 2
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 31,
+                "mastered": 43.4
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 2,
+                "firstDamage": 31
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1
+              }
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_sharpshot",
+          "name": "銳利射擊",
+          "branch": "大型獵物",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 67,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 74,
+                "mastered": 103.6
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 74
+              }
+            },
+            {
+              "name": "銳利射擊的額外暴擊率會實際產生暴擊",
+              "passed": true,
+              "evidence": {
+                "normal": 81,
+                "critical": 129
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_true_sight",
+          "name": "狙殺瞄準",
+          "branch": "大型獵物",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "暴擊率增益實際觸發暴擊，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 10969,
+                "during": 19195
+              }
+            },
+            {
+              "name": "暴擊傷害增益實際提高暴擊扣血",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "clown",
+      "name": "搞笑藝人",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_marionette",
+          "name": "傀儡師的把戲",
+          "branch": "演奏",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 2,
+                "primaryHpLost": 75,
+                "secondaryHits": 2
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 38,
+                "mastered": 53.199999999999996
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 2,
+                "firstDamage": 38
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_frost_joke",
+          "name": "冷笑話",
+          "branch": "演奏",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 31,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 42,
+                "mastered": 58.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 42
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_moonlit",
+          "name": "落花伴著月光下的水車小屋",
+          "branch": "合奏",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 3,
+                "primaryHpLost": 70,
+                "secondaryHits": 3
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 24,
+                "mastered": 33.599999999999994
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 3,
+                "firstDamage": 24
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "擊退實際推開敵人",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_hermode",
+          "name": "海羅默德的手杖",
+          "branch": "合奏",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 800
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_tarot",
+          "name": "命運的塔羅牌",
+          "branch": "聖歌",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 79,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 79.65,
+                "mastered": 111.51
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 79.65
+              }
+            },
+            {
+              "name": "三種塔羅牌均有實際傷害與各自效果，首領抗性正確",
+              "passed": true,
+              "evidence": {
+                "outcomes": [
+                  "knock",
+                  "damage",
+                  "slow"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_special_singer",
+          "name": "職人演奏家",
+          "branch": "聖歌",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15.454545454545453
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 11499
+              }
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5.454545454545454
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "gypsy",
+      "name": "冷豔舞姬",
+      "gender": "f",
+      "skills": [
+        {
+          "id": "advanced_marionette",
+          "name": "傀儡師的把戲",
+          "branch": "演奏",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 2,
+                "primaryHpLost": 73,
+                "secondaryHits": 2
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 38,
+                "mastered": 53.199999999999996
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 2,
+                "firstDamage": 38
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1.1
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_scream",
+          "name": "驚聲尖叫",
+          "branch": "演奏",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 41,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 42,
+                "mastered": 58.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 42
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_moonlit",
+          "name": "落花伴著月光下的水車小屋",
+          "branch": "合奏",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 3,
+                "primaryHpLost": 72,
+                "secondaryHits": 3
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 24,
+                "mastered": 33.599999999999994
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 3,
+                "firstDamage": 24
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "擊退實際推開敵人",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_hermode",
+          "name": "海羅默德的手杖",
+          "branch": "合奏",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 800
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_tarot",
+          "name": "命運的塔羅牌",
+          "branch": "聖歌",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 79,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 79.65,
+                "mastered": 111.51
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 79.65
+              }
+            },
+            {
+              "name": "三種塔羅牌均有實際傷害與各自效果，首領抗性正確",
+              "passed": true,
+              "evidence": {
+                "outcomes": [
+                  "knock",
+                  "damage",
+                  "slow"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_special_singer",
+          "name": "職人演奏家",
+          "branch": "聖歌",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15.454545454545453
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 11499
+              }
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5.454545454545454
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "high_priest",
+      "name": "神官",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_assumptio",
+          "name": "聖母之祈福",
+          "branch": "聖域",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 16
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 700
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_basilica",
+          "name": "神聖殿堂",
+          "branch": "聖域",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 12
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 3,
+                "primaryHpLost": 69,
+                "secondaryHits": 3
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 24,
+                "mastered": 33.599999999999994
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 3,
+                "firstDamage": 24
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_meditatio",
+          "name": "冥想",
+          "branch": "驅魔",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "立即回復與持續回復會實際增加 HP",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_lex_aeterna",
+          "name": "天使之怒",
+          "branch": "驅魔",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 23,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 24,
+                "mastered": 33.599999999999994
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 24
+              }
+            },
+            {
+              "name": "易傷實際增加後續傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "base": 9999,
+                "marked": 11799,
+                "bossBase": 9999,
+                "bossMarked": 10999
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_mana_recharge",
+          "name": "魔力減免",
+          "branch": "禮拜",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 13.333333333333334
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_gloria",
+          "name": "幸運之頌歌",
+          "branch": "禮拜",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 16
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "暴擊率增益實際觸發暴擊，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 10969,
+                "during": 18647
+              }
+            },
+            {
+              "name": "暴擊傷害增益實際提高暴擊扣血",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "champion",
+      "name": "武術宗師",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_zen",
+          "name": "狂蓄氣",
+          "branch": "氣彈",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "狂蓄氣會讓三次攻擊命中額外目標，用盡與到期後停止",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_investigate",
+          "name": "浸透勁",
+          "branch": "氣彈",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 95,
+                "secondaryHits": 0
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 88,
+                "mastered": 123.19999999999999
+              }
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 110
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_glacier_fist",
+          "name": "伏虎拳",
+          "branch": "連擊",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 75,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 73,
+                "mastered": 102.19999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 73
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1.4
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_chain_crush",
+          "name": "氣絕崩擊",
+          "branch": "連擊",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 6,
+                "primaryHpLost": 117,
+                "secondaryHits": 0
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 17,
+                "mastered": 23.799999999999997
+              }
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 6,
+                "firstDamage": 17
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_palm_strike",
+          "name": "猛虎硬爬山",
+          "branch": "阿修羅",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 86,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 80,
+                "mastered": 112
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 80
+              }
+            },
+            {
+              "name": "擊退實際推開敵人",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_steel_body",
+          "name": "金剛不壞",
+          "branch": "阿修羅",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 20
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 746
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "assassin_cross",
+      "name": "十字刺客",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_soul_rend",
+          "name": "心靈震波",
+          "branch": "拳刃",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.2799999999999443,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 97,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 102,
+                "mastered": 142.79999999999998
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 102
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_katar_mastery",
+          "name": "高階拳刃修練",
+          "branch": "拳刃",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 16
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 11199
+              }
+            },
+            {
+              "name": "暴擊率增益實際觸發暴擊，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9139,
+                "during": 16378
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_deadly_poison",
+          "name": "致命塗毒",
+          "branch": "毒",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 18
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 12998
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_create_poison",
+          "name": "毒液製作",
+          "branch": "毒",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 3,
+                "primaryHpLost": 64,
+                "secondaryHits": 3
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 21,
+                "mastered": 29.4
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 3,
+                "firstDamage": 21
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "中毒在範圍傷害結束後仍實際扣血，結束後停止",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_meteor_assault",
+          "name": "黑暗瞬間",
+          "branch": "暗影",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 78,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 73,
+                "mastered": 102.19999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 73
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 0.8
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_poison_react",
+          "name": "毒性反彈",
+          "branch": "暗影",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "反射會實際扣敵人 HP，結束後停止",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "stalker",
+      "name": "神行太保",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_close_confine",
+          "name": "緊密的約束",
+          "branch": "突擊",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 32,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 31,
+                "mastered": 43.4
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 31
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1.2
+              }
+            },
+            {
+              "name": "緩速實際降低移動速度並對首領縮短時間",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_reject_sword",
+          "name": "霸王魂",
+          "branch": "突擊",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 16
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 880
+              }
+            },
+            {
+              "name": "反射會實際扣敵人 HP，結束後停止",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_full_strip",
+          "name": "所有卸除",
+          "branch": "掠奪",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 48,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 47,
+                "mastered": 65.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 47
+              }
+            },
+            {
+              "name": "易傷實際增加後續傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "base": 9999,
+                "marked": 11499,
+                "bossBase": 9999,
+                "bossMarked": 10799
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_preserve",
+          "name": "自由保護",
+          "branch": "掠奪",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 51,
+                "secondaryHits": 0
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 55,
+                "mastered": 77
+              }
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 55
+              }
+            },
+            {
+              "name": "自由保護實際複製攻擊並以 65% 威力命中",
+              "passed": true,
+              "evidence": {
+                "original": 440.99999999999994,
+                "copied": 286.65,
+                "mastered": 401.30999999999995
+              }
+            },
+            {
+              "name": "同職系可學攻擊的複製相容性",
+              "passed": true,
+              "evidence": {
+                "copied": [
+                  {
+                    "id": "envenom",
+                    "passed": true,
+                    "hits": 1,
+                    "poisonBase": 37.95,
+                    "poisonCopied": 24.667500000000004
+                  },
+                  {
+                    "id": "poison_bomb",
+                    "passed": true,
+                    "hits": 3,
+                    "poisonBase": 44,
+                    "poisonCopied": 28.6
+                  },
+                  {
+                    "id": "fan_of_knives",
+                    "passed": true,
+                    "hits": 6,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  },
+                  {
+                    "id": "sand_attack",
+                    "passed": true,
+                    "hits": 3,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  },
+                  {
+                    "id": "throw_stone",
+                    "passed": true,
+                    "hits": 1,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  },
+                  {
+                    "id": "caltrops",
+                    "passed": true,
+                    "hits": 24,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  },
+                  {
+                    "id": "raid",
+                    "passed": true,
+                    "hits": 3,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  },
+                  {
+                    "id": "intimidate",
+                    "passed": true,
+                    "hits": 1,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  },
+                  {
+                    "id": "steal_coin",
+                    "passed": true,
+                    "hits": 1,
+                    "poisonBase": 0,
+                    "poisonCopied": 0
+                  }
+                ]
+              }
+            },
+            {
+              "name": "原有地面傷害與複製地面傷害各自保留正確威力",
+              "passed": true,
+              "evidence": {
+                "zoneDamage": [
+                  11.83,
+                  18.2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_chase_walk",
+          "name": "暗影追蹤",
+          "branch": "詭計",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 15
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "加速會實際增加移動距離，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 11.37499999999909,
+                "during": 13.649999999999636
+              }
+            },
+            {
+              "name": "隱身實際阻止敵人接觸攻擊，結束後恢復",
+              "passed": true
+            },
+            {
+              "name": "原有隱匿移速規則仍正常，重新隱匿會接手效果",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_strip_armor",
+          "name": "卸除鎧甲",
+          "branch": "詭計",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 49,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 49,
+                "mastered": 68.6
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 49
+              }
+            },
+            {
+              "name": "易傷實際增加後續傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "base": 9999,
+                "marked": 10999,
+                "bossBase": 9999,
+                "bossMarked": 10599
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "whitesmith",
+      "name": "神工匠",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_cart_termination",
+          "name": "手推車終結技",
+          "branch": "狂怒",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 7.5
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 99,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 102,
+                "mastered": 142.79999999999998
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 102
+              }
+            },
+            {
+              "name": "擊退實際推開敵人",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_cart_boost",
+          "name": "手推車加速",
+          "branch": "狂怒",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 14.545454545454545
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5.454545454545454
+              }
+            },
+            {
+              "name": "加速會實際增加移動距離，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9.424999999999272,
+                "during": 11.30999999999949
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_shatter",
+          "name": "野蠻凶砍",
+          "branch": "鍛造",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 8
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 77,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 76,
+                "mastered": 106.39999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 76
+              }
+            },
+            {
+              "name": "弱化實際降低敵人造成的傷害並準時結束",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "after": 800
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_hammer_fall",
+          "name": "大地之擊",
+          "branch": "鍛造",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 47,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 48,
+                "mastered": 67.19999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 48
+              }
+            },
+            {
+              "name": "暈眩／凍結實際阻止移動，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "duration": 1.3
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_weapon_refine",
+          "name": "武器精練",
+          "branch": "礦石",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 18
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "暴擊率增益實際觸發暴擊，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9139,
+                "during": 16451
+              }
+            },
+            {
+              "name": "暴擊傷害增益實際提高暴擊扣血",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_overthrust_max",
+          "name": "凶砍最大值",
+          "branch": "礦石",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 18
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 12998
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "job": "creator",
+      "name": "創造者",
+      "gender": "m",
+      "skills": [
+        {
+          "id": "advanced_acid_bomb",
+          "name": "強酸火煙瓶投擲",
+          "branch": "化學",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0.3999999999999204,
+                "cooldown": 9
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 4,
+                "primaryHpLost": 103,
+                "secondaryHits": 4
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 52,
+                "mastered": 72.8
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 4,
+                "firstDamage": 78
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "菁英的首爆增傷不會錯誤套用到後續酸池",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_sphere_mine",
+          "name": "氣泡蟲召喚",
+          "branch": "化學",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 1,
+                "primaryHpLost": 86,
+                "secondaryHits": 1
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 81,
+                "mastered": 113.39999999999999
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 1,
+                "firstDamage": 81
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "擊退實際推開敵人",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_cultivation",
+          "name": "植物栽培",
+          "branch": "生命倫理",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 10
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "實際扣血、連擊次數、間隔與範圍",
+              "passed": true,
+              "evidence": {
+                "primaryHits": 4,
+                "primaryHpLost": 71,
+                "secondaryHits": 4
+              }
+            },
+            {
+              "name": "天賦與遠征升級會實際強化傷害及冷卻",
+              "passed": true,
+              "evidence": {
+                "before": 18,
+                "mastered": 25.2
+              }
+            },
+            {
+              "name": "範圍強化會實際命中原本範圍外的敵人",
+              "passed": true
+            },
+            {
+              "name": "首領傷害與控場抗性",
+              "passed": true,
+              "evidence": {
+                "hits": 4,
+                "firstDamage": 18
+              }
+            },
+            {
+              "name": "地面範圍固定且離開範圍後不再命中",
+              "passed": true
+            },
+            {
+              "name": "中毒在範圍傷害結束後仍實際扣血，結束後停止",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_berserk_pitcher",
+          "name": "菠色克投擲",
+          "branch": "生命倫理",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 14.166666666666668
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "增傷實際提高扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 9999,
+                "during": 10999
+              }
+            },
+            {
+              "name": "冷卻加速實際縮短技能冷卻，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 6,
+                "during": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "advanced_slim_pitcher",
+          "name": "纖細藥水投擲",
+          "branch": "製藥",
+          "layer": 1,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 12
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "纖細藥水會實際回復生命，天賦強化與治療倍率正確",
+              "passed": true
+            },
+            {
+              "name": "附近受傷隊友可觸發治療，實際接收回復並排除範圍外／倒地隊友",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "id": "advanced_full_protection",
+          "name": "所有化學武器保護",
+          "branch": "製藥",
+          "layer": 2,
+          "checks": [
+            {
+              "name": "原生自動施放、詠唱與冷卻",
+              "passed": true,
+              "evidence": {
+                "casts": 1,
+                "castSeconds": 0,
+                "cooldown": 17
+              }
+            },
+            {
+              "name": "沒有目標／超出範圍／遮蔽物時的施放條件",
+              "passed": true
+            },
+            {
+              "name": "遠端視覺不造成傷害、治療或增益",
+              "passed": true
+            },
+            {
+              "name": "增益持續時間及天賦延長",
+              "passed": true
+            },
+            {
+              "name": "減傷／護甲實際減少扣血，結束後恢復",
+              "passed": true,
+              "evidence": {
+                "before": 1000,
+                "during": 818
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "checks": 546,
+  "uniqueSkills": [
+    "advanced_acid_bomb",
+    "advanced_ankle_snare",
+    "advanced_assumptio",
+    "advanced_aura_blade",
+    "advanced_basilica",
+    "advanced_berserk",
+    "advanced_berserk_pitcher",
+    "advanced_cart_boost",
+    "advanced_cart_termination",
+    "advanced_chain_crush",
+    "advanced_chase_walk",
+    "advanced_close_confine",
+    "advanced_concentration",
+    "advanced_create_poison",
+    "advanced_cultivation",
+    "advanced_deadly_poison",
+    "advanced_defender",
+    "advanced_double_casting",
+    "advanced_falcon_assault",
+    "advanced_fog",
+    "advanced_freezing_trap",
+    "advanced_frost_joke",
+    "advanced_full_protection",
+    "advanced_full_strip",
+    "advanced_ganbantein",
+    "advanced_glacier_fist",
+    "advanced_gloria",
+    "advanced_gospel",
+    "advanced_gravity",
+    "advanced_hammer_fall",
+    "advanced_hermode",
+    "advanced_investigate",
+    "advanced_katar_mastery",
+    "advanced_lex_aeterna",
+    "advanced_magic_crasher",
+    "advanced_magic_power",
+    "advanced_mana_recharge",
+    "advanced_marionette",
+    "advanced_martyr",
+    "advanced_meditatio",
+    "advanced_memorize",
+    "advanced_meteor_assault",
+    "advanced_mind_breaker",
+    "advanced_moonlit",
+    "advanced_napalm_vulcan",
+    "advanced_overthrust_max",
+    "advanced_palm_strike",
+    "advanced_parrying",
+    "advanced_poison_react",
+    "advanced_preserve",
+    "advanced_pressure",
+    "advanced_reflect_shield",
+    "advanced_reject_sword",
+    "advanced_scream",
+    "advanced_sharpshot",
+    "advanced_shatter",
+    "advanced_shield_chain",
+    "advanced_slim_pitcher",
+    "advanced_soul_burn",
+    "advanced_soul_drain",
+    "advanced_soul_rend",
+    "advanced_special_singer",
+    "advanced_sphere_mine",
+    "advanced_spider_web",
+    "advanced_spiral",
+    "advanced_steel_body",
+    "advanced_strip_armor",
+    "advanced_tarot",
+    "advanced_tension_relax",
+    "advanced_true_sight",
+    "advanced_weapon_refine",
+    "advanced_wind_walk",
+    "advanced_zen"
+  ],
+  "environment": "native game combat",
+  "passed": true,
+  "url": "http://127.0.0.1:60772/",
+  "sourceSha256": "c3a7f6333f77013c7978bb7f2ce821ae0ad3f7fdfa51a12cab728641125187e4",
+  "sourceHashes": {
+    "build/main-B5fPZH1M.js": "c3a7f6333f77013c7978bb7f2ce821ae0ad3f7fdfa51a12cab728641125187e4",
+    "build/soul_linker-JI7_ZzFw.js": "161f352e31db5ee00397d0dc4b4ed60a497e0dcb6402829fc3084522f1e570da",
+    "standalone-advanced-skills.js": "6cf2e634537b2d9e0371a28602e407a752eef75d76e61f228a64fcea1ef82ce1"
+  },
+  "reference": "working-tree",
+  "baseRevision": "00ae60e1ff4eed886912f6a06a31a9d574159947",
+  "completedAt": "2026-12-12T10:06:38.972Z",
+  "pageErrors": []
+}

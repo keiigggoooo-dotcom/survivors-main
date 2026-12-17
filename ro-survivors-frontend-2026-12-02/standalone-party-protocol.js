@@ -1,0 +1,172 @@
+import {WORLD_BOSS_PACE} from "./standalone-world-boss-protocol.js";
+import {validPvpMonster,PVP_TIMED_CHEST_LIMIT} from "./standalone-pvp-protocol.js";
+export const PARTY_VERSION = 2;
+export const PARTY_LIMIT = 3;
+export const PARTY_MAX_PACKET = 262144;
+export const PARTY_DEFAULT_TRIP = Object.freeze({ stage: "prontera", diff: Object.freeze({count:1,damage:1,hp:1,speed:1,events:1,pace:1}) });
+export const PARTY_HOST_MESSAGES = new Set(["mobs", "cast", "t3", "chest", "bank", "win", "go", "roll", "rolled", "got", "over"]);
+export const PARTY_TO_HOST = new Set(["hits", "take", "rollPick"]);
+const kinds = new Set([...PARTY_HOST_MESSAGES, ...PARTY_TO_HOST, "me", "skills", "acts", "help", "inc", "bye"]);
+const jobs = new Set(["novice","swordsman","mage","archer","acolyte","thief","merchant","taekwon","ninja","gunslinger","knight","crusader","wizard","sage","hunter","bard","priest","monk","assassin","rogue","blacksmith","alchemist","star_gladiator","soul_linker"]);
+const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const finite = value => typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 1e12;
+export const partyText = (value, limit = 24) => typeof value === "string"
+  ? Array.from(value.normalize("NFC").replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, " ").trim()).slice(0, limit).join("") : "";
+export const validRoomCode = value => typeof value === "string" && /^[A-Z2-9]{6}$/.test(value);
+
+export function validateSharedPartyLoot(value) {
+  if (!record(value) || typeof value.id !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(value.id)
+    || !["loot","card","egg","meat"].includes(value.kind)) return null;
+  if (!Number.isSafeInteger(value.ref) || value.ref < 0 || value.ref > 9999999
+    || !finite(value.value) || value.value < 0 || value.value > 1e9
+    || !Number.isInteger(value.quality) || value.quality < 0 || value.quality > 100) return null;
+  if (value.kind !== "meat" && value.ref < 1) return null;
+  return {id:value.id,kind:value.kind,ref:value.ref,value:value.value,quality:value.quality,
+    ...(value.src ? {src:partyText(value.src,40)} : {})};
+}
+
+export function validatePartyProfile(value) {
+  const name = partyText(value?.name,16), look = value?.look;
+  if (!/^[\p{L}\p{N} _-]{2,16}$/u.test(name) || !record(look) || !jobs.has(look.job) || !["m", "f"].includes(look.gender)) return null;
+  const result = {name, look:{job:look.job,gender:look.gender,equip:{}}};
+  for (const [key, max] of [["hair",83],["hairColor",31],["cloth",255]]) {
+    const n = look[key] ?? (key === "hair" ? 1 : 0);
+    if (!Number.isInteger(n) || n < 0 || n > max) return null;
+    result.look[key] = n;
+  }
+  if (look.promotion !== undefined) {
+    if (!jobs.has(look.promotion)) return null;
+    result.look.promotion = look.promotion;
+  }
+  if (look.peco === true) result.look.peco = true;
+  if (look.advancedOutfit === true) result.look.advancedOutfit = true;
+  if (look.pet !== undefined) {
+    if (typeof look.pet !== "string" || !/^[a-z0-9_]{1,64}$/.test(look.pet)) return null;
+    result.look.pet = look.pet;
+  }
+  for (const key of ["headTop","headMid","headLow","weapon","shield","offhand","cart"]) {
+    const id = look.equip?.[key];
+    if (id === undefined) continue;
+    if (!Number.isSafeInteger(id) || id < (key === "cart" ? 0 : 1) || id > 9999999) return null;
+    result.look.equip[key] = id;
+  }
+  return result;
+}
+
+// These expeditions share the tier 3+ difficulty checks. Glast Heim's rescue
+// story stays in the solo picker, only its regular expedition is a party trip.
+const extraExpeditions = ["pyramid","orc_village","labyrinth","glast_heim","geffen_dungeon"];
+export const PARTY_STAGES = Object.freeze(["prontera","sewer","sunken","byalan","payon","payon_cave","prt_castle","geffen","goblin_camp","goblin_throne","louyang",...extraExpeditions]);
+const partyStages = new Set(PARTY_STAGES);
+const challengeStages = new Set(["geffen","goblin_camp","goblin_throne",...extraExpeditions]);
+const challengeKeys = ["bossUp","revenge","totem","caster"];
+// Native party difficulty ceilings (solo allows higher values).
+export const PARTY_DIFF_LIMITS = Object.freeze({count:3,damage:1.5,hp:2,speed:1.5,events:2});
+// Battle speed multipliers the leader may choose (matches the solo x1/x2/x3 picker).
+export const PARTY_PACES = Object.freeze([1,2,3]);
+export const partyStageAllowed = stage => typeof stage === "string" && partyStages.has(stage);
+// The world boss (Maya in Ant Hell, standalone-world-boss.js) can be hunted as a
+// party. It is not an expedition stage: its trip always says world: 1 and runs at
+// the fixed standard difficulty and world boss speed; only level-up banking and the
+// card pick time are the leader's.
+export const PARTY_WORLD_BOSS_STAGE = "ant_nest";
+const STANDARD_DIFF = Object.freeze({count:1,damage:1,hp:1,speed:1,events:1,pace:1});
+
+function worldBossTrip(value) {
+  if (!record(value.diff) || value.diff.world !== 1) return null;
+  const diff = {...STANDARD_DIFF, world:1, pace:WORLD_BOSS_PACE};
+  if (value.diff.bank !== undefined) {
+    if (![0,1].includes(value.diff.bank)) return null;
+    diff.bank = value.diff.bank;
+  }
+  if (value.diff.pick !== undefined) {
+    if (!finite(value.diff.pick) || value.diff.pick < 0.1 || value.diff.pick > 10) return null;
+    diff.pick = value.diff.pick;
+  }
+  return {stage:PARTY_WORLD_BOSS_STAGE,diff};
+}
+
+export function validatePartyTrip(value) {
+  if (record(value) && value.stage === PARTY_WORLD_BOSS_STAGE) return worldBossTrip(value);
+  if (!record(value) || !partyStageAllowed(value.stage) || !record(value.diff)) return null;
+  const diff = {};
+  for (const [key,max] of Object.entries(PARTY_DIFF_LIMITS)) {
+    const number = value.diff[key];
+    if (!finite(number) || number < 1 || number > max + 1e-9) return null;
+    diff[key] = Math.round(number * 100) / 100;
+  }
+  for (const key of ["bank","easy"]) if (value.diff[key] !== undefined) {
+    if (![0,1].includes(value.diff[key])) return null;
+    diff[key] = value.diff[key];
+  }
+  for (const key of challengeKeys) if (value.diff[key] !== undefined) {
+    if (![0,1].includes(value.diff[key])) return null;
+    if (value.diff[key] === 1 && challengeStages.has(value.stage) && diff.easy !== 1) diff[key] = 1;
+  }
+  if (value.diff.pick !== undefined) {
+    if (!finite(value.diff.pick) || value.diff.pick < 0.1 || value.diff.pick > 10) return null;
+    diff.pick = value.diff.pick;
+  }
+  // The leader picks the battle speed for the whole party (same steps as solo).
+  if (value.diff.pace !== undefined && !PARTY_PACES.includes(value.diff.pace)) return null;
+  diff.pace = value.diff.pace ?? 1;
+  return {stage:value.stage,diff};
+}
+
+function boundedJSON(value, depth = 0, budget = {left:40000}) {
+  if (--budget.left < 0 || depth > 10) return false;
+  if (value === null || typeof value === "boolean") return true;
+  if (typeof value === "number") return finite(value);
+  if (typeof value === "string") return value.length <= 512;
+  if (Array.isArray(value)) return value.length <= 4000 && value.every(entry => boundedJSON(entry, depth + 1, budget));
+  if (!record(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length <= 40 && keys.every(key => key.length <= 64 && !["__proto__","constructor","prototype"].includes(key) && boundedJSON(value[key],depth + 1,budget));
+}
+
+// Whole percentage points, from at most two cards on each accessory.
+export function validStemWormPct(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 40 && value % 10 === 0;
+}
+
+export function validateBattleData(value) {
+  if (!record(value) || !kinds.has(value.k) || !boundedJSON(value)) return false;
+  if (["mobs","win","over"].includes(value.k) && value.balls !== undefined
+    && (!Array.isArray(value.balls) || value.balls.length > 32 || value.balls.some(ball => ![0,1,2].includes(ball)))) return false;
+  const lists = keys => keys.every(key => Array.isArray(value[key]));
+  const rows = (key,min,max=16) => Array.isArray(value[key]) && value[key].every(row => Array.isArray(row) && row.length>=min && row.length<=max);
+  const numbers = key => Array.isArray(value[key]) && value[key].every(finite);
+  switch (value.k) {
+    case "mobs": return rows("n",7) && value.n.every(row=>finite(row[0])&&typeof row[1]==="string"&&/^[a-z0-9_]{1,64}$/.test(row[1])&&row.slice(2).every(finite))
+      && rows("u",5) && value.u.every(row=>row.slice(0,5).every(finite)&&row.slice(5).every(n=>n===null||finite(n))) && numbers("d") && numbers("g")
+      && (value.pn===undefined || rows("pn",7)) && (value.pg===undefined || numbers("pg")) && (value.e===undefined || numbers("e")&&value.e.length===7)
+      && (value.ps===undefined || rows("ps",8,9)&&value.ps.every(row=>row.every(n=>finite(n)&&n>=0)&&Number.isSafeInteger(row[0])&&row[0]>0&&[0,1].includes(row[5])&&Number.isSafeInteger(row[6])&&Number.isSafeInteger(row[7])&&(row.length===8||row[8]>0)))
+      && (value.pb===undefined || rows("pb",6,6)&&value.pb.every(row=>Number.isSafeInteger(row[0])&&row[0]>0&&row[1]>0&&row.slice(1).every(n=>finite(n)&&n>=0&&n<=1e12)))
+      && (value.pv===undefined || numbers("pv")&&value.pv.length<=1024&&value.pv.every(n=>Number.isSafeInteger(n)&&n>0))
+      && (value.ptc===undefined || numbers("ptc")&&value.ptc.length<=PVP_TIMED_CHEST_LIMIT&&value.ptc.every(n=>Number.isSafeInteger(n)&&n>0&&n<=PVP_TIMED_CHEST_LIMIT))
+      && (value.poc===undefined || numbers("poc")&&value.poc.length<=PVP_TIMED_CHEST_LIMIT&&value.poc.every(n=>Number.isSafeInteger(n)&&n>0))
+      && (value.pnx===undefined || finite(value.pnx)&&Number.isSafeInteger(value.pnx)&&value.pnx>0)
+      && (value.pk===undefined || Array.isArray(value.pk)&&value.pk.length<=256&&value.pk.every(k=>Number.isSafeInteger(k?.nid)&&k.nid>0&&validPvpMonster(k.monster)));
+    case "hits": return lists(["h"]) && value.h.every(row => Array.isArray(row) && row.length === 2 && row.every(finite))
+      && (value.c===undefined || rows("c",7)) && (value.x===undefined || numbers("x")) && (value.z===undefined || rows("z",3));
+    case "me": return ["x","y","f","hp","mhp"].every(key => finite(value[key])) && Math.abs(value.x)<=1000000 && Math.abs(value.y)<=1000000
+      && (value.sw === undefined || validStemWormPct(value.sw))
+      // A Mirror Image clone standing in for the sender.
+      && (value.dc === undefined || numbers("dc") && value.dc.length === 2 && value.dc.every(n => Math.abs(n) <= 1000000));
+    case "acts": return rows("a",3,3);
+    case "skills": return lists(["s"]);
+    case "help": return finite(value.x) && finite(value.y) && record(value.h) && typeof value.h.src === "string";
+    case "cast": return ["nid","i","seed"].every(key => finite(value[key]));
+    case "t3": return lists(["n"]) && [0,1].includes(value.w);
+    case "take": return finite(value.nid) && (value.more === undefined || numbers("more"));
+    case "got": return finite(value.to) && typeof value.kind === "string" && finite(value.value)
+      && ["ref","quality"].every(key => value[key] === undefined || finite(value[key]));
+    case "roll": return ["id","ref","quality","secs"].every(key => finite(value[key])) && ["loot","card","egg"].includes(value.kind);
+    case "rollPick": return finite(value.id) && ["need","greed","pass"].includes(value.c);
+    case "rolled": return finite(value.id) && finite(value.win) && rows("r",3,3);
+    case "go": case "win": return finite(value.secs) && value.secs >= 0;
+    case "chest": return finite(value.cost) && value.cost >= 0 && (value.pct===undefined || finite(value.pct)&&Number.isSafeInteger(value.pct)&&value.pct>0);
+    case "over": return typeof value.win === "boolean";
+    default: return true;
+  }
+}

@@ -1,0 +1,544 @@
+.standalone-party { display: grid; gap: 10px; color: #263b56; text-align: left; }
+.standalone-party p { margin: 0; }
+.party-invite-hint { padding: 10px 12px; margin: 8px; border: 1px solid #6b80a5; border-radius: 4px; background: #eaf1fc; color: #263b56; }
+:is(#town-party-invitation, #town-friend-invitation) { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right)); top: 270px; width: min(320px, calc(100vw - 24px)); color: #263b56; pointer-events: auto; }
+#lobby-ui > :is(#town-party-invitation, #town-friend-invitation) { zoom: 1; z-index: 65; }
+:is(#town-party-invitation, #town-friend-invitation)[hidden] { display: none; }
+#town-friend-invitation {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 282px);
+  overflow-y: auto;
+}
+#town-friend-invitation .town-invite-actions > button { flex: 1; min-height: 44px; margin: 0; }
+#lobby-ui:has(#town-party-invitation:not([hidden]), #town-pvp-challenge:not([hidden]), #player-menu) > #town-friend-invitation { display: none; }
+.town-invite-body { padding: 12px; background: #eef3fc; }
+.town-invite-body p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.town-invite-body .party-note { color: #445878; font-size: 13px; }
+.town-invite-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.town-invite-actions .ro-btn, .town-player-menu .ro-btn { min-height: 42px; color: #263b56; }
+.town-invite-actions .ro-btn:focus-visible, .town-player-menu .ro-btn:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+.town-invite-actions .ro-btn:disabled { color: #617087; background: #e3e9f4; opacity: 1; }
+@media (max-height: 500px) {
+  :is(#town-party-invitation, #town-friend-invitation) { top: 80px; max-height: calc(100vh - 92px); overflow-y: auto; }
+}
+.standalone-party label { font-weight: 700; }
+.standalone-party input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid #6b80a5; border-radius: 4px; background: #f8faff; color: #263b56; font: inherit; }
+.standalone-party input:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+.standalone-party .party-note { color: #445878; font-size: 13px; }
+.standalone-party .error { color: #9b2f24; }
+.standalone-party .party-more { border: 1px solid #b8c6dd; border-radius: 4px; background: #f8faff; }
+.standalone-party .party-more summary { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; color: #2f4e85; font-weight: 700; cursor: pointer; list-style: none; }
+.standalone-party .party-more summary::-webkit-details-marker { display: none; }
+.standalone-party .party-more summary::before { content: "▸"; color: #445878; font-size: 12px; }
+.standalone-party .party-more[open] summary::before { content: "▾"; }
+.standalone-party .party-more summary:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+.standalone-party .party-more-body { display: grid; gap: 8px; padding: 0 10px 10px; }
+.standalone-party .party-trip { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid #b8c6dd; border-radius: 4px; background: #f3f6fc; line-height: 1.45; }
+.standalone-party .party-trip small { color: #445878; font-size: 13px; }
+.standalone-party .party-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid #e1b8aa; border-left: 4px solid #b4533a; border-radius: 4px; background: #fdf3ef; }
+.standalone-party .party-pending-text { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0; }
+.standalone-party .party-pending strong { color: #8c3d26; }
+.standalone-party .party-pending .party-note { color: #6b4a3f; }
+.standalone-party .party-abandon { flex: none; margin: 0; min-height: 40px; padding: 6px 16px; color: #8c3d26; background: linear-gradient(#fff, #fbe9e2); border-color: #d6a08f; box-shadow: 0 2px #e6c3b6, inset 0 1px #fff; }
+.standalone-party .party-abandon:hover:not(:disabled) { border-color: #b4533a; }
+.standalone-party .party-abandon:active:not(:disabled) { box-shadow: 0 0 #e6c3b6, inset 0 1px #fff; }
+.standalone-party .party-abandon:focus-visible { outline: 2px solid #b4533a; outline-offset: 2px; }
+.party-members { list-style: none; margin: 0; padding: 0; }
+.party-members li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; padding: 4px 0; border-bottom: 1px solid #bdcbe1; }
+.party-members strong { overflow-wrap: anywhere; }
+.party-members span { flex-shrink: 0; }
+.party-members small, .party-members .party-empty { color: #445878; font-size: 13px; }
+#npc-options .party-action, #npc-options .town-captain-action, #town-party { min-height: 42px; color: #263b56; background: linear-gradient(#f9fbff, #dce6f7); }
+#npc-options .town-captain-action.town-captain-primary { color: #fff; background: linear-gradient(#3b65ac, #2f4e85); }
+#npc-options .town-captain-action:disabled { color: #617087; background: #e3e9f4; opacity: 1; }
+#npc-options .town-captain-action:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+.town-captain-menu { color: #263b56; text-align: left; }
+.town-captain-menu p { margin: 0 0 10px; }
+.in-south-gate-town .town-captain-name { cursor: pointer; pointer-events: auto; }
+.in-south-gate-town .town-captain-name:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* Party dialog buttons, grouped by standalone-party-ui.js into main / sub / quiet rows. */
+#npc-options .party-row { display: flex; flex: 1 1 100%; gap: 8px; min-width: 0; }
+#npc-options .party-row + .party-row { margin-top: 4px; }
+#npc-options .party-row .party-action { flex: 1 1 0; min-width: 0; margin: 0; padding: 6px 10px; white-space: nowrap; }
+#npc-options .party-row-pvp .party-action { min-height: 44px; }
+#npc-options .party-row-main .party-action { min-height: 48px; font-size: 16px; letter-spacing: .04em; }
+#npc-options .party-action.party-primary { color: #fff; background: linear-gradient(#5f86d6, #3b65ac 55%, #2f4e85); border-color: #2a4479; text-shadow: 0 1px 0 #1d2d57; box-shadow: 0 2px #2a4479, inset 0 1px #ffffff66; }
+#npc-options .party-action.party-primary:active:not(:disabled) { box-shadow: 0 0 #2a4479, inset 0 1px #ffffff66; }
+#npc-options .party-row-quiet { justify-content: flex-end; padding-top: 6px; border-top: 1px solid #d3dbef; }
+#npc-options .party-row-quiet .party-action { flex: 0 0 auto; min-height: 36px; padding: 4px 14px; color: #445878; font-size: 14px; background: transparent; border-color: transparent; box-shadow: none; }
+#npc-options .party-row-quiet .party-action:hover:not(:disabled) { color: #263b56; background: #e3eaf7; border-color: #c3cee3; filter: none; }
+#npc-options .party-row-quiet .party-action[data-party-action="leave"] { margin-right: auto; color: #8c3d26; }
+#npc-options .party-row-quiet .party-action[data-party-action="leave"]:hover:not(:disabled) { background: #fbece7; border-color: #e1b8aa; }
+#npc-options .party-action:disabled { color: #7a879d; background: #e6ebf4; border-color: #cbd4e4; text-shadow: none; box-shadow: none; filter: none; opacity: 1; cursor: not-allowed; }
+#npc-options .party-action:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+/* #hud > #lobby-chat outranks the native touch layout, which pins an open or typing
+   chat under the top HUD. --party-chat-clear (standalone-party-chat.js) lifts the
+   chat past the skill bar where they would overlap; an open keyboard lifts it more. */
+body.in-standalone-party-battle #hud > #lobby-chat { zoom: 1; top: auto; bottom: max(calc(max(12px, env(safe-area-inset-bottom)) + var(--kb, 0px)), var(--party-chat-clear, 0px)); }
+body.in-standalone-party-battle #hud > #lobby-chat #chat-log:empty { display: none; }
+body.in-standalone-party-battle #chat-log { color: #263b56; }
+body.in-standalone-party-battle #party-chat-status { padding: 4px 8px; background: #eef3fc; color: #445878; font-size: 12px; line-height: 1.4; }
+body.in-standalone-party-battle #party-chat-status[hidden] { display: none; }
+body.in-standalone-party-battle .chat-tab.on.general,
+body.in-standalone-party-battle .chat-ch.general { color: #fff; background: linear-gradient(#3b65ac, #2f4e85); }
+body.in-standalone-party-battle .chat-tab.on.party,
+body.in-standalone-party-battle .chat-ch.party { color: #fff; background: linear-gradient(#2b7a54, #20623f); }
+body.in-standalone-party-battle #chat-input,
+body.in-standalone-party-battle #chat-channel,
+body.in-standalone-party-battle #chat-emote { min-height: 42px; }
+/* The touch build sets 16px against iOS focus zoom; index.html's maximum-scale=1 already prevents it. */
+body.in-standalone-party-battle #chat-input { font-size: 14px; }
+body.in-standalone-party-battle #chat-input::placeholder { color: #52667b; }
+body.in-standalone-party-battle #chat-input:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+body.in-standalone-party-battle #chat-toggle { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom), var(--party-chat-clear, 0px)) + var(--party-chat-height, 70px) + 8px); }
+/* standalone-party-chat.js sets .party-chat-corner when the bottom-left corner is clear
+   of the chat and the bars: under a lifted chat, or left of the bar when the chat sits right. */
+body.in-standalone-party-battle #chat-toggle.party-chat-corner { left: max(10px, env(safe-area-inset-left)); right: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+/* Party battles keep running while a player picks cards, skills or a deity.
+   The picker becomes a compact row under the top HUD with no backdrop, and only
+   its buttons take input: a thumb can keep steering anywhere else while another
+   finger taps a card, and number keys still pick on any device with a keyboard. */
+body.in-standalone-party-battle #picker { --party-pick-top: 172px; align-items: flex-start; background: none; pointer-events: none; padding-top: calc(env(safe-area-inset-top) + var(--party-pick-top)); }
+body.in-standalone-party-battle #picker button, body.in-standalone-party-battle #picker .pk-back { pointer-events: auto; touch-action: none; }
+body.in-standalone-party-battle #picker .pk-inner { gap: 2px; padding: 0; max-height: none; overflow: visible; }
+body.in-standalone-party-battle #picker .pk-head { display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+body.in-standalone-party-battle #picker #pk-title { font-size: 18px; }
+body.in-standalone-party-battle #picker #pk-gain, body.in-standalone-party-battle #picker #pk-sub, body.in-standalone-party-battle #picker #pk-hint, body.in-standalone-party-battle #picker #lu-sockets { display: none; }
+body.in-standalone-party-battle #picker #pk-timer { font-size: var(--fs-md); }
+body.in-standalone-party-battle #picker #pk-timer::after { content: " (可按數字鍵選取)"; color: #d3e2fb; font-weight: 700; }
+body.in-standalone-party-battle #picker #pk-cards { flex-direction: row; flex-wrap: wrap; gap: 10px; padding: 14px 8px 8px; }
+body.in-standalone-party-battle #picker .pk-slot { width: 168px; }
+body.in-standalone-party-battle #picker .pk-card { display: flex; flex-direction: column; min-height: 0; padding: 16px 8px 8px; gap: 2px; }
+body.in-standalone-party-battle #picker .pk-key { display: grid; left: 6px; top: 6px; width: 18px; height: 18px; }
+body.in-standalone-party-battle #picker .pk-art { width: 40px; height: 40px; margin-bottom: 0; }
+body.in-standalone-party-battle #picker .pk-art img { width: 28px; height: 28px; }
+body.in-standalone-party-battle #picker .pk-name { font-size: var(--fs-lg); }
+body.in-standalone-party-battle #picker .pk-sub { font-size: var(--fs-sm); }
+body.in-standalone-party-battle #picker .pk-badge { top: -9px; padding: 1px 8px; font-size: var(--fs-xs); }
+body.in-standalone-party-battle #picker .pk-lines { margin-top: 4px; padding-top: 4px; gap: 2px; }
+body.in-standalone-party-battle #picker .pk-lines li { font-size: var(--fs-sm); line-height: 1.3; }
+body.in-standalone-party-battle #picker .pk-ribbon span { top: 10px; right: -40px; font-size: var(--fs-xs); }
+/* Long descriptions are cut at a max-height per layout below. The fade is set in
+   px at that cut, so a short list that fits stays fully clear. */
+/* Wide screens: a centred row above the skill bar, below the player. */
+@media (orientation: landscape) and (min-height: 501px) {
+  body.in-standalone-party-battle #picker { align-items: flex-end; padding-top: 0; padding-bottom: calc(env(safe-area-inset-bottom) + 140px); }
+  body.in-standalone-party-battle #picker .pk-slot { width: 144px; }
+  body.in-standalone-party-battle #picker .pk-lines { max-height: 76px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 66px, transparent 76px); mask-image: linear-gradient(#000 66px, transparent 76px); }
+}
+@media (orientation: portrait) {
+  body.in-standalone-party-battle #picker { --party-pick-top: 236px; }
+  /* A portrait screen cannot place chat beside the centred skill/item bars. */
+  body.in-standalone-party-battle #lobby-chat { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 132px * var(--ui, 1) + var(--kb, 0px)); }
+  body.in-standalone-party-battle #chat-toggle { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 132px * var(--ui, 1) + var(--party-chat-height, 70px) + 8px + var(--kb, 0px)); }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  body.in-standalone-party-battle #picker { --party-pick-top: 226px; }
+  body.in-standalone-party-battle #picker #pk-cards { gap: 6px; padding: 12px 4px 6px; }
+  body.in-standalone-party-battle #picker #pk-title { font-size: 15px; }
+  body.in-standalone-party-battle #picker .pk-slot { width: calc((100vw - 48px) / var(--n, 3) / var(--ui) - 6px); }
+  body.in-standalone-party-battle #picker .pk-card { padding: 22px 5px 6px; }
+  body.in-standalone-party-battle #picker .pk-art { display: none; }
+  body.in-standalone-party-battle #picker .pk-lines { max-height: 57px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 47px, transparent 57px); mask-image: linear-gradient(#000 47px, transparent 57px); }
+  body.in-standalone-party-battle #picker .pk-name { font-size: var(--fs-md); }
+  body.in-standalone-party-battle #picker .pk-sub, body.in-standalone-party-battle #picker .pk-lines li { font-size: var(--fs-xs); }
+  /* Narrow cards: the key number sits in the top-right corner and the rarity
+     label follows the card type on its line ("祝福 [史詩]"); order keeps the
+     label after the type. */
+  body.in-standalone-party-battle #picker .pk-card { display: grid; grid-template-columns: auto 1fr; align-content: start; justify-items: start; align-items: center; gap: 2px 4px; }
+  body.in-standalone-party-battle #picker .pk-card > :is(.pk-art, .pk-name, .pk-lines, .pk-swap) { grid-column: 1 / -1; grid-row: auto; }
+  body.in-standalone-party-battle #picker .pk-card > .pk-sub { grid-column: 1; order: 1; }
+  body.in-standalone-party-battle #picker .pk-card > .pk-badge { grid-column: 2; order: 2; }
+  body.in-standalone-party-battle #picker .pk-card:not(:has(> .pk-sub)) > .pk-badge { grid-column: 1; }
+  body.in-standalone-party-battle #picker .pk-card > .pk-lines { order: 3; justify-self: stretch; }
+  body.in-standalone-party-battle #picker .pk-card > .pk-swap { order: 4; justify-self: stretch; }
+  body.in-standalone-party-battle #picker .pk-key { z-index: 1; left: auto; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 5px; }
+  body.in-standalone-party-battle #picker .pk-badge { position: static; transform: none; padding: 0 6px; line-height: 1.5; box-shadow: none; }
+  body.in-standalone-party-battle #picker .pk-ribbon span { top: 17px; right: -36px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  body.in-standalone-party-battle #picker { --party-pick-top: 4px; }
+  body.in-standalone-party-battle #picker #pk-title, body.in-standalone-party-battle #picker .pk-art { display: none; }
+  body.in-standalone-party-battle #picker #pk-cards { flex-wrap: nowrap; gap: 6px; padding: 10px 4px 4px; }
+  body.in-standalone-party-battle #picker .pk-slot { width: min(138px, calc(420px / var(--n, 3) / var(--ui) - 6px)); }
+  body.in-standalone-party-battle #picker .pk-card { padding: 20px 6px 5px; }
+  body.in-standalone-party-battle #picker .pk-lines { max-height: 44px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 34px, transparent 44px); mask-image: linear-gradient(#000 34px, transparent 44px); }
+  body.in-standalone-party-battle #picker .pk-name { font-size: var(--fs-md); }
+  body.in-standalone-party-battle #picker .pk-sub, body.in-standalone-party-battle #picker .pk-lines li { font-size: var(--fs-xs); }
+}
+@media (max-width: 600px) {
+  /* standalone-party-ui.js measures the heading, which grows with extra town buttons. */
+  #south-gate-town .town-actions.has-party { top: calc(var(--town-heading-bottom, 92px) + 8px); left: max(8px, env(safe-area-inset-left)); right: auto; max-width: calc(100vw - 128px); flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+}
+@media (max-width: 720px), (max-height: 500px) {
+  body.in-standalone-party-battle #hud > #lobby-chat { left: max(8px, env(safe-area-inset-left)); right: auto; width: min(360px, calc(100vw - 16px)); }
+  body.in-standalone-party-battle #hud > #lobby-chat #chat-log { min-height: 0; max-height: 48px; }
+  body.in-standalone-party-battle #hud > #lobby-chat.open #chat-log { max-height: min(160px, 30vh); }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  body.in-standalone-party-battle #battle-controls { top: max(230px, var(--battle-controls-top, 0px)); }
+}
+/* Short landscape: the chat sits bottom left, right of its corner toggle and left of
+   the centred skill bar; standalone-party-chat.js lifts it if a long bar reaches it. */
+@media (min-width: 600px) and (max-height: 500px) {
+  body.in-standalone-party-battle #hud > #lobby-chat {
+    left: calc(max(10px, env(safe-area-inset-left)) + 50px);
+    right: auto;
+    width: min(280px, calc(50vw - 150px - max(10px, env(safe-area-inset-left)) - 50px));
+  }
+  body.in-standalone-party-battle #hud > #lobby-chat.open #chat-log { max-height: 64px; }
+  body.in-standalone-party-battle #chat-channel { display: none; }
+  body.in-standalone-party-battle #chat-input,
+  body.in-standalone-party-battle #chat-emote { min-height: 36px; }
+}
+
+/* Classic party window: south gate only, bottom right, collapsible to its title bar. */
+/* standalone-party-window.js moves it clear of the open chat and top controls and caps its height. */
+#town-party-window { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 248px; border-radius: 8px; pointer-events: auto; color: #263b56; display: flex; flex-direction: column; }
+#town-party-window[hidden] { display: none; }
+#town-party-window .ro-title { flex: none; }
+#town-party-window .pw-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#town-party-window .ro-title { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; font-size: 13px; }
+#town-party-window .ro-title::before { flex: none; margin-right: 2px; }
+#town-party-window .pw-heading { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#town-party-window .pw-toggle { flex: none; width: 28px; height: 24px; padding: 0; border: 1px solid #2f4a8a; border-radius: 4px; background: linear-gradient(#f9fbff, #cfdcf3); color: #263b56; font-size: 13px; font-weight: 800; line-height: 1; box-shadow: inset 0 1px #fff; }
+#town-party-window .pw-toggle:hover { filter: brightness(1.05); }
+#town-party-window .pw-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+#town-party-window .pw-body { background: #f4f7fc; }
+.pw-members { list-style: none; margin: 0; padding: 2px 8px; }
+.pw-member { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; grid-template-areas: "leader name state" ". job state"; column-gap: 6px; align-items: center; padding: 5px 0; border-bottom: 1px solid #d3dbef; }
+.pw-member:last-child { border-bottom: none; }
+.pw-leader { grid-area: leader; color: #c98a10; font-size: 12px; text-align: center; text-shadow: 0 1px #fff; }
+.pw-name { grid-area: name; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+.pw-name small { margin-left: 2px; color: #445878; font-size: 12px; font-weight: 700; }
+.pw-job { grid-area: job; color: #445878; font-size: 12px; line-height: 1.3; }
+.pw-state { grid-area: state; padding: 1px 7px; border: 1px solid #b8c6dd; border-radius: 999px; background: #fff; color: #445878; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pw-state[data-state="ready"] { border-color: #6fb08d; background: #e6f5ec; color: #206446; }
+.pw-state[data-state="offline"] { border-color: #d6a08f; background: #fbece7; color: #8c3d26; }
+.pw-member.offline .pw-name, .pw-member.offline .pw-job { color: #6c7896; }
+.pw-state.pw-ready { min-height: 26px; padding: 2px 10px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.pw-state.pw-ready[data-state="waiting"] { border-color: #2f4e85; background: linear-gradient(#3b65ac, #2f4e85); color: #fff; box-shadow: inset 0 1px rgba(255,255,255,.25); }
+.pw-state.pw-ready:hover:not(:disabled) { filter: brightness(1.06); }
+.pw-state.pw-ready:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+.pw-state.pw-ready:disabled { border-color: #c9d2e2; background: #e3e9f4; color: #617087; cursor: default; filter: none; }
+.pw-member.is-me .pw-name { color: #1d3478; }
+.pw-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; padding: 4px 8px 6px; border-top: 1px solid #d3dbef; background: #eaeff9; }
+.pw-trip { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #445878; font-size: 12px; }
+.pw-footer .ro-btn.small { flex: none; margin: 0; min-height: 30px; color: #263b56; font-size: 12px; }
+.pw-actions { display: flex; flex: 1 1 100%; justify-content: flex-end; gap: 6px; }
+.pw-footer .ro-btn.pw-leave { margin-right: auto; color: #8c3d26; }
+.pw-footer .ro-btn.pw-leave.armed { border-color: #a8442a; background: linear-gradient(#c4583b, #a8442a); color: #fff; }
+#town-party-window.collapsed { width: auto; min-width: 168px; max-width: 248px; }
+#town-party-window .ro-title { cursor: pointer; user-select: none; -webkit-user-select: none; }
+@media (max-width: 600px) {
+  /* Phones: docked under the minimap (standalone-party-window.js sets top and
+     max-height), so the bottom row stays free for the NPC prompt and chat.
+     Same weight as the minimap: light frame, small title, tight rows. */
+  #town-party-window { top: 60px; bottom: auto; right: max(8px, env(safe-area-inset-right)); width: min(204px, calc(100vw - 16px)); border-radius: 10px; box-shadow: 0 0 0 2px #ffffff59, 0 3px 10px #0006; -webkit-tap-highlight-color: transparent; }
+  #town-party-window .ro-title { min-height: 34px; box-sizing: border-box; gap: 4px; padding: 0 0 0 10px; font-size: 12px; letter-spacing: 0; }
+  #town-party-window .ro-title::before { width: 6px; height: 6px; margin-right: 1px; }
+  /* The toggle becomes a chevron; the whole title bar is its tap target. */
+  #town-party-window .pw-toggle { align-self: stretch; width: 34px; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 0; color: transparent; }
+  #town-party-window .pw-toggle::before { content: ""; display: inline-block; width: 7px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(2px) rotate(-135deg); filter: drop-shadow(1px 1px 0 #1d2d57); }
+  #town-party-window .pw-toggle[aria-expanded="false"]::before { transform: translateY(-2px) rotate(45deg); }
+  #town-party-window .pw-toggle:focus-visible { outline-offset: -3px; }
+  .pw-members { padding: 0 8px; }
+  .pw-member { grid-template-columns: 12px minmax(0, 1fr) auto; column-gap: 5px; padding: 4px 0; font-size: 13px; line-height: 1.3; }
+  .pw-leader { font-size: 11px; }
+  .pw-name small { font-size: 11px; }
+  .pw-job { font-size: 11px; }
+  .pw-state { padding: 1px 6px; font-size: 11px; }
+  .pw-state.pw-ready { min-height: 32px; padding: 2px 10px; font-size: 12px; }
+  .pw-footer { gap: 4px; padding: 4px 6px 6px; }
+  .pw-trip { font-size: 11px; }
+  .pw-actions { gap: 4px; }
+  .pw-footer .ro-btn.small { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 2px 6px; }
+  .pw-footer .ro-btn.pw-leave { margin-right: 0; }
+  /* Collapsed: a one-line chip exactly as wide as the minimap above it. */
+  #town-party-window.collapsed { width: 98px; min-width: 0; max-width: none; border-radius: 9px; }
+  #town-party-window.collapsed .ro-title { gap: 0; padding-left: 8px; border-bottom: 0; font-size: 11px; }
+  #town-party-window.collapsed .ro-title::before { display: none; }
+  #town-party-window.collapsed .pw-heading { text-overflow: clip; }
+  #town-party-window.collapsed .pw-toggle { width: 22px; }
+}
+
+/* Shared party drops: a passive feed beside the minimap that never pauses play. */
+#party-loot-feed {
+  --loot-right: calc(var(--col-r, 12px) + var(--col-w, 160px) + 8px);
+  position: absolute;
+  top: var(--col-t, 12px);
+  right: var(--loot-right);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  width: 232px;
+  pointer-events: none;
+}
+#hud.has-battle-controls #party-loot-feed { --loot-right: calc(var(--col-r, 12px) + var(--col-w, 160px) + 72px); }
+.party-loot {
+  --q: #6f8fd8;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 10px 5px 5px;
+  overflow: hidden;
+  color: var(--ro-text, #263b56);
+  background: var(--hud-panel, rgba(248, 249, 253, .95));
+  border: 1px solid color-mix(in srgb, var(--q) 55%, #b8c6dd);
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--q) 25%, transparent), 0 3px 10px #0005;
+  animation: party-loot-life 4.2s ease-out forwards;
+}
+.party-loot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--q) 30%, #fff) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: party-loot-shine .9s .25s ease-out both;
+}
+.party-loot-art {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--q) 38%, transparent), transparent 72%), #10141f;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--q) 70%, transparent);
+  animation: party-loot-pop .55s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+.party-loot-art img { max-width: 32px; max-height: 32px; image-rendering: pixelated; }
+.party-loot-art.card img { max-width: 30px; max-height: 38px; image-rendering: auto; border-radius: 2px; }
+.party-loot-text { display: grid; min-width: 0; line-height: 1.25; }
+.party-loot-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--q) 45%, #1d2a44);
+}
+.party-loot-text small { color: #445878; font-size: 11px; font-weight: 700; }
+@keyframes party-loot-life {
+  0% { opacity: 0; transform: translateX(24px) scale(.96); }
+  8% { opacity: 1; transform: none; }
+  85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(12px); }
+}
+@keyframes party-loot-pop {
+  0% { transform: scale(.2) rotate(-90deg); }
+  100% { transform: none; }
+}
+@keyframes party-loot-shine {
+  0% { background-position: 130% 0; }
+  100% { background-position: -40% 0; }
+}
+@media (max-width: 720px), (max-height: 500px) {
+  #party-loot-feed { width: 188px; gap: 4px; }
+  .party-loot { padding: 4px 8px 4px 4px; }
+  .party-loot-art { width: 32px; height: 32px; }
+  .party-loot-art img { max-width: 26px; max-height: 26px; }
+  .party-loot-art.card img { max-width: 24px; max-height: 30px; }
+  .party-loot-text b { font-size: 12px; }
+}
+@media (max-width: 720px) and (orientation: portrait) {
+  /* The pause button and party bars fill the top row here: stack the feed
+     under the right-hand timer column instead. */
+  #party-loot-feed,
+  #hud.has-battle-controls #party-loot-feed {
+    --loot-right: var(--col-r, 10px);
+    top: calc(var(--col-t, 8px) + var(--mm-height, var(--col-w, 112px)) + 110px);
+    /* Match the minimap column width exactly. */
+    width: var(--col-w, 112px);
+  }
+  .phone-ui #hud:has(#minimap-body[hidden]) #party-loot-feed { top: calc(var(--ph-top) + 106px); }
+  .party-loot-text b { font-size: 11px; }
+  .party-loot-text small { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .party-loot, .party-loot::after, .party-loot-art { animation: none; }
+  .party-loot { animation: party-loot-fade 4.2s linear forwards; }
+}
+@keyframes party-loot-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Quick party status: a section of the south-gate heading window. */
+#south-gate-town.quick-party-active #town-party-window,
+#south-gate-town.quick-party-active #town-party { display: none; }
+#town-quick-party { max-width: 260px; color: #263b56; border-top: 1px solid #c3cfe6; }
+#town-quick-party[hidden] { display: none; }
+#town-quick-party .ro-title { padding: 3px 10px; font-size: 12px; }
+#town-quick-party .qp-body { display: flex; align-items: center; gap: 8px; padding: 6px 8px 8px 12px; background: #f4f7fc; }
+#town-quick-party p { flex: 1; min-width: 0; margin: 0; font-size: 12px; font-weight: 700; line-height: 1.4; }
+#town-quick-party .ro-btn.small { flex: none; margin: 0; min-height: 30px; color: #263b56; font-size: 12px; }
+#town-quick-party p::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #4f8f6a;
+  vertical-align: 1px;
+  animation: quick-party-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes quick-party-pulse { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #town-quick-party p::before { animation: none; } }
+@media (max-width: 600px) {
+  #town-quick-party { max-width: min(232px, calc(100vw - 132px)); }
+  #town-quick-party .ro-btn.small { min-height: 40px; }
+}
+/* Central plaza quick party: one click under the plaza name, clear of the
+   action row on every screen size. */
+#lobby-place #lobby-quick, #lobby-place #lobby-pvp-build { display: block; margin: 4px auto 2px; padding: 4px 14px; min-height: 30px; pointer-events: auto; white-space: nowrap; }
+#lobby-place #lobby-quick[hidden] { display: none; }
+@media (pointer: coarse) { #lobby-place #lobby-quick, #lobby-place #lobby-pvp-build { min-height: 40px; } }
+
+/* Opponents have status rows only; no opponent avatar enters the battlefield. */
+html[data-pvp-fair-ui="false"] :is(#btn-pvp-build, #cp-pvp-build, #lobby-pvp-build, #pause-pvp-build, #town-pvp-build) { display: none !important; }
+#pvp-opening-config[hidden] { display: none !important; }
+#npc-text .party-pvp-rules { margin: 10px 0 4px; padding: 4px 10px 8px; border: 1px solid #b8c6dd; border-radius: 6px; background: #f3f6fc; color: #263b56; }
+#npc-text .party-pvp-rules legend { padding: 0 5px; font-size: 13px; font-weight: 700; }
+#npc-text .party-pvp-rules > div { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#npc-text .party-pvp-rules label { display: flex; flex: 1; align-items: center; gap: 6px; min-height: 40px; white-space: nowrap; font-size: 13px; font-weight: 700; cursor: pointer; }
+#npc-text .party-pvp-rules input { width: 16px; height: 16px; margin: 0; accent-color: #385da5; }
+#npc-text .party-pvp-rules .party-note { margin: 3px 0 0; }
+#npc-text .party-pvp-rules input:focus-visible { outline: 2px solid #385da5; outline-offset: 3px; }
+#pvp-scoreboard {
+  position: absolute; right: var(--col-r, 10px); top: calc(var(--col-t, 8px) + var(--col-w, 112px) + 100px);
+  width: min(260px, 42vw); box-sizing: border-box; padding: 9px 11px;
+  color: #263b56; background: #f4f7fc; border: 1px solid #a8b9d6; border-radius: 4px;
+  font: 12px/1.4 var(--ro-font, sans-serif); font-variant-numeric: tabular-nums; pointer-events: auto;
+}
+#pvp-scoreboard > b { color: #203e66; font-size: 13px; }
+#pvp-scoreboard p { margin: 4px 0; }
+#pvp-scoreboard .pvp-opponent { display: grid; gap: 2px; padding: 5px 0; border-top: 1px solid #c3cfe6; }
+#pvp-scoreboard .pvp-opponent > span { overflow-wrap: anywhere; }
+#pvp-scoreboard meter { width: 100%; height: 10px; accent-color: #9d333d; }
+#pvp-scoreboard .pvp-status { color: #405570; font-size: 11px; }
+#pvp-scoreboard [data-pvp-configure] { width: 100%; margin-top: 5px; min-height: 34px; }
+#pvp-opening-config { display: none; margin-top: 18px; }
+body.pvp-preparing #pvp-opening-config { display: inline-block; pointer-events: auto; }
+@media (max-width: 720px) {
+  #pvp-scoreboard { padding: 6px; font-size: 11px; }
+  #pvp-scoreboard > b { font-size: 12px; }
+}
+@media (max-height: 500px) {
+  #pvp-scoreboard { top: 8px; right: calc(var(--col-r, 10px) + var(--col-w, 112px) + 112px); width: 205px; max-height: calc(100vh - 150px); overflow-y: auto; }
+  #pvp-scoreboard .pvp-status { display: none; }
+}
+
+#pvp-build-editor { z-index: 20; padding: 12px; box-sizing: border-box; color: #263b56; }
+#pvp-build-editor .pvp-build-window { width: min(960px, calc((100vw - 24px) / var(--ui, 1))); max-height: calc((100dvh - 24px) / var(--ui, 1)); display: flex; flex-direction: column; }
+#pvp-build-editor .pvp-build-intro { padding: 10px 14px; color: #405570; font-size: 13px; line-height: 1.5; border-bottom: 1px solid #c3cfe6; }
+#pvp-build-editor .pvp-build-body { display: grid; grid-template-columns: 194px minmax(0, 1fr); min-height: 0; overflow: auto; overscroll-behavior: contain; }
+#pvp-build-editor .pvp-build-memory { padding: 12px; background: #edf2fa; }
+#pvp-build-editor .pvp-build-memory > p { font-weight: 700; margin: 0 0 8px; }
+#pvp-build-editor .pvp-build-slot { padding: 9px 0; border-bottom: 1px solid #b8c6dd; }
+#pvp-build-editor .pvp-build-slot b, #pvp-build-editor .pvp-build-slot small { display: block; }
+#pvp-build-editor .pvp-build-slot small { font-size: 11px; line-height: 1.5; margin: 4px 0; }
+#pvp-build-editor .pvp-build-slot > div { display: flex; gap: 6px; }
+#pvp-build-editor .pvp-build-manual > summary { min-height: 34px; display: list-item; list-style-position: inside; line-height: 34px; font-weight: 700; cursor: pointer; }
+#pvp-build-editor .pvp-build-memory > small { display: block; margin-top: 10px; font-size: 11px; line-height: 1.5; color: #405570; }
+#pvp-build-editor .pvp-build-main { min-width: 0; padding: 12px 16px; }
+#pvp-build-editor .pvp-build-tabs, #pvp-build-editor .pvp-build-job-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+#pvp-build-editor .pvp-build-pane { font-size: 13px; line-height: 1.5; }
+#pvp-build-editor h3 { font-size: 16px; margin: 16px 0 8px; }
+#pvp-build-editor .pvp-build-stats { max-width: 440px; display: grid; gap: 8px; margin: 16px 0; }
+#pvp-build-editor .pvp-build-stats > div { display: grid; grid-template-columns: 1fr 40px 72px 40px; gap: 8px; align-items: center; }
+#pvp-build-editor .pvp-build-stats label { font-weight: 700; }
+#pvp-build-editor .pvp-build-stats input { width: 100%; box-sizing: border-box; text-align: center; }
+#pvp-build-editor .pvp-build-weapon { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0; }
+#pvp-build-editor .pvp-build-weapon small { flex-basis: 100%; color: #405570; }
+#pvp-build-editor .pvp-build-skill-layout { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(160px, .7fr); gap: 12px; margin-top: 10px; align-items: start; }
+#pvp-build-editor .pvp-build-tree { min-width: 0; }
+#pvp-build-editor .tree-tabs { display: flex; }
+#pvp-build-editor .tree-tabs .tree-tab { flex: 1; min-width: 0; }
+#pvp-build-editor .tree-col { display: none; min-width: 0; }
+#pvp-build-editor .tree-col.active { display: block; }
+#pvp-build-editor .tree-board { min-width: 250px; }
+#pvp-build-editor .tree-wrap { overflow-x: auto; }
+#pvp-build-editor .pvp-build-detail { padding: 10px; background: #f3f6fc; border: 1px solid #b8c6dd; border-radius: 4px; overflow-wrap: anywhere; }
+#pvp-build-editor .pvp-build-detail .tip-icon { max-width: 32px; max-height: 32px; }
+#pvp-build-editor .pvp-build-skill-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 12px; }
+#pvp-build-editor .pvp-build-message { margin: 0; padding: 4px 14px; min-height: 20px; color: #405570; font-size: 12px; }
+#pvp-build-editor .pvp-build-message.error { color: #9b2f24; }
+#pvp-build-editor .pvp-build-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid #c3cfe6; }
+#pvp-build-editor .ro-btn, #pvp-build-editor .ro-input { font-variant-numeric: tabular-nums; }
+#pvp-build-editor :focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+@media (max-width: 720px) {
+  #pvp-build-editor .pvp-build-body { grid-template-columns: minmax(0, 1fr); }
+  #pvp-build-editor .pvp-build-memory { padding: 8px 12px; }
+  #pvp-build-editor .pvp-build-memory > p { margin: 0 0 4px; }
+  #pvp-build-editor .pvp-build-memory > .pvp-build-slot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; }
+  #pvp-build-editor .pvp-build-memory > .pvp-build-slot button { grid-column: 2; grid-row: 1 / 3; }
+  #pvp-build-editor .pvp-build-memory > small { margin-top: 4px; }
+  #pvp-build-editor .pvp-build-manual > summary { min-height: 40px; line-height: 40px; }
+  #pvp-build-editor .pvp-build-manual > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+  #pvp-build-editor .pvp-build-slot { padding: 2px 0 8px; }
+  #pvp-build-editor .pvp-build-main { padding: 10px 12px; }
+  #pvp-build-editor .pvp-build-skill-layout { grid-template-columns: minmax(0, 1fr); }
+  #pvp-build-editor .pvp-build-detail { grid-row: 1; }
+  #pvp-build-editor .ro-btn { min-height: 40px; }
+}
+/* Party battle: teammate frames sit straight under the player frame, in the
+   slot the base HUD keeps for the buff row, and the buff row moves below them.
+   Otherwise an empty buff row reads as a missing third party member, and buffs
+   coming and going would shove the teammate frames up and down. These tops
+   mirror the base #buffs rules for each breakpoint. */
+#hud > #run-party { top: 92px; }
+html.touch #hud > #run-party { left: max(12px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 82px); }
+@media (max-width: 720px), (max-height: 500px) {
+  #hud > #run-party { left: 8px; top: 74px; }
+  html.touch #hud > #run-party { left: max(8px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 64px); }
+}
+@media (max-width: 440px) {
+  #hud > #run-party { top: 78px; }
+  html.touch #hud > #run-party { top: calc(max(10px, env(safe-area-inset-top)) + 68px); }
+}
+/* One shown teammate row is 44px tall plus the 6px gap. */
+#hud:has(> #run-party > .rp-row:not([hidden])) > #buffs { translate: 0 50px; }
+#hud:has(> #run-party > .rp-row:not([hidden]) ~ .rp-row:not([hidden])) > #buffs { translate: 0 100px; }
+
+/* Chosen-party challenges reuse the native invitation window. */
+#town-pvp-challenge { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right)); top: clamp(12px, 25vh, 270px); width: min(360px, calc(100vw - 24px)); max-height: calc(100dvh - clamp(12px, 25vh, 270px) - 12px); overflow-y: auto; box-sizing: border-box; color: #263b56; pointer-events: auto; }
+#lobby-ui > #town-pvp-challenge { zoom: 1; }
+#town-pvp-challenge[hidden] { display: none; }
+#town-pvp-challenge > .ro-title { position: sticky; top: 0; z-index: 1; }
+.town-pvp-roster { margin-bottom: 12px; border: 1px solid #a9b9d3; border-radius: 4px; padding: 8px; background: #f8faff; }
+.town-pvp-roster p { margin: 0; }
+.town-pvp-roster p + p { margin-top: 6px; }
+.town-player-menu { max-height: calc(100dvh - 16px); overflow-y: auto; }
+#lobby-ui > .town-player-menu { zoom: 1; z-index: 60; max-width: calc(100vw - 16px); }
+.town-pvp-modes { display: grid; gap: 12px; color: #263b56; overflow-wrap: anywhere; }
+.town-pvp-modes p { margin: 0; }
+.town-pvp-modes .ro-btn { margin: 0; min-height: 46px; color: #fff; background: linear-gradient(#3a5bb4, #24418e); border-color: #2a4479; box-shadow: 0 2px #2a4479, inset 0 1px #ffffff66; }
+.town-pvp-modes .ro-btn:disabled { color: #617087; background: #e6ebf4; border-color: #c3cfe2; opacity: 1; filter: none; box-shadow: none; }
+.town-pvp-modes .ro-btn:focus-visible { outline: 2px solid #385da5; outline-offset: 2px; }
+.town-pvp-modes small { margin-top: -6px; color: #445878; font-size: 13px; line-height: 1.45; }
+/* Keep the active card row clear while retaining the match summary on phones. */
+@media (max-width: 720px) and (min-height: 501px) {
+  body:has(#picker:not(.hidden)) #pvp-scoreboard { top: 60vh; }
+  body:has(#picker:not(.hidden)) #pvp-scoreboard > div,
+  body:has(#picker:not(.hidden)) #pvp-scoreboard > .pvp-status,
+  body:has(#picker:not(.hidden)) #pvp-scoreboard > [data-pvp-configure] { display: none; }
+}
+:is(#town-party-invitation, #town-pvp-challenge, #town-friend-invitation) .town-invite-actions .ro-btn.primary:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(#3a5bb4, #24418e);
+}
+
+/* Direct duels have no kill rewards, money or timed chest drops. */
+body:has(#pvp-scoreboard.duel-panel) #timer-box .hud-chips { display: none; }
+#pvp-scoreboard.duel-panel [role="status"] { overflow-wrap: anywhere; }
+@media (max-height: 500px) {
+  body:has(#picker:not(.hidden)) #pvp-scoreboard.duel-panel {
+    top: 190px; right: 10px; max-height: calc(100dvh - 200px); overflow-y: auto;
+  }
+}
