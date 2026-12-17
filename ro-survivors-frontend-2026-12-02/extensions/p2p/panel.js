@@ -19,16 +19,16 @@ export function createPanel(entry) {
     '<header class="ro-title"><strong id="p2p-title">P2P 私人廣場</strong><button type="button" aria-label="關閉" id="p2p-close">×</button></header>',
     '<section><p id="p2p-status" role="status"></p>',
     '<div id="p2p-form">',
-    '<p>房主與每位朋友透過私訊交換一次連線碼。</p>',
+    '<p>房主建立房號，朋友輸入相同房號即可透過 Supabase 自動連線。</p>',
     '<small id="p2p-warning">⚠️ P2P 直連可能讓對方取得你的 IP，請只與信任的朋友連線。</small>',
     '<label id="p2p-host-room">房號（4 位數字）<input id="p2p-room-host-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}" /></label>',
-    '<div class="actions"><button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning">產生邀請碼</button><button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning">加入朋友房間</button></div>',
+    '<div class="actions"><button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning">建立房間</button><button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning">加入朋友房間</button></div>',
     '</div>',
     '<div id="p2p-exchange" hidden>',
     '<label id="p2p-output">房號 <strong id="p2p-room-number"></strong><button class="ro-btn small" id="p2p-copy-room">複製房號</button></label>',
-    '<label>將這串代碼傳給朋友<textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy">複製連線碼</button></label>',
+    '<label id="p2p-code-block" hidden>將這串代碼傳給朋友<textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy">複製連線碼</button></label>',
     '<label id="p2p-join-room">加入房號（4 位數字）<input id="p2p-room-join-input" type="text" inputmode="numeric" maxlength="4" autocomplete="off" pattern="[0-9]{4}" /></label>',
-    '<label id="p2p-input"><span></span><textarea id="p2p-paste" rows="3" maxlength="1504" spellcheck="false" autocomplete="off"></textarea></label>',
+    '<label id="p2p-input" hidden><span></span><textarea id="p2p-paste" rows="3" maxlength="1504" spellcheck="false" autocomplete="off"></textarea></label>',
     '<div class="actions"><button class="ro-btn primary" id="p2p-next"></button><button class="ro-btn" id="p2p-cancel">取消</button></div></div>',
     '<p id="p2p-note" aria-live="polite"></p>',
     '<div class="actions"><button class="ro-btn" id="p2p-stop" hidden></button><button class="ro-btn primary" id="p2p-done" hidden>完成</button></div>',
@@ -57,7 +57,7 @@ export function createPanel(entry) {
       : plazaButton ? "私人廣場已中斷，請回首頁重新連線。" : `私人廣場最多 ${MAX_PLAYERS} 人（含房主）`;
     get("form").hidden = !!pending || !!joining || (client ? !room || peers.size >= MAX_PLAYERS - 1 : !!plazaButton);
     get("join").hidden = !!room;
-    get("host").textContent = room ? "邀請下一位朋友" : "產生邀請碼";
+    get("host").textContent = room ? "邀請下一位朋友" : "建立房間";
     get("exchange").hidden = !pending && !joining;
     get("stop").hidden = !client;
     get("stop").textContent = room ? "結束房間" : "離開房間";
@@ -88,13 +88,14 @@ export function createPanel(entry) {
     previous?.close();
     update();
   }
-  function showExchange() {
+  function showExchange(automatic = false) {
     update();
     get("output").hidden = true;
     get("join-room").hidden = !joining;
-    get("input").hidden = joining;
+    get("code-block").hidden = true;
+    get("input").hidden = true;
     get("input").querySelector("span").textContent = joining ? "貼上房主的邀請碼" : "貼上朋友的回應碼";
-    get("next").hidden = false;
+    get("next").hidden = automatic;
     get("next").disabled = false;
     get("next").textContent = joining ? "加入房間" : "連線";
   }
@@ -194,7 +195,7 @@ export function createPanel(entry) {
         },
       });
       pending = transport;
-      showExchange();
+      showExchange(automatic);
       get("next").disabled = automatic;
       note("正在取得連線位址…");
       const code = await transport.generate(guest ? (automatic ? offerCode : get("paste").value) : undefined, roomNumber);
@@ -203,7 +204,9 @@ export function createPanel(entry) {
       get("code").value = code;
       get("room-number").textContent = roomNumber;
       get("output").hidden = false;
-      get("input").hidden = get("next").hidden = guest && automatic;
+      get("code-block").hidden = true;
+      get("input").hidden = true;
+      get("next").hidden = automatic;
       get("next").disabled = false;
       if (automatic && realtimeChannel) {
         if (guest) {
