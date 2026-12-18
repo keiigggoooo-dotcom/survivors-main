@@ -46,6 +46,7 @@ import { installSaveTransfer } from "../save-transfer.js";
 import { createParadePool, paradeRoster, profilePortraits, loadParadeSheet } from "../standalone-parade.js";
 import { waitingStandalonePartyBattle } from "../standalone-party-ui.js";
 import { stageExpMultiplier } from "../standalone-stage-exp.js";
+import { buildRedRelicCatalog, RED_RELIC_SOURCE, RED_RELIC_PRICE } from "../standalone-red-relic-shop.js";
 import { PARTY_STAGES, validatePartyTrip, validStemWormPct } from "../standalone-party-protocol.js";
 import { quickPartyTrip, QUICK_PARTY_STAGES } from "../standalone-town-quick-party.js";
 import { partySpawnExtras, partyBossTimers, mayaReplicaHp, capturePendingPartyDamage, takePendingPartyDamage, createSharedPartyLoot, partyExtraGemChance, partyFestivalState, syncPartyFestivalBalls, partyAwayHostText } from "../standalone-party-combat.js";
@@ -3728,7 +3729,68 @@ function secondSpecializationLabel() {
       c();
       return;
     }
-    if(en()){CB([...o],[...i]).then(E=>h(v,E)).catch(E=>{n=Fn(E.message),c()});return}const x=Pt(),k=Zm();let M=0;x.inventory=x.inventory.filter(E=>{if(!o.has(E.uid)||k.has(E.uid)||E.safe)return!0;M+=Kd(E);for(const $ of E.cards)$&&(x.cards[$]=(x.cards[$]??0)+1);return!1});for(const[E,$]of i){const C=Math.min($,x.cards[E]??0);M+=Vd(E)*C,x.cards[E]-=C,x.cards[E]<=0&&delete x.cards[E]}x.kafra+=M,Yo(x),h(v,M)};let f="";const g=()=>{const v=Pt();Xt("shop-kafra").innerHTML=Xc(v.kafra,fs);const x=UU.map(k=>{const M=hb[k],E=v.materials[k]??0,$=C=>`<button class="ro-btn small" data-ore="${k}" data-n="${C}"${v.kafra>=M*C?"":" disabled"}>×${C} · ${fs(M*C)}</button>`;return`<div class="ore-row"><img src="${Ee(k)}"><div class="cand-info"><b>${Fn(kt(k))}</b><small>${d(mb[k])}</small></div><span class="qty-tag">${d("tienes {n}",{n:fs(E)})}</span><div class="ore-buy">${$(1)}${$(10)}</div></div>`}).join("");Xt("shop-buy").innerHTML=`<div class="ore-list">${x}</div><div class="info-panel">${f||`<span class="muted">${d("Minerales para refinar el equipo. Para refinar, habla con el herrero Hollgrehenn en la plaza.")}</span>`}</div>`,Xt("shop-buy").querySelectorAll("[data-ore]").forEach(k=>{k.onclick=()=>{const M=Number(k.dataset.ore),E=Number(k.dataset.n),$=Pt(),C=hb[M]*E;if($.kafra<C)return;const L=()=>{H.ui("ef_coin",.5),f=d("Has comprado {n} {what} por {price}.",{n:E,what:`<b>${Fn(kt(M))}</b>`,price:`<b>${fs(C)} ${d("Puntos Kafra")}</b>`}),g()};if(en()){k.disabled=!0,TB(M,E).then(L).catch(T=>{f=Fn(T.message),g()});return}$.kafra-=C,$.materials[M]=($.materials[M]??0)+E,Yo($),L()}})},y=v=>{shopSkills.close();v==="buy"?g():c(),document.querySelectorAll("#shop .tab-btn").forEach(x=>x.classList.toggle("active",x.dataset.shop===v)),Xt("shop-sell").classList.toggle("hidden",v!=="sell"),Xt("shop-buy").classList.toggle("hidden",v!=="buy"),Xt("shop-sell-btn").classList.toggle("hidden",v!=="sell"),Xt("shop-total").classList.toggle("hidden",v!=="sell")};document.querySelectorAll("#shop .tab-btn").forEach(v=>v.onclick=()=>y(v.dataset.shop));const p=()=>{shopSkills.close();window.removeEventListener("keydown",b),ll(),ve("shop"),onClose()},b=v=>{v.key==="Escape"&&document.getElementById("npc-dialog").classList.contains("hidden")&&p()};window.addEventListener("keydown",b),Xt("shop-close").onclick=p,Xt("shop-sell-btn").onclick=u,y("sell"),gt("shop")}const Rl=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),Wd=a=>a.toLocaleString(d("es-ES")),YA="Armero";const collectionAdapters = {
+    if(en()){CB([...o],[...i]).then(E=>h(v,E)).catch(E=>{n=Fn(E.message),c()});return}const x=Pt(),k=Zm();let M=0;x.inventory=x.inventory.filter(E=>{if(!o.has(E.uid)||k.has(E.uid)||E.safe)return!0;M+=Kd(E);for(const $ of E.cards)$&&(x.cards[$]=(x.cards[$]??0)+1);return!1});for(const[E,$]of i){const C=Math.min($,x.cards[E]??0);M+=Vd(E)*C,x.cards[E]-=C,x.cards[E]<=0&&delete x.cards[E]}x.kafra+=M,Yo(x),h(v,M)};let f="";const g=()=>{const v=Pt();Xt("shop-kafra").innerHTML=Xc(v.kafra,fs);const x=UU.map(k=>{const M=hb[k],E=v.materials[k]??0,$=C=>`<button class="ro-btn small" data-ore="${k}" data-n="${C}"${v.kafra>=M*C?"":" disabled"}>×${C} · ${fs(M*C)}</button>`;return`<div class="ore-row"><img src="${Ee(k)}"><div class="cand-info"><b>${Fn(kt(k))}</b><small>${d(mb[k])}</small></div><span class="qty-tag">${d("tienes {n}",{n:fs(E)})}</span><div class="ore-buy">${$(1)}${$(10)}</div></div>`}).join("");Xt("shop-buy").innerHTML=`<div class="ore-list">${x}</div><div class="info-panel">${f||`<span class="muted">${d("Minerales para refinar el equipo. Para refinar, habla con el herrero Hollgrehenn en la plaza.")}</span>`}</div>`,Xt("shop-buy").querySelectorAll("[data-ore]").forEach(k=>{k.onclick=()=>{const M=Number(k.dataset.ore),E=Number(k.dataset.n),$=Pt(),C=hb[M]*E;if($.kafra<C)return;const L=()=>{H.ui("ef_coin",.5),f=d("Has comprado {n} {what} por {price}.",{n:E,what:`<b>${Fn(kt(M))}</b>`,price:`<b>${fs(C)} ${d("Puntos Kafra")}</b>`}),g()};if(en()){k.disabled=!0,TB(M,E).then(L).catch(T=>{f=Fn(T.message),g()});return}$.kafra-=C,$.materials[M]=($.materials[M]??0)+E,Yo($),L()}})},y=v=>{shopSkills.close();v==="buy"?g():c(),document.querySelectorAll("#shop .tab-btn").forEach(x=>x.classList.toggle("active",x.dataset.shop===v)),Xt("shop-sell").classList.toggle("hidden",v!=="sell"),Xt("shop-buy").classList.toggle("hidden",v!=="buy"),Xt("shop-sell-btn").classList.toggle("hidden",v!=="sell"),Xt("shop-total").classList.toggle("hidden",v!=="sell")};document.querySelectorAll("#shop .tab-btn").forEach(v=>v.onclick=()=>y(v.dataset.shop));const p=()=>{shopSkills.close();window.removeEventListener("keydown",b),ll(),ve("shop"),onClose()},b=v=>{v.key==="Escape"&&document.getElementById("npc-dialog").classList.contains("hidden")&&p()};window.addEventListener("keydown",b),Xt("shop-close").onclick=p,Xt("shop-sell-btn").onclick=u,y("sell"),gt("shop")}function openRedRelicShop(onClose,e){
+  KU(onClose,e);
+  setTimeout(()=>{
+    const shop=document.getElementById("shop");
+    if(!shop)return;
+    const title=shop.querySelector(".ro-title");
+    if(title)title.textContent="聖物專賣";
+    const tabs=shop.querySelector(".tabs");
+    if(!tabs)return;
+    for(const tab of [...tabs.querySelectorAll("[data-shop]")]){
+      const original=tab.onclick;
+      tab.onclick=()=>{
+        original?.call(tab);
+        const relic=shop.querySelector("#shop-relic");
+        if(relic)relic.hidden=true;
+        Xt("shop-sell-btn").classList.remove("hidden");
+      };
+    }
+    if(!tabs.querySelector('[data-shop="relic"]')){
+      const relicTab=document.createElement("button");
+      relicTab.type="button";
+      relicTab.className="tab-btn";
+      relicTab.dataset.shop="relic";
+      relicTab.textContent="紅色聖物";
+      tabs.append(relicTab);
+    }
+    const relicTab=tabs.querySelector('[data-shop="relic"]');
+    let relicPanel=shop.querySelector("#shop-relic");
+    if(!relicPanel){
+      relicPanel=document.createElement("div");
+      relicPanel.id="shop-relic";
+      relicPanel.hidden=true;
+      shop.querySelector(".ro-body").append(relicPanel);
+    }
+    const render=()=>{
+      const stash=Pt();
+      const catalog=buildRedRelicCatalog(Ae);
+      relicPanel.innerHTML='<div class="ore-list">'+catalog.map(entry=>'<div class="ore-row"><img src="'+Ee(entry.id)+'" alt=""><div class="cand-info"><b>'+Fn(to(entry.id,[]))+'</b><small>'+entry.slot+(entry.wtype?" · "+entry.wtype:"")+' · Relic · Tier '+entry.tier+'</small></div><span class="qty-tag">'+(entry.jobs?"Jobs "+entry.jobs.join("/"):"All professions / all available weapon & gear types")+'</span><div class="ore-buy"><button class="ro-btn small" data-relic="'+entry.id+'"'+(stash.kafra<entry.price?" disabled":"")+'>×1 · '+fs(entry.price)+"</button></div></div>").join("")+'</div><div class="info-panel"><small>'+RED_RELIC_SOURCE+'</small></div>';
+      relicPanel.querySelectorAll("[data-relic]").forEach(button=>button.onclick=()=>{
+        const entry=catalog.find(item=>item.id===Number(button.dataset.relic));
+        if(!entry)return;
+        const current=Pt();
+        if(current.kafra<entry.price)return;
+        current.kafra-=entry.price;
+        current.inventory.push({...Lh(entry.id,Ae[entry.id].cardSlots),owner:e,quality:entry.quality,tier:entry.tier,isNew:true});
+        Yo(current);
+        H.ui("ef_coin",.5);
+        render();
+      });
+    };
+    relicTab.onclick=()=>{
+      tabs.querySelectorAll("[data-shop]").forEach(tab=>tab.classList.toggle("active",tab===relicTab));
+      Xt("shop-sell").classList.add("hidden");
+      Xt("shop-buy").classList.add("hidden");
+      relicPanel.hidden=false;
+      Xt("shop-sell-btn").classList.add("hidden");
+      Xt("shop-total").classList.add("hidden");
+      render();
+    };
+  },0);
+}
+const Rl=a=>a.replace(/[&<>"]/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[e]),Wd=a=>a.toLocaleString(d("es-ES")),YA="Armero";const collectionAdapters = {
   isStandalone: isStandaloneGame,
   getCharacter: st,
   getStash: Pt,
@@ -9060,7 +9122,7 @@ function RV(a){if(gi("npc-dialog"))return a.stopImmediatePropagation(),ve("npc-d
     }
   }
   Gt.hide(),Ws();const i=ce=new mU(n,Oc(e),o,e.name,Es);ce.setPet(Zn(e)&&oo(Zn(e)));const r=ce.world3d.whenReady();if(r.then(()=>{if(ce===i){ve("loading");mountTownExtensions(Hf,a)}}),e.dev||r.then(()=>ce===i&&i.goOnline(e.name,Yf(e),WA(e))),e.dev||(Dv=window.setInterval(()=>{if(ce!==i||XB()<CV)return;Ws(),WB(),Yc(),playEntryMusic(),Gt.welcome(),qe(d("Ausente"),`<p>${d("Has estado 5 minutos sin moverte y has salido del juego. Pulsa Jugar para volver; si el servidor está lleno, entrarás por la cola.")}</p>`,[{label:d("Aceptar"),primary:!0}]);const l=document.getElementById("npc-dialog");l.classList.add("over-splash"),od().then(()=>l.classList.remove("over-splash"))},TV)),Fv=!1,ce.ipLimitHook=l=>{if(ce!==i)return;Ws(),Yc(),playEntryMusic(),Gt.welcome();const c=l.startsWith("wait:");(l==="max"||c)&&qe(d("Otra cuenta de tu red"),c?`<p>${d("Otra cuenta de tu misma red (la misma conexión a internet) ha entrado hace poco. Para evitar granjas de cuentas, entre una cuenta y la siguiente tienen que pasar {m} minutos.",{m:10})}</p>`:`<p>${d("Desde tu misma red (la misma conexión a internet) ya hay {n} cuentas jugando, el máximo a la vez.",{n:3})}</p><p><b>${d("Entrarás solo cuando una de ellas lleve {m} minutos fuera del juego.",{m:5})}</b></p>`,[{label:d("Aceptar"),primary:!0}]),Ov(jc)},ce.partyHooks={describe:l=>GV(a,l),start:l=>UV(a,l),blocked:l=>L3(a,l),view:l=>KV(a,l)},pc=a,document.body.classList.add("in-lobby"),ce.addNpc("vendor","npc_vendor",d("Vendedor de minerales"),d("Hablar con el vendedor"),475,584,3,()=>KU(()=>{},a)),ce.addNpc("armory","npc_weapons",d(YA),d("Hablar con el armero"),362,720,3,()=>VU(a)),ce.addNpc("smith","npc_smith",d("Herrero Hollgrehenn"),d("Hablar con el herrero"),652,408,3,()=>WU(a,()=>void tc(a))),ce.addNpc("jeweler","npc_jeweler",d(XU),d("Hablar con el joyero"),560,496,3,()=>QU(a,()=>void tc(a))),ce.addNpc("captain","npc_knight",d("Capitán de expediciones"),d("Hablar con el capitán"),141,378,0,()=>OV(a)),ce.setNpcAlert("captain",$G(e)),ce.addNpc("chronicle","npc_minister",d("Cronista de hazañas"),d("Hablar con el cronista"),-153,384,6,()=>RG(()=>ce==null?void 0:ce.setNpcAlert("chronicle",!1))),ce.setNpcAlert("chronicle",AI().length>0),  ce.addNpc("petkeeper","npc_petkeeper",d("Cuidadora de pets"),d("Hablar con la cuidadora"),-250,352,6,()=>f9(()=>void tc(a))),
-  ce.addNpc("weaponmerchant","npc_weapons",d("武器商人"),d("瀏覽武器"),-350,330,6,()=>VU(a)),ce.addNpc("festival","npc_lantern_girl",d("Anfitriona del Festival"),d("Hablar con la anfitriona"),377,135,0,()=>x9(e.dev?null:isStandaloneGame()?localFestivalControls:{info:cT,roll:(l,c)=>$B(l,a,c),craft:EB,lit:dT,light:uT},()=>FV(a))),e.dev||(ce.addNpc("presets","npc_kafra",d("Kafra de presets"),d("Hablar con la Kafra"),-362,720,5,()=>talkToPresetKafra(a)),ce.setNpcAlert("presets",!presetKafraSeen)),ce.addNpc("stylist","npc_stylist",d("Estilista"),d("Hablar con el estilista"),-475,584,5,()=>b9(a,()=>void tc(a))),ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3()),!e.dev){const l=ce;ce.addNpc("postman","npc_postman",d("Cartero"),d("Mirar el correo"),211,910,0,()=>C9(c=>ce==null?void 0:ce.setNpcAlert("postman",c))),ce.mailHook=()=>ce==null?void 0:ce.setNpcAlert("postman",!0),M9().then(c=>{ce===l&&l.setNpcAlert("postman",c)})}ce.addNpc("tower","npc_tower",d("Guardián de la Torre"),d("Hablar con el guardián"),-652,408,7,()=>m9(a,(l,c)=>{const u=st(a);u&&(Ws(),Zi(u,void 0,{...An},"endless",null,1,null,l??null,c??null))}));{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc("event",_e(tV),c,specialDungeonNpcName(),d("Hablar con {name}",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}document.getElementById("lobby-char").onclick=()=>A3(a),Ah(a)&&j3(e,null),document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};
+  ce.addNpc("weaponmerchant","npc_weapons",d("聖物專賣"),d("瀏覽紅色聖物"),-350,330,6,()=>openRedRelicShop(()=>{},a)),ce.addNpc("festival","npc_lantern_girl",d("Anfitriona del Festival"),d("Hablar con la anfitriona"),377,135,0,()=>x9(e.dev?null:isStandaloneGame()?localFestivalControls:{info:cT,roll:(l,c)=>$B(l,a,c),craft:EB,lit:dT,light:uT},()=>FV(a))),e.dev||(ce.addNpc("presets","npc_kafra",d("Kafra de presets"),d("Hablar con la Kafra"),-362,720,5,()=>talkToPresetKafra(a)),ce.setNpcAlert("presets",!presetKafraSeen)),ce.addNpc("stylist","npc_stylist",d("Estilista"),d("Hablar con el estilista"),-475,584,5,()=>b9(a,()=>void tc(a))),ce.addNpc("librarian","npc_librarian",d("Bibliotecario"),d("Hablar con el bibliotecario"),-211,910,0,()=>i3()),!e.dev){const l=ce;ce.addNpc("postman","npc_postman",d("Cartero"),d("Mirar el correo"),211,910,0,()=>C9(c=>ce==null?void 0:ce.setNpcAlert("postman",c))),ce.mailHook=()=>ce==null?void 0:ce.setNpcAlert("postman",!0),M9().then(c=>{ce===l&&l.setNpcAlert("postman",c)})}ce.addNpc("tower","npc_tower",d("Guardián de la Torre"),d("Hablar con el guardián"),-652,408,7,()=>m9(a,(l,c)=>{const u=st(a);u&&(Ws(),Zi(u,void 0,{...An},"endless",null,1,null,l??null,c??null))}));{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc("event",_e(tV),c,specialDungeonNpcName(),d("Hablar con {name}",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}document.getElementById("lobby-char").onclick=()=>A3(a),Ah(a)&&j3(e,null),document.getElementById("lobby-switch").onclick=()=>{Ws(),jc()};
   const townEntry = document.getElementById("lobby-town");
   townEntry.hidden = true;
   townEntry.disabled = true;
