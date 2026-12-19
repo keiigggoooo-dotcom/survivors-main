@@ -163,7 +163,6 @@ function createUI(lobby, area, onExit, onCharacter, onRetry, chatUI) {
 }
 
 export async function mountSouthGateTown({ lobby, area, three, camera, tileSize, name, look, jobs, equipment, encodeFacing, applyPeerPose, createChat, formatEmote, onCharacter, onExit, configLoader, party, captain, services = null, quick = null, inspect = null }) {
-  throw new Error("Public South Gate is disabled");
   const whisperIdentity = await createWhisperIdentity();
   const id = whisperIdentity.id, remote = new Map();
   const restoreCamera = installTownCameraGuard(lobby, area, camera, tileSize);
@@ -322,7 +321,18 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
         if (!response.ok) throw new Error("Configuration unavailable"); return response.json();
       }));
       if (disposed || generation !== bootGeneration) return;
-      if (!config.supabaseUrl?.startsWith("https://") || !config.publishableKey?.startsWith("sb_publishable_") || !/^[a-z0-9-]{1,80}$/.test(config.room)) throw new Error("Invalid town configuration");
+      let roomNumber;
+      try { roomNumber = sessionStorage.getItem("ro-south-gate-room") || ""; } catch { roomNumber = ""; }
+      if (!/^\d{4}$/.test(roomNumber)) {
+        const entered = window.prompt("南門私人房號（4 位數字，朋友需相同）", "0000");
+        roomNumber = (entered || "0000").trim();
+        if (!/^\d{4}$/.test(roomNumber)) roomNumber = "0000";
+        try { sessionStorage.setItem("ro-south-gate-room", roomNumber); } catch {}
+      }
+      config.supabaseUrl = "https://cfpdporfialegbxqtmxp.supabase.co";
+      config.publishableKey = "sb_publishable_CCPd95HUlCRFRUy5hantWA_RPnHqjcJ";
+      config.room = `p2p-room:${roomNumber}`;
+      if (!config.supabaseUrl?.startsWith("https://") || !config.publishableKey?.startsWith("sb_publishable_") || !/^[a-z0-9:-]{1,80}$/.test(config.room)) throw new Error("Invalid town configuration");
       rooms.connect(config);
       chatUI.source(config.room);
       const next = await createTownNetwork({ config, id, metadata, area, jobs, equipment, whisperIdentity, partyInvites: !!partyUI, onParty: message => {if(message.data?.type?.startsWith("pvp-"))void pvpChallenges?.receive(message);else partyInvites?.receive(message);}, onInspect: message => inspector?.receive(message), onRelayStatus:chatUI.relayStatus, onPeer: addPeer, onMotion: setMotion, onLeave: leave,
@@ -390,7 +400,9 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
   window.addEventListener("online", online);
   document.addEventListener("visibilitychange", visibility);
   // World boss announcements from the battle service, only while at the south gate.
-  const worldBossTicker = party ? mountWorldBossTicker({ root: ui.root, system: line => chatUI.system(line) }) : null;
+  // The south gate is offline/private; do not subscribe to the public battle
+  // service or its world-boss stream.
+  const worldBossTicker = null;
   let banners;
   const originalDestroy = lobby.destroy.bind(lobby);
   lobby.destroy = () => {
@@ -414,11 +426,7 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
     originalDestroy();
   };
   await partyReady;
-  if (!disposed && guildService && three && partyUI?.serverUrl) {
-    banners = mountTownBanners({
-      area, three, world: lobby.world3d, root: ui.root, serverUrl: partyUI.serverUrl,
-    });
-  }
+  banners = null;
   if(!disposed&&partyUI&&partyInvites)quickParty=createQuickParty({
     myId:id,getNetwork:()=>network,getParty:()=>partyUI,root:ui.root.querySelector(".town-heading"),system:chatUI.system,
     canStart:trip=>party.canStart(trip),stageName:stage=>party.stageName?.(stage),
