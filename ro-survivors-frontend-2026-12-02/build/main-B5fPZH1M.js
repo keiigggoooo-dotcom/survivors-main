@@ -8562,7 +8562,6 @@ function loadSouthGateModule() {
   return townModule;
 }
 async function enterStandaloneSouthGate(characterId, onBack, options = {}) {
-  return;
   const kept = standalonePartyResume; standalonePartyResume = null;
   const resume = kept?.characterId === characterId ? kept.client : (kept?.client.close(), null);
   if (southGateOpening || !isStandaloneGame()) { resume?.close(); return; }
