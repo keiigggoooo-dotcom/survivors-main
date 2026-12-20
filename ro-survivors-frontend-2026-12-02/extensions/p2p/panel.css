@@ -27,6 +27,11 @@
 #ro-private-plaza .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #ro-private-plaza .actions button { flex: 1; margin: 0; white-space: nowrap; min-height: 42px; }
 #ro-private-plaza #p2p-warning { display: block; margin-bottom: 12px; font-size: 13px; color: #774018; }
+#ro-private-plaza #p2p-exchange { display: none !important; }
+#ro-private-plaza #p2p-room-code { margin-top: 12px; }
+#ro-private-plaza #p2p-room-code label { display: grid; gap: 6px; }
+#ro-private-plaza #p2p-code-input { width: 5.5em; font: inherit; font-size: 24px; letter-spacing: .18em; text-align: center; }
+#ro-private-plaza #p2p-room-number { display: block; margin: 10px 0; font-size: 32px; letter-spacing: .24em; text-align: center; }
 #ro-private-plaza #p2p-note:not(:empty) { margin: 12px 0; color: #355984; font-weight: 600; }
 #ro-private-plaza #p2p-note:empty { display: none; }
 #lobby-place #p2p-room { pointer-events: auto; margin: 4px 0 0; }

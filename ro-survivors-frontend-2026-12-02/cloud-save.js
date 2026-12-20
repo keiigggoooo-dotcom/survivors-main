@@ -191,6 +191,7 @@ async function loadConfig() {
     const {supabaseUrl, publishableKey, emailSender, emailRedirectTo, emailSubject, allowedOrigins, friendsEnabled} = settings;
     const sharedPassword = settings.sharedPassword ?? Boolean(settings.sharedAccountService);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+    if (settings.officialAccountEnabled === false) return null;
     const url = new URL(supabaseUrl);
     const mode = accountMode(url, location.origin, allowedOrigins, local);
     if (!mode) return null;
