@@ -17,6 +17,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="app-icons/favicon-ro-64.png" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="app-icons/app-ro-apple-180.png" />
+    <style>#sp-town { display: none !important; }</style>
     <title>RO Survivors⁠​​‌​​‌​​​‌​​‌‌‌‌‌​‌​‌​‌‌‌‌​‌‌‌‌‌⁠ · Free Ragnarok Online–inspired survivors game in your browser</title>
     <!-- vista previa al compartir el enlace (Reddit, Discord, X...): URLs absolutas al dominio final -->
     <meta name="description" content="RO Survivors: a free, unofficial Ragnarok Online–inspired survivors game. Play in your browser, no sign-up: pick a job, survive the hordes and meet other players in Prontera." />
@@ -223,7 +224,7 @@
       <div id="lobby-labels"></div>
       <div id="lobby-place"><b>Prontera</b><small>Plaza de la fuente</small><small id="lobby-online"></small><button class="ro-btn small" id="lobby-quick" type="button" lang="zh-Hant" hidden>快速組隊</button><button class="ro-btn small" id="lobby-pvp-build" type="button" lang="zh-Hant">PVP 配置</button></div>
       <div id="lobby-actions">
-        <button class="ro-btn" id="lobby-town" type="button" lang="zh-Hant" hidden disabled>南門組隊聊天</button>
+        <button class="ro-btn" id="lobby-town" type="button" lang="zh-Hant">南門組隊聊天</button>
         <button class="ro-btn" id="lobby-friends">Amigos <span id="lobby-friends-on" class="fr-badge on hidden"></span><span id="lobby-friends-n" class="fr-badge hidden"></span></button>
         <button class="ro-btn" id="lobby-guild" type="button" data-open-guild hidden>公會</button>
         <button class="ro-btn" id="lobby-char">Personaje <kbd class="desktop-only">C</kbd></button>
@@ -376,7 +377,7 @@
             <span class="spacer"></span>
             <button class="ro-btn" id="btn-create">Crear</button>
             <button class="ro-btn hidden" id="btn-vendor" type="button" disabled></button>
-            <button class="ro-btn" id="btn-town" type="button" lang="zh-Hant" disabled hidden>南門組隊聊天</button>
+            <button class="ro-btn" id="btn-town" type="button" lang="zh-Hant" disabled>南門組隊聊天</button>
             <button class="ro-btn primary" id="btn-play">Jugar</button>
           </div>
         </div>
@@ -952,7 +953,7 @@
             <p id="sp-cloud-identity" hidden></p>
             <div class="sp-start-actions">
               <button class="ro-btn primary sp-submit" id="sp-play" disabled><i class="sp-fill"></i><span>Cargando…</span></button>
-              <button class="ro-btn sp-submit" id="sp-town" type="button" lang="zh-Hant" disabled hidden>南門組隊聊天</button>
+              <button class="ro-btn sp-submit" id="sp-town" type="button" lang="zh-Hant" disabled>南門組隊聊天</button>
               <button class="ro-btn sp-submit" id="sp-cloud" type="button" aria-haspopup="dialog" aria-controls="cloud-save" hidden>Partida en la nube</button>
               <small class="cloud-sync-status" role="status" hidden></small>
             </div>
@@ -1163,27 +1164,5 @@
     <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div><button type="button" class="ro-btn" id="pvp-opening-config" lang="zh-Hant">PVP 開場配置</button></div>
 
     <!--/email_off-->
-    <script>
-      (() => {
-        const publicTownButtons = ["sp-town", "lobby-town", "btn-town"];
-        const enforce = () => {
-          for (const id of publicTownButtons) {
-            const button = document.getElementById(id);
-            if (!button) continue;
-            button.hidden = true;
-            button.disabled = true;
-            button.setAttribute("aria-hidden", "true");
-          }
-        };
-        enforce();
-        new MutationObserver(enforce).observe(document.documentElement, { attributes: true, subtree: true });
-        document.addEventListener("click", event => {
-          if (event.target?.closest?.("button") && publicTownButtons.includes(event.target.closest("button").id)) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
-        }, true);
-      })();
-    </script>
   </body>
 </html>
