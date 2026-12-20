@@ -321,6 +321,11 @@ export async function mountSouthGateTown({ lobby, area, three, camera, tileSize,
         if (!response.ok) throw new Error("Configuration unavailable"); return response.json();
       }));
       if (disposed || generation !== bootGeneration) return;
+      if (config.publicEnabled === false) {
+        ui.status("local");
+        chatUI.system("公共南門伺服器已停用；請使用 P2P 私人房間。");
+        return;
+      }
       if (!config.supabaseUrl?.startsWith("https://") || !config.publishableKey?.startsWith("sb_publishable_") || !/^[a-z0-9-]{1,80}$/.test(config.room)) throw new Error("Invalid town configuration");
       rooms.connect(config);
       chatUI.source(config.room);

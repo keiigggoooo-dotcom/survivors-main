@@ -1,4 +1,5 @@
 {
+  "publicEnabled": false,
   "supabaseUrl": "https://supabase.xaidating.com",
   "publishableKey": "sb_publishable_GipzhP-6N6as-mxHtWwe29_kuYPg_rf",
   "room": "ro-survivors-south-gate-v1",
