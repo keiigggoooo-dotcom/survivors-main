@@ -5,7 +5,7 @@ export const TOWN_CHAT_MAX_AGE=300000;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const utf8=new TextEncoder();
 export const townChatTopic=source=>`${source}:chat-v1`;
-export const validTownChatSource=value=>typeof value==='string'&&/^[a-z0-9:-]{1,80}$/.test(value);
+export const validTownChatSource=value=>typeof value==='string'&&/^[a-z0-9-]{1,80}$/.test(value);
 const encode=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const decode=value=>Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')),char=>char.charCodeAt(0));
 

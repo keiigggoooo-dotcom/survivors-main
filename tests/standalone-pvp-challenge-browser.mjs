@@ -92,6 +92,15 @@ try{
  for(const [label,viewport]of [['desktop',{width:1280,height:900}],['mobile',{width:390,height:844}],['landscape',{width:844,height:390}]]){
   await a.page.setViewportSize(viewport);await menu(a,target);await picture(a.page,`menu-${size}v${size}-${label}`);const box=await a.page.locator('#player-menu').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=viewport.height,JSON.stringify({label,box}));
   assert.deepEqual(await a.page.locator('#player-menu [data-town-party^="pvp"]').allTextContents(),['邀請對戰']);
+  if(label==='desktop'){
+   const nameX=await a.page.evaluate(id=>window.__challengeTest.lobby().others.get(id).label.getBoundingClientRect().x,target.id);
+   await target.page.evaluate(()=>{
+    const lobby=window.__challengeTest.lobby(),{x,y}=lobby.player;
+    lobby.moveTo(lobby.walk.lineClear(x,y,x+96,y)?x+96:x-96,y);
+   });
+   await a.page.waitForFunction(({id,nameX})=>Math.abs(window.__challengeTest.lobby().others.get(id).label.getBoundingClientRect().x-nameX)>16,{id:target.id,nameX});
+   assert.deepEqual(await a.page.locator('#player-menu').boundingBox(),box,'the open menu stays put as the selected player walks');
+  }
   await battle(a).click();
   await modes(a).waitFor();
   assert.deepEqual(await modes(a).getByRole('button').allTextContents(),['1v1 送怪戰','2v2 送怪戰']);

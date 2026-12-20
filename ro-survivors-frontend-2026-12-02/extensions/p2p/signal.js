@@ -15,8 +15,7 @@ function address(s) {
   return /^\d{1,3}(\.\d{1,3}){3}$/.test(s) && s.split(".").every(n => Number(n) <= 255);
 }
 
-export async function encode(sdp, replyTo = null, roomNumber = null) {
-  if (roomNumber !== null) requireCode(/^\d{4}$/.test(roomNumber));
+export async function encode(sdp, replyTo = null) {
   const rows = sdp.split(/\r?\n/);
   const get = tag => rows.find(line => line.startsWith(tag))?.slice(tag.length) ?? "";
   const user = get("a=ice-ufrag:"), password = get("a=ice-pwd:");
@@ -41,18 +40,13 @@ export async function encode(sdp, replyTo = null, roomNumber = null) {
   if (!count) throw Error("找不到可用的直連位址，請換個網路再試。");
   const tag = await digest(Uint8Array.from(bytes));
   const base64 = btoa(String.fromCharCode(...bytes, ...tag)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-  return { code: (roomNumber === null ? "RO3-" : "P2P" + roomNumber + "-RO3-") + base64, tag };
+  return { code: "RO3-" + base64, tag };
 }
 
 export async function decode(code, replyTo = null) {
   const value = code.trim();
-  let roomNumber = null;
-  const roomCode = /^P2P(\d{4})-(RO3-[a-zA-Z0-9_-]{80,1500})$/.exec(value);
-  const connectionCode = roomCode ? roomCode[2] : value;
-  if (roomCode) roomNumber = roomCode[1];
-  const valueForDecode = connectionCode;
-  requireCode(/^RO3-[a-zA-Z0-9_-]{80,1500}$/.test(valueForDecode));
-  const raw = Uint8Array.from(atob(valueForDecode.slice(4).replaceAll("-", "+").replaceAll("_", "/")), c => c.charCodeAt(0));
+  requireCode(/^RO3-[a-zA-Z0-9_-]{80,1500}$/.test(value));
+  const raw = Uint8Array.from(atob(value.slice(4).replaceAll("-", "+").replaceAll("_", "/")), c => c.charCodeAt(0));
   const bytes = raw.slice(0,-4), tag = await digest(bytes);
   requireCode(hex(tag) === hex(raw.slice(-4)));
   let i = 0;
@@ -84,5 +78,5 @@ export async function decode(code, replyTo = null) {
     "a=setup:" + ["actpass","active","passive"][setup], "a=mid:0",
     "a=sctp-port:5000", "a=max-message-size:262144", ...candidates, "a=end-of-candidates", "",
   ].join("\r\n");
-  return { tag, roomNumber, description: { type: replyTo ? "answer" : "offer", sdp } };
+  return { tag, description: { type: replyTo ? "answer" : "offer", sdp } };
 }

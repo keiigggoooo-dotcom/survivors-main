@@ -422,11 +422,16 @@ try {
       return previousEvacuation();
     };
   }, ringRadius);
+  // SwiftShader on CI can fall behind the simulation during this long walk.
+  // Render fewer pixels between checkpoints, keeping the same route and clock.
+  const screenshotSize = page.viewportSize();
+  await page.setViewportSize({ width: 832, height: 585 });
   await walkSouth();
   await page.waitForFunction(radius => {
     const { escortGoal, princess } = window.glastTest.world().glastStory;
     return Math.hypot(princess.x - escortGoal.x, princess.y - escortGoal.y) <= radius + 160;
   }, ringRadius, { timeout: 165000 });
+  await page.setViewportSize(screenshotSize);
   await page.screenshot({ path: fileURLToPath(new URL("escort-destination.png", results)) });
   await page.waitForFunction(line =>
     document.getElementById("story-text").textContent === line, darkLordLine, { timeout: 20000 });
@@ -556,7 +561,9 @@ try {
   };
   const victory = await page.evaluate(() => window.glastTest.world().snapshot());
   assertRewards(victory);
-  await page.waitForFunction(() => window.glastTest.world()?.glastStory?.sayDone, null, { timeout: 5000 });
+  // Loading the throne room is asynchronous. The immediate transition to
+  // the ending was checked above using the game's own clock.
+  await waitForSpeech();
 
   // A save from the old 15-second loot window should start the ending as soon
   // as it is resumed, with the original pickups still credited once.

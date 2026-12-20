@@ -21,6 +21,7 @@ declare
   req uuid;
   packet jsonb := jsonb_build_object('kind','message','from',pa,'to',pb,'messageId',gen_random_uuid(),'iv','test','body','encrypted');
   contact jsonb;
+  invalid_name text;
 begin
   insert into auth.users(id) values(a),(b),(c);
   insert into public.ro_player_profiles(owner_id,handle) values(a,'friend_a'),(b,'friend_b'),(c,'friend_c');
@@ -29,21 +30,41 @@ begin
   assert not has_function_privilege('anon','public.ro_friend_packet(uuid,uuid,jsonb)','execute');
   assert not has_schema_privilege('authenticated','ro_guard','usage');
   perform set_config('request.jwt.claims',login_a,true);
+  assert not has_column_privilege('anon','public.ro_player_profiles','display_name','update');
+  assert not has_column_privilege('authenticated','public.ro_player_profiles','handle','update');
+  assert not has_column_privilege('authenticated','public.ro_player_profiles','owner_id','update');
+  assert public.ro_friend_snapshot()->'display_name'='null'::jsonb;
+  update public.ro_player_profiles set display_name='別人的名字' where owner_id=b;
+  assert not found;
+  foreach invalid_name in array array['','  ',U&'\3000\200b','a'||chr(10)||'b',U&'a\202eb',repeat('名',25)] loop
+    begin
+      update public.ro_player_profiles set display_name=invalid_name where owner_id=a;
+      assert false, 'accepted an invalid display name';
+    exception when check_violation then null;
+    end;
+  end loop;
+  update public.ro_player_profiles set display_name='冒險者' where owner_id=a;
+  assert public.ro_friend_snapshot()->>'display_name'='冒險者';
   la := (public.ro_cloud_claim(gen_random_uuid())->>'lease_id')::uuid;
   assert public.ro_friend_presence(la,pa,ka,'select',null,null);
   assert public.ro_request_friend('friend_b')='outgoing';
   perform set_config('request.jwt.claims',login_b,true);
+  assert public.ro_find_friend('FRIEND_A')=jsonb_build_object('handle','friend_a','display_name','冒險者','status','incoming');
+  assert public.ro_find_friend('冒險者') is null;
+  update public.ro_player_profiles set display_name='冒險者' where owner_id=b;
   lb := (public.ro_cloud_claim(gen_random_uuid())->>'lease_id')::uuid;
   ticket := public.ro_town_contact(visit);
   assert public.ro_friend_presence(lb,pb,kb,'town','Hero','{"job":"mage"}');
   contact := public.ro_friend_snapshot()#>'{contacts,0}';
   req := (contact->>'request_id')::uuid;
+  assert contact->>'display_name'='冒險者';
   assert not contact ? 'presence';
   perform set_config('request.jwt.claims',login_a,true);
   assert not (public.ro_friend_snapshot()#>'{contacts,0}') ? 'presence';
   assert not public.ro_friend_packet(la,req,packet);
   perform set_config('request.jwt.claims',login_b,true);
   assert public.ro_change_friend(req,'accept');
+  update public.ro_player_profiles set display_name='冒險者二號' where owner_id=b;
   assert public.ro_friend_snapshot()#>>'{contacts,0,presence,place}'='select';
   perform set_config('request.jwt.claims',login_a,true);
   contact := public.ro_friend_snapshot()#>'{contacts,0,presence}';
@@ -59,11 +80,14 @@ begin
   assert not public.ro_friend_packet(lc,req,packet);
   reset role;
   assert (select count(*) from realtime.messages where topic='ro-play:'||b and event='friend'
-    and private and payload->>'kind'='packet' and payload->'packet'=packet and payload->>'handle'='friend_a')=1;
+    and private and payload->>'kind'='packet' and payload->'packet'=packet and payload->>'handle'='friend_a'
+    and payload->>'display_name'='冒險者')=1;
   update public.ro_cloud_leases set lease_id=gen_random_uuid() where owner_id=b;
   set local role authenticated;
   perform set_config('request.jwt.claims',login_a,true);
   assert public.ro_friend_snapshot()#>'{contacts,0,presence}'='null'::jsonb;
+  assert public.ro_friend_snapshot()#>>'{contacts,0,display_name}'='冒險者二號';
+  assert public.ro_friend_snapshot()#>>'{contacts,0,handle}'='friend_b';
   assert not public.ro_friend_packet(la,req,packet);
   reset role;
   update public.ro_cloud_leases set lease_id=lb, expires_at=now()-interval '1 second' where owner_id=b;

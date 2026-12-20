@@ -57,7 +57,7 @@ test("Hiding and Cloaking share one reveal in either order, even after a Pyramid
   }
 });
 
-test("Cloaking, its talents and Shadowstep keep separate timers and one effective HUD value", () => {
+test("Cloaking and its talents keep their timers when Shadowstep wins the speed bonus", () => {
   for (const reversed of [true, false]) {
     const w = fixture();
     const effects = [
@@ -75,8 +75,12 @@ test("Cloaking, its talents and Shadowstep keep separate timers and one effectiv
         assert.equal(effectiveBuff(game, "damage")?.value ?? 0, damage);
         assert.equal(effectiveBuff(game, "speed")?.value ?? 0, speed);
         const hud = [...visibleBuffs(game)];
-        assert.equal(hud.length, time < 6 ? 2 : 0);
-        for (const [key, value] of hud) assert.equal(value, effectiveBuff(game, key));
+        const cloak = hud.filter(([, buff]) => buff.skill === "cloaking");
+        assert.equal(cloak.length, time < 4 ? 4 : time < 6 ? 2 : 0);
+        for (const [key, buff, best] of hud) {
+          assert.equal(best, effectiveBuff(game, key));
+          assert.ok(buff.value <= best.value && buff.until > time);
+        }
       }
     }
   }
@@ -113,5 +117,21 @@ test("Advanced Katar Mastery outlasts Deadly Poison and protects against a weake
       assert.equal(effectiveBuff(w, "damage")?.value ?? 0, damage);
       assert.equal(effectiveBuff(w, "crit")?.value ?? 0, crit);
     }
+  }
+});
+
+test("refreshing a weaker poison does not extend Cloaking or erase Katar Mastery", () => {
+  const game = fixture();
+  game.addBuff("damage", .12, 12, "advanced_katar_mastery");
+  game.addBuff("damage", .30, 6, "advanced_deadly_poison");
+  game.addBuff("cloakDamage", .35, 4, "cloaking");
+  game.time = 2;
+  game.addBuff("damage", .30, 6, "advanced_deadly_poison");
+  for (const [time, value, count] of [[2, .35, 3], [4, .30, 2], [8, .12, 1], [12, 0, 0]]) {
+    game.time = time;
+    const hud = [...visibleBuffs(game)];
+    assert.equal(hud.length, count);
+    assert.equal(effectiveBuff(game, "damage")?.value ?? 0, value);
+    for (const [, , best] of hud) assert.equal(best.value, value);
   }
 });

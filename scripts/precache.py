@@ -39,7 +39,7 @@ def shell_paths(root):
                  if path.is_file() and path.suffix in {".js", ".css", ".json"} and path.name not in NOT_SHELL)
     for folder, suffixes in (("build", None), ("extensions", {".js", ".css", ".json"}),
                              ("splash/phone", {".png", ".svg"}),
-                             ("app-icons", None), ("vendor", {".js"})):
+                             ("app-icons", None), ("vendor", {".js", ".wasm"})):
         directory = root / folder
         if directory.is_dir():
             names.update(path.relative_to(root).as_posix() for path in directory.rglob("*")

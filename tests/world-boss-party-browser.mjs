@@ -20,10 +20,22 @@ import {townRealtimeFixture} from "./fixtures/town-realtime.mjs";
 
 const root=new URL("../",import.meta.url),results=new URL("../test-results/world-boss-party/",import.meta.url);
 await mkdir(results,{recursive:true});
-// 20,000 points: seven outside players take it into phase two while the party waits.
+// 12,000 points: seven outside players take it into phase two while the party waits.
 const start=Date.now();
-const boss=createWorldBoss({times:"always",minutes:60,firstPool:20000,random:()=>.05,
-  now:()=>Date.UTC(2026,11,11,4,5)+(Date.now()-start)});
+let shift=0;
+const contributions=[];
+const boss=createWorldBoss({times:"always",minutes:60,firstPool:12000,random:()=>.05,
+  log(line){if(line.startsWith('{"type":"world_boss_contribution"'))contributions.push(JSON.parse(line));},
+  now:()=>Date.UTC(2026,11,11,4,5)+(Date.now()-start)+shift});
+// Capture the actual batches: the second hunt can include additional damage
+// before the forced last hit, and the two browsers do not tick in lockstep.
+const samples=[], submit=boss.report;
+boss.report=(request,at)=>{
+  const reply=submit(request,at);
+  if(request.points>0 && ["ok","capped"].includes(reply.reason))
+    samples.push({name:request.name,points:request.points,damage:request.rawDamage});
+  return reply;
+};
 const battle=createPartyServer({worldBoss:boss}),battleURL=await battle.listen();
 const server=spawn("python3",["serve_local.py","--no-browser","--port","0","--party-server",battleURL+"/"],{cwd:fileURLToPath(root)});
 const url=await new Promise((resolve,reject)=>{
@@ -187,6 +199,14 @@ try{
     assert.equal(result.ended,"time");assert.equal(result.victory,false,"no victory loot countdown when she leaves");assert.equal(result.title,"討伐結束");assert.equal(result.hud,false);
     assert.match(result.result,/本場時間到/);assert.match(result.result,/#\d+ \/ 9/);
   }
+  for(const p of [host,mate]){
+    const first=samples.filter(row=>row.name===p.name);
+    const damage=first.reduce((sum,row)=>sum+row.damage,0);
+    const rawShare=damage/report.copies[0].maxHp;
+    assert.ok(Math.abs(rawShare - (p === host ? .8 : .2)) < .02, "each client reports only their own HP damage");
+    const points=first.reduce((sum,row)=>sum+row.points,0);
+    assert.ok(Math.abs(points-rawShare*1000-100)<.01,"each member's half bonus adds points but no damage");
+  }
   await mate.page.screenshot({path:fileURLToPath(new URL("member-result.png",results))});
 
   // A second hunt with mixed ownership. The same victory settles differently
@@ -202,12 +222,17 @@ try{
   }
   await run(leader,()=>window.__wbParty.ownMaya());
   const [finalHost,finalMate]=await startHunt();
-  // The two hunters' totals across both runs now exceed each outside player's 1000.
+  // Bind returning players before the next full reporting interval.
+  for(const p of [leader,member])await run(p,()=>window.__wbParty.run().flush());
+  shift+=2000;
+  // The two hunters' totals across both runs now exceed each outside player's 600.
   for(const p of [leader,member])await run(p,async()=>{
-    const r=window.__wbParty.run();await r.flush();r.add(800);await r.flush();
+    const r=window.__wbParty.run();r.add(600);await r.flush();
   });
   for(let i=0;i<25&&boss.view().event.left>100;i++)
     boss.report({key:`anon:finish-${String(i).padStart(16,"0")}`,name:"外部",job:"wizard",run:`run-finish-${i}`,seq:1,points:Math.min(1000,boss.view().event.left-100)});
+  assert.equal(boss.view().event.left,100);
+  shift+=2000;
   // Both see the victory. Only the winning member gets the card at settlement.
   // Leave the member's winning points unsent until the host reaches 15:00.
   await run(finalMate,async()=>{const r=window.__wbParty.run();await r.flush();r.add(500);});
@@ -223,6 +248,12 @@ try{
   }
   for(const p of [leader,member]){
     assert.equal(boss.view().event.lastHit?.name,finalMate.name);
+    const stats=contributions.filter(row=>row.name===p.name);
+    assert.equal(stats.length,1,"one contribution summary across both runs");
+    const submitted=samples.filter(row=>row.name===p.name);
+    assert.equal(stats[0].reports,submitted.length);
+    assert.equal(stats[0].rawPoints,submitted.reduce((sum,row)=>sum+row.points,0));
+    assert.equal(stats[0].rawDamage,submitted.reduce((sum,row)=>sum+row.damage,0));
     await p.page.locator('#wb-result [data-reward="participation"]').waitFor({timeout:35000});
     assert.equal(await p.page.locator('#wb-result [data-reward="last-hit"]').count(),p===finalMate?1:0);
     const rank=boss.view().event.top.findIndex(row=>row.name===p.name)+1;

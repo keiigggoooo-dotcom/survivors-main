@@ -18,7 +18,7 @@ export function serveGuildWarRecords(path,params,response,war,json,log) {
       asset.body??=readFileSync(asset.url);
       response.writeHead(200,{
         "Content-Type":asset.type+"; charset=utf-8","X-Content-Type-Options":"nosniff",
-        "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
+        "Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'",
       });
       response.end(asset.body);
       return;

@@ -1,19 +1,31 @@
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
-import {existsSync} from "node:fs";
+import {existsSync,readFileSync} from "node:fs";
 import {chromium} from "playwright";
 import {townRealtimeFixture} from "./fixtures/town-realtime.mjs";
 import {createPartyServer} from "../server/party-server.mjs";
 
-import {createGuildWar} from "../server/guild-war.mjs";
+import {createLedger} from "./fixtures/guild-war-ledger.mjs";
+import {encodeGuildPixels,loadGuildEncoder} from "../ro-survivors-frontend-2026-12-02/standalone-guild-emblem-editor.js";
 let warSeed=193,warOffset=0;
 const warEpoch=Date.now();
+// The green diamond's fallback is red. A green flag proves custom pixels
+// reached the shared texture for both players.
+const crest=new Uint8ClampedArray(64*64*4);
+for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+  const d=Math.abs(x-32)+Math.abs(y-32);
+  if(d<=30)crest.set(d>26?[29,55,112,255]:d<=11?[255,228,100,255]:[10,170,95,255],4*(y*64+x));
+}
+const pixels=process.argv.includes("--war") ? encodeGuildPixels(crest,await loadGuildEncoder(
+  readFileSync(new URL("../ro-survivors-frontend-2026-12-02/vendor/webp/webp_enc.wasm",import.meta.url)))) : null;
 const war = process.argv.includes("--war") ? {
-  arena:createGuildWar({
-    owner:{id:"prior",name:"守城旅團",emblem:10},
+  pixels,
+  arena:createLedger({
+    owner:{id:"prior",name:"守城旅團",emblem:5,pixels},
+    reportProgress:report=>guildDB.reportProgress(report),
     now:()=>600000+Date.now()-warEpoch+warOffset,random:()=>war.potionFixture?0:((warSeed=warSeed*16807%2147483647)/2147483647),
-  }),
+  },true),
   redeem(token){
     const user=guildDB.redeem(token);
     // Keep distinct redeemed seats but group the two clients for the healing round.
@@ -28,7 +40,7 @@ const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"
 });
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const alice = {id: randomUUID(), handle: "alice_hero", email: "alice@example.test", token: "friend-test-alice"};
-const bob = {id: randomUUID(), handle: "bob_hero", email: "bob@example.test", token: "friend-test-bob"};
+const bob = {id: randomUUID(), handle: "bob_hero", display_name: "波利騎士", email: "bob@example.test", token: "friend-test-bob"};
 const newcomer = {id: randomUUID(), handle: null, email: "new@example.test", token: "friend-test-new"};
 const novice = {id: randomUUID(), handle: null, email: "novice@example.test", token: "guild-test-novice"};
 const recruit = {id: randomUUID(), handle: "recruit", email: "recruit@example.test", token: "guild-test-recruit"};
@@ -62,7 +74,7 @@ function stateFor(account) {
 }
 
 function answerRpc(name, account, args) {
-  if (guildDB && (name.startsWith("ro_guild_") || name === "ro_town_contact" || name === "ro_town_friend")) {
+  if (guildDB && (name.startsWith("ro_guild_") || name.startsWith("ro_whisper_") || name.startsWith("ro_friend_") || name === "ro_town_contact" || name === "ro_town_friend")) {
     return guildDB.rpc(name, account, args);
   }
   const peer = account === alice ? bob : alice;
@@ -97,7 +109,7 @@ function answerRpc(name, account, args) {
     assert.equal(args.p_lease,leases.get(account));
     assert.ok(!JSON.stringify(packet).includes("跨場景測試"));
     channels.get(peer.id)?.("broadcast",{type:"broadcast",event:"friend",payload:{
-      kind:"packet",request:relationship.id,handle:account.handle,key:sender.key,name:sender.name,look:sender.look,packet,
+      kind:"packet",request:relationship.id,handle:account.handle,display_name:account.display_name,key:sender.key,name:sender.name,look:sender.look,packet,
     }});
     return true;
   }
@@ -118,12 +130,13 @@ function answerRpc(name, account, args) {
   if (name === "ro_friend_snapshot") {
     const live = activity.get(peer);
     const presence = live && {id:live.id,key:live.key,place:live.place,name:live.name,...contacts.get(peer)};
-    return {player_id:account.handle,contacts:relationship ? [{handle:peer.handle,status,request_id:relationship.id,
+    return {player_id:account.handle,display_name:account.display_name ?? null,
+      contacts:relationship ? [{handle:peer.handle,display_name:peer.display_name ?? null,status,request_id:relationship.id,
       ...(status === "friend" ? {presence:presence ?? null} : {})}] : []};
   }
   if (name === "ro_find_friend") {
     if (handle === account.handle) return {handle, status: "self"};
-    return handle === peer.handle ? {handle, status} : null;
+    return handle === peer.handle ? {handle, display_name:peer.display_name ?? null, status} : null;
   }
   if (name === "ro_request_friend") {
     assert.equal(handle, peer.handle);
@@ -222,7 +235,14 @@ async function device(url, viewport, hasTouch=false) {
         return route.fulfill({status: 201, json: {handle: account.handle}});
       }
       assert.equal(target.searchParams.get("owner_id"), "eq." + account.id);
-      return route.fulfill({json: account.handle ? [{handle: account.handle}] : []});
+      if (request.method() === "PATCH") {
+        assert.deepEqual(Object.keys(data), ["display_name"]);
+        assert.equal(target.searchParams.get("select"), "display_name");
+        if (account.failRename) return route.fulfill({status: 403, json: {code: "42501", message: "Update failed"}});
+        account.display_name = data.display_name;
+        return route.fulfill({json: {display_name: account.display_name}});
+      }
+      return route.fulfill({json: account.handle ? [{handle: account.handle, display_name: account.display_name ?? null}] : []});
     }
     if (target.pathname.endsWith("/ro_cloud_saves")) {
       const saved = saves.get(account);
@@ -269,6 +289,7 @@ async function signIn(page, account) {
   await page.locator("#save-friends").click();
   const friends = page.locator("#game-friends");
   await friends.getByText(/登入後即可加好友|Sign in to add friends/).waitFor();
+  assert.ok(await friends.locator("#friends-rename").isHidden());
   assert.ok(await friends.getByRole("button", {name: "設定玩家 ID"}).isHidden());
   await friends.locator("#friends-account").click();
   const cloud = page.locator("#cloud-save");
@@ -302,6 +323,7 @@ async function verifyPlayerIdSetup(url) {
   const save = friends.getByRole("button", {name: "儲存玩家 ID", exact: true});
   const input = friends.locator("#friends-player-id");
   const close = friends.locator("#friends-close");
+  assert.ok(await friends.locator("#friends-rename").isHidden());
   await setup.click();
   await friends.getByText(/儲存後固定/).waitFor();
   assert.ok(await input.evaluate(node => node === document.activeElement));
@@ -335,6 +357,7 @@ async function verifyPlayerIdSetup(url) {
   await input.fill("New_Hero");
   await save.click();
   await friends.getByText("我的玩家 ID · new_hero").waitFor();
+  await friends.getByRole("button", {name: "設定名稱"}).waitFor();
   assert.ok(await setup.isHidden());
   assert.equal(await page.locator("#pb-name").textContent(), "new_hero");
   assert.equal(await page.locator("#town-player-id").textContent(), "ID：new_hero");
@@ -342,9 +365,16 @@ async function verifyPlayerIdSetup(url) {
   assert.equal(await input.inputValue(), "");
   await search(friends, "alice_hero");
   await friends.getByRole("button", {name: "送出好友邀請"}).waitFor();
+  await friends.locator("#friends-lookup").getByText("alice_hero", {exact:true}).waitFor();
   await close.click();
+  // Servers with the ID-only schema still support friend search.
+  await page.route("**/rpc/ro_friend_snapshot", route => route.fulfill({json: {
+    player_id:newcomer.handle, contacts:[],
+  }}), {times:1});
   await page.locator("#town-friends").click();
   await friends.getByText("我的玩家 ID · new_hero").waitFor();
+  assert.ok(await friends.locator("#friends-rename").isHidden());
+  assert.ok(await input.isEnabled());
   assert.ok(await setup.isHidden());
   await page.context().close();
 }
@@ -383,7 +413,7 @@ async function verifyTownFriends(source, recipient) {
   assert.equal(relationship.sender, alice.id);
   const presence = JSON.stringify(town.presence(room));
   for (const user of [alice,bob]) {
-    for (const secret of [user.handle,user.email,user.id,user.token]) assert.ok(!presence.includes(secret));
+    for (const secret of [user.handle,user.display_name,user.email,user.id,user.token]) assert.ok(!presence.includes(secret));
   }
   const unavailable = async (page, title) => {
     const button = await open(page);
@@ -428,9 +458,8 @@ async function verifyTownFriends(source, recipient) {
   const row = locate(inbox,alice.handle);
   await row.getByText(/在線.*SameName.*普隆德拉南門/).waitFor();
   await row.getByRole("button",{name:"密語"}).click();
-  await inbox.waitFor({state:'hidden',timeout:8000});
-  assert.match(await recipient.locator('#lobby-chat input').inputValue(),/SameName/);
-  await recipient.locator("#town-friends").click();
+  await inbox.locator(".whisper-presence").filter({hasText:"SameName"}).waitFor();
+  await inbox.getByRole("button",{name:"返回好友名單"}).click();
   await row.getByRole("button",{name:"查看裝備"}).click();
   await recipient.locator("#inspect:not(.hidden) #ins-title").getByText(/SameName/).waitFor();
   await recipient.locator("#ins-close").click();
@@ -473,6 +502,7 @@ async function verifyTownFriends(source, recipient) {
   await recipient.locator("#town-friends").click();
   activity.delete(alice);
   await row.getByText("離線",{exact:true}).waitFor();
+  await row.getByText(alice.display_name,{exact:true}).waitFor();
   assert.equal(await row.locator(".fr-acts").count(),0);
   console.log("Private equipment, cross-scene party, character switch and offline refresh passed.");
 }
@@ -502,7 +532,7 @@ try {
   if (process.argv.includes("--guilds")) {
     const {guildDatabase} = await import("./fixtures/guild-db.mjs");
     const {verifyGuilds} = await import("./guild-browser-steps.mjs");
-    guildDB = guildDatabase(accounts,channels);
+    guildDB = guildDatabase(accounts,channels,bob);
     await guildDB.raceLastSeat();
     await verifyGuilds({url,device,alice,bob,novice,newcomer,recruit,town,room,war,guildDB});
     assert.deepEqual(errors,[]);
@@ -522,12 +552,33 @@ try {
 async function verifyFriends(url) {
   const source = await device(url, {width: 1280, height: 900});
   const a = await signIn(source, alice);
+  const name = a.locator("#friends-player-name");
+  await a.getByRole("button", {name:"設定名稱"}).click();
+  for (const invalid of ["   ", "名".repeat(25), "隱\u202e藏"]) {
+    await name.fill(invalid);
+    await name.press("Enter");
+    await a.locator("#friends-status[data-error]").getByText(/1–24/).waitFor();
+    assert.equal(alice.display_name, undefined);
+  }
+  await name.fill("  小波利🌱  ");
+  alice.failRename = true;
+  await name.press("Enter");
+  await a.getByText(/無法儲存玩家名稱/).waitFor();
+  assert.equal(await name.inputValue(),"  小波利🌱  ");
+  alice.failRename = false;
+  await name.press("Enter");
+  await a.locator("#friends-owner-name").getByText("小波利🌱").waitFor();
+  assert.equal(await source.locator("#pb-name").textContent(),"小波利🌱");
+  assert.equal(alice.handle, "alice_hero");
   await search(a, "BOB_HERO");
-  await a.locator("#friends-lookup").getByText(bob.handle, {exact: true}).waitFor();
+  await a.locator("#friends-lookup").getByText(bob.display_name, {exact: true}).waitFor();
+  assert.ok((await a.locator("#friends-lookup").textContent()).includes(bob.handle));
   await a.getByRole("button", {name: /送出好友邀請|Send request/}).click();
   await locate(a, bob.handle).getByRole("button", {name: /取消|Cancel/}).waitFor();
+  await locate(a, bob.handle).getByText(bob.display_name, {exact:true}).waitFor();
   const recipient = await device(url, {width: 390, height: 640});
   const b = await signIn(recipient, bob);
+  await locate(b, alice.handle).getByText("小波利🌱").waitFor();
   await locate(b, alice.handle).getByRole("button", {name: /拒絕|Decline/}).click();
   await b.getByText(/已拒絕邀請|Request declined/).waitFor();
   await a.locator("#friends-refresh").click();
@@ -541,17 +592,36 @@ async function verifyFriends(url) {
   await a.locator("#friends-refresh").click();
   await locate(a, bob.handle).getByRole("button", {name: /移除好友|Remove friend/}).waitFor();
   await locate(a,bob.handle).getByText(/在線.*角色選擇/).waitFor();
+  const bobName = b.locator("#friends-player-name");
+  await b.getByRole("button", {name:"更改名稱"}).click();
+  assert.equal(await bobName.inputValue(), "波利騎士");
+  if (process.env.FRIEND_EDIT_SCREENSHOT) await recipient.screenshot({path: process.env.FRIEND_EDIT_SCREENSHOT});
+  await bobName.fill("暫時的名字");
+  await b.locator("#friends-name-form").getByRole("button", {name:"取消"}).click();
+  assert.equal(bob.display_name, "波利騎士");
+  if (process.env.FRIEND_PROFILE_SCREENSHOT) await recipient.screenshot({path: process.env.FRIEND_PROFILE_SCREENSHOT});
+  await b.getByRole("button", {name:"更改名稱"}).click();
+  assert.equal(await bobName.inputValue(), "波利騎士");
+  const longName = "波利".repeat(12);
+  await bobName.fill(longName);
+  await b.locator("#friends-name-form").getByRole("button", {name:"儲存"}).click();
+  await b.locator("#friends-owner-name").getByText(longName).waitFor();
+  await a.locator("#friends-refresh").click();
+  await locate(a,bob.handle).getByText(longName).waitFor();
   await locate(a,bob.handle).getByRole("button",{name:"密語"}).click();
   await a.locator("#friend-message").fill("跨場景測試");
   await a.locator("#friend-message").press("Enter");
   await b.locator(".fr-acts .primary").click();
-  await b.locator('[role="log"]').getByText(/alice_hero.*跨場景測試/).waitFor();
-  await a.locator('[role="log"]').getByText(/我.*跨場景測試/).waitFor();
-  await a.locator('#friend-chat [type="button"]').click();
+  await b.locator("#guild-whisper-title").filter({hasText:/小波利🌱.*alice_hero/}).waitFor();
+  await b.getByRole("group",{name:"小波利🌱"}).getByText("跨場景測試").waitFor();
+  await a.getByRole("group",{name:"我",exact:true}).getByText("已送達").waitFor();
+  await a.getByRole("button",{name:"返回好友名單"}).click();
 
   await recipient.reload({waitUntil: "domcontentloaded"});
   await recipient.locator("#charselect:not(.hidden)").waitFor({timeout: 120000});
   await recipient.locator("#save-friends").click();
+  await b.locator("#friends-owner-name").getByText(longName).waitFor();
+  assert.equal(await recipient.locator("#pb-name").textContent(),longName);
   await locate(b, alice.handle).getByRole("button", {name: /移除好友|Remove friend/}).click();
   assert.equal(relationship.accepted, true);
   await locate(b, alice.handle).getByRole("button", {name: /確認移除|Confirm removal/}).click();

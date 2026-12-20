@@ -83,3 +83,17 @@ test("an outage clears stale flags, disabled servers stop polling and departed p
   await flush();
   assert.equal(seen.length, 3);
 });
+
+test("a custom flag rechecks for removals while the visitor remains at the gate",async t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const doc=new EventTarget(), seen=[];
+  const stop=watchCastleOwner(url,b=>seen.push(b),doc,async()=>reply({
+    ...status,now:1,owner:seen.length?owner:{...owner,pixels:"/".repeat(444)},
+  }));
+  await flush();
+  assert.equal(seen[0].pixels,"/".repeat(444));
+  t.mock.timers.tick(60000);
+  await flush();
+  assert.deepEqual(seen[1],{name:owner.name,emblem:owner.emblem});
+  stop();
+});

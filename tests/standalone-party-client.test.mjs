@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {WebSocket} from "ws";
 import {createPartyServer} from "../server/party-server.mjs";
 import {openParty,partyServerURL,partyHeartbeat,savedParty,waitingPartyBattle,subscribeBattleCount} from "../ro-survivors-frontend-2026-12-02/standalone-party-client.js";
+import {createSharedPartyLoot} from "../ro-survivors-frontend-2026-12-02/standalone-party-combat.js";
 import {PARTY_VERSION} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
 const profile=name=>({name:"玩家"+name,look:{job:"swordsman",gender:"m",equip:{}}});
@@ -75,6 +76,47 @@ test("browser transport connects three guests, relays combat, and rejoins its or
   const rejoined=events[0].filter(e=>e.kind==="welcome").at(-1);
   assert.equal(rejoined.me,1);assert.equal(rejoined.host,2);
   assert.deepEqual(events.flat().filter(e=>["fatal","error"].includes(e.kind)),[]);
+});
+
+test("a disconnected host settles once after the room replays the last card",async t=>{
+  const app=createPartyServer(),url=await app.listen();t.after(()=>app.close());
+  let interrupted=false;
+  class LocalSocket extends WebSocket {
+    constructor(address){super(address,{origin:"http://127.0.0.1"});}
+  }
+  class InterruptedSocket extends LocalSocket {
+    addEventListener(type,listener,options){
+      if(type!=="message")return super.addEventListener(type,listener,options);
+      return super.addEventListener(type,event=>{
+        const packet=JSON.parse(event.data);
+        if(!interrupted&&packet.t==="loot"&&packet.d.ref===4204){
+          interrupted=true;this.terminate();return;
+        }
+        listener(event);
+      },options);
+    }
+  }
+  const host=await openParty({serverUrl:url,profile:profile("甲"),WebSocketImpl:InterruptedSocket});
+  t.after(()=>host.close());await until(()=>host.online);
+  const mate=await openParty({serverUrl:url,profile:profile("乙"),code:host.room.code,WebSocketImpl:LocalSocket});
+  t.after(()=>mate.close());await until(()=>mate.online);
+  host.ready(true);mate.ready(true);
+  await until(()=>host.room.members.length===2&&host.room.members.every(m=>m.ready));
+  host.start();await until(()=>host.room.phase==="running"&&mate.room.phase==="running");
+  const inventory=[],writes=[],guests=[];
+  const loot=createSharedPartyLoot({netGot:(_kind,_value,ref)=>inventory.push(ref)});
+  t.after(()=>loot.close());
+  const handlers={welcome(){},host(){},join(){},leave(){},data(){},status(){},fatal:assert.fail};
+  const owner=host.createRunLink({...handlers,status:s=>loot.connection(s),loot:d=>loot.receive(d)});
+  const guest=mate.createRunLink({...handlers,loot:d=>guests.push(d.ref)});
+  await until(()=>owner.online&&guest.online);
+  for(const ref of [4166,4204])assert.equal(loot.send(owner,{id:crypto.randomUUID(),kind:"card",ref,value:0,quality:4}),true);
+  owner.send({k:"over",win:true});
+  assert.equal(loot.deferSettlement(()=>writes.push([...inventory])),true);
+  await until(()=>interrupted&&writes.length&&guests.length===2);
+  assert.deepEqual(writes,[[4166,4204]]);
+  assert.deepEqual(guests,[4166,4204]);
+  assert.equal(host.room.phase,"finished");
 });
 
 test("browser configuration permits secure endpoints and loopback development only",()=>{

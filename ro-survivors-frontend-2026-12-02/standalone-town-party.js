@@ -11,13 +11,6 @@ const failures = {missing:"對方已離開南門。",unsupported:"對方尚未�
 export function mountTownPartyInvites({lobby,townFriends,getNetwork,getParty,system,whisperTo,getQuick=()=>null,getChallenge=()=>null,inspect=null}) {
   let incoming=null,accepting=false,destroyed=false,sending=false;
   const outgoing=new Map(),seen=new Set(),cooldowns=new Map(),receivedAt=new Map();
-  const placeAbove=lobby.placeAbove;
-  if(placeAbove)lobby.placeAbove=function(node,...position){
-    placeAbove.call(this,node,...position);
-    if(!node.classList.contains("town-player-menu"))return;
-    const box=node.getBoundingClientRect(),dx=Math.max(8-box.left,Math.min(0,innerWidth-8-box.right)),dy=Math.max(8-box.top,Math.min(0,innerHeight-8-box.bottom));
-    if(dx||dy)node.style.transform+=` translate(${dx}px, ${dy}px)`;
-  };
   const panel=document.createElement("aside");panel.id="town-party-invitation";panel.className="ro-window";panel.hidden=true;
   const friends=document.getElementById("game-friends");
   const restorePanel=()=>{if(!destroyed&&friends?.contains(panel))document.getElementById("lobby-ui").append(panel);};
@@ -136,7 +129,8 @@ export function mountTownPartyInvites({lobby,townFriends,getNetwork,getParty,sys
   }
   function openMenu(value){
     lobby.closeMenu();
-    const peer=getNetwork()?.peer(value.id);if(!peer)return;
+    const peer=getNetwork()?.peer(value.id),avatar=lobby.others.get(value.id);
+    if(!peer||!avatar)return;
     lobby.keys.clear();lobby.movePath=null;
     const menu=document.createElement("div");menu.className="player-menu town-player-menu";menu.id="player-menu";
     const name=document.createElement("b");name.textContent=peer.name;menu.append(name);
@@ -176,10 +170,14 @@ export function mountTownPartyInvites({lobby,townFriends,getNetwork,getParty,sys
     if(inspect)menu.append(button("查看裝備","inspect",()=>void inspect(peer.id)));
     menu.append(button("密語","whisper",()=>whisperTo(peer.id,peer.name)),button("關閉","close",()=>{}));
     menu.onkeydown=event=>{event.stopPropagation();if(event.key==="Escape"){event.preventDefault();event.stopPropagation();lobby.closeMenu();document.querySelector(`.town-player-name[data-peer-id="${peer.id}"]`)?.focus();}};
-    document.getElementById("lobby-ui").append(menu);lobby.menu={id:peer.id,el:menu,follow:true,updateGuild};
+    document.getElementById("lobby-ui").append(menu);lobby.menu={id:peer.id,el:menu,follow:false,updateGuild};
     townFriends?.updateMenu(peer.id);
+    // Capture the native position once (88px avatar + 8px gap). Keep it on screen after a resize.
+    lobby.placeAbove(menu,avatar.x,avatar.y,96);
+    const {left,top}=menu.getBoundingClientRect();
+    menu.style.transform=`translate(clamp(8px, ${left}px, 100vw - 100% - 8px), clamp(8px, ${top}px, 100dvh - 100% - 8px))`;
     menu.querySelector("button:not(:disabled)")?.focus({preventScroll:true});
   }
   const timer=setInterval(expire,1000);
-  return {receive,openMenu,invite,inviteQuick,destroy(){destroyed=true;if(placeAbove)lobby.placeAbove=placeAbove;lobby.closeMenu?.();clearInterval(timer);panel.remove();outgoing.clear();seen.clear();cooldowns.clear();receivedAt.clear();}};
+  return {receive,openMenu,invite,inviteQuick,destroy(){destroyed=true;lobby.closeMenu?.();clearInterval(timer);panel.remove();outgoing.clear();seen.clear();cooldowns.clear();receivedAt.clear();}};
 }

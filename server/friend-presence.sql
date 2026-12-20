@@ -3,6 +3,31 @@
 begin;
 set local lock_timeout = '3s';
 
+-- Names belong to the account even when the player is offline. The owner
+-- policy in player-profiles.sql applies to updates. Handles stay immutable.
+alter table public.ro_player_profiles add column if not exists display_name text
+  check (char_length(display_name) between 1 and 24
+    and display_name = btrim(display_name)
+    and display_name !~ U&'[\0001-\001f\007f-\009f\061c\200e\200f\2028-\202e\2066-\2069]'
+    and display_name ~ U&'[^ \00a0\1680\2000-\200d\202f\205f\2060\3000\feff]');
+grant update (display_name) on public.ro_player_profiles to authenticated;
+
+create or replace function public.ro_find_friend(player_handle text)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  with session as materialized (select public.ro_friend_actor() as actor)
+  select jsonb_build_object('handle', p.handle, 'display_name', p.display_name, 'status',
+    case when p.owner_id = s.actor then 'self'
+         when f.request_id is null then 'available'
+         when f.accepted_at is not null then 'friend'
+         when f.requested_by = s.actor then 'outgoing'
+         else 'incoming' end)
+  from session s
+  join public.ro_player_profiles caller on caller.owner_id = s.actor
+  join public.ro_player_profiles p on p.handle = lower(btrim(player_handle) collate "C")
+  left join public.ro_game_friendships f
+    on f.player_a = least(s.actor, p.owner_id) and f.player_b = greatest(s.actor, p.owner_id);
+$$;
+
 create table if not exists ro_guard.friend_presence (
   owner_id uuid primary key references public.ro_cloud_leases(owner_id) on delete cascade,
   lease_id uuid not null,
@@ -48,7 +73,7 @@ create or replace function public.ro_friend_snapshot()
 returns jsonb language sql stable security definer set search_path = '' as $$
   with session as materialized (select public.ro_friend_actor() as actor),
   contacts as (
-    select f.request_id, f.requested_at, p.handle,
+    select f.request_id, f.requested_at, p.handle, p.display_name,
       case when f.accepted_at is not null then 'friend'
            when f.requested_by = s.actor then 'outgoing' else 'incoming' end as status,
       case when live.peer is not null then jsonb_build_object(
@@ -63,12 +88,12 @@ returns jsonb language sql stable security definer set search_path = '' as $$
       and town.lease_id=live.lease_id
   )
   select jsonb_build_object(
-    'player_id', (select p.handle from public.ro_player_profiles p, session s where p.owner_id = s.actor),
+    'player_id', self.handle, 'display_name', self.display_name,
     'contacts', coalesce((select jsonb_agg(
-      jsonb_build_object('request_id',c.request_id,'handle',c.handle,'status',c.status)
+      jsonb_build_object('request_id',c.request_id,'handle',c.handle,'display_name',c.display_name,'status',c.status)
         || case when c.status='friend' then jsonb_build_object('presence',c.presence) else '{}'::jsonb end
       order by c.handle collate "C", c.requested_at) from contacts c), '[]'::jsonb)
-  );
+  ) from session s left join public.ro_player_profiles self on self.owner_id=s.actor;
 $$;
 
 -- Private account inbox. Resolve both ends on every packet, including replies.
@@ -83,7 +108,7 @@ begin
   if jsonb_typeof(p_packet) is distinct from 'object' or octet_length(p_packet::text)>51000
     or (p_packet->>'kind') is null or (p_packet->>'kind') not in
       ('message','ack','inspect','inspect-ack','party','party-ack') then return false; end if;
-  select dest.owner_id,jsonb_build_object('kind','packet','request',f.request_id,'handle',p.handle,
+  select dest.owner_id,jsonb_build_object('kind','packet','request',f.request_id,'handle',p.handle,'display_name',p.display_name,
     'name',src.character_name,'key',src.public_key,'look',case when p_packet->>'kind'='inspect' then src.appearance end,
     'packet',jsonb_build_object('kind',p_packet->>'kind','from',src.peer,'to',dest.peer,
       'messageId',p_packet->>'messageId','iv',p_packet->>'iv','body',p_packet->>'body'))

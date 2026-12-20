@@ -6,7 +6,7 @@ const dateFormat=new Intl.DateTimeFormat("zh-TW",{
 const timeFormat=new Intl.DateTimeFormat("zh-TW",{
   timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",hourCycle:"h23",
 });
-const span=round=>timeFormat.format(round.start)+" – "+timeFormat.format(round.end);
+const span=round=>(round.castle==="left"?"左旗　":round.castle==="right"?"右旗　":"")+timeFormat.format(round.start)+" – "+timeFormat.format(round.end);
 const make=(tag,cls,text)=>{
   const element=document.createElement(tag);
   if(cls)element.className=cls;
@@ -21,7 +21,7 @@ function action(label,run,cls) {
 }
 function guild(g) {
   const node=make("span","gh-guild");
-  if(g)node.append(emblem(g.emblem),make("b","",g.name));
+  if(g)node.append(emblem(g.emblem,g.pixels),make("b","",g.name));
   else node.textContent="無城主";
   return node;
 }
@@ -154,7 +154,7 @@ export function mountWarHistory(root,endpoint) {
     }
     detail.append(table);
     if(round.guilds>detailLimit)detail.append(pager({offset:round.offset,total:round.guilds},detailLimit,n=>loadDetail(start,n,true)));
-    detail.append(make("p","gh-note","原城主的攻佔次數已包含開場 1 次。城主與排名依當場結算紀錄顯示。"));
+    detail.append(make("p","gh-note","原城主的攻佔次數已包含當場開場加分。城主與排名依當場結算紀錄顯示。"));
     detail.scrollTop=0;
   }
 

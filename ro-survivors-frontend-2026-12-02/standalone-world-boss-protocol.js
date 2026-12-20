@@ -7,10 +7,11 @@
 export const WORLD_BOSS_POINTS_PER_BAR = 1000;
 // When her bar empties she burrows, comes back at full HP, and this is added.
 export const WORLD_BOSS_BURROW_BONUS = 200;
-// One player's budget refills in real time across all tabs and runs.
-// Keep the burst cap independent of the refill rate.
-export const WORLD_BOSS_MAX_POINTS_PER_SEC = 220;
-export const WORLD_BOSS_RESERVE = 1000;
+// Real seconds from the shared event opening. Joining or restarting a run
+// does not reset the rate.
+export const WORLD_BOSS_INITIAL_POINTS_PER_SEC = 220;
+export const WORLD_BOSS_MAX_POINTS_PER_SEC = 300;
+export const WORLD_BOSS_RAMP_SECS = 300;
 // Who reports: an anonymous id per browser profile now; accounts later. The
 // service turns {kind, id} into its player key ("anon:…", "account:…").
 export const WORLD_BOSS_KINDS = Object.freeze(["anon", "account"]);
@@ -100,6 +101,29 @@ export function worldBossPoints(damage, maxHp) {
   return maxHp > 0 && damage > 0 ? damage / maxHp * WORLD_BOSS_POINTS_PER_BAR : 0;
 }
 
+export function worldBossPointsPerSecond(elapsedSecs) {
+  const progress = Math.max(0, Math.min(1, elapsedSecs / WORLD_BOSS_RAMP_SECS));
+  return WORLD_BOSS_INITIAL_POINTS_PER_SEC + (WORLD_BOSS_MAX_POINTS_PER_SEC - WORLD_BOSS_INITIAL_POINTS_PER_SEC) * progress;
+}
+
+// Integrate over one reporting interval in milliseconds since event start.
+// The midpoint is the exact average for the linear part. Split off any time
+// beyond the ramp so crossing the 300-second boundary is counted correctly.
+export function worldBossPointLimit(fromMs, toMs) {
+  const start = Math.max(0, fromMs);
+  if (toMs <= start) return 0;
+  const rampMs = Math.max(0, Math.min(toMs, WORLD_BOSS_RAMP_SECS * 1000) - start);
+  const flatMs = toMs - start - rampMs;
+  const average = worldBossPointsPerSecond((start + rampMs / 2) / 1000);
+  return (rampMs * average + flatMs * WORLD_BOSS_MAX_POINTS_PER_SEC) / 1000;
+}
+
+// Summing fractional reports can leave a whole point just below an integer.
+// Keep full precision for damage and ranking, correct only the displayed total.
+export function worldBossWholePoints(points) {
+  return Math.floor(points + 1e-8);
+}
+
 export function cleanName(value, length = 16) {
   return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, length) : "";
 }
@@ -112,6 +136,9 @@ export function validWorldBossRequest(value) {
   if (value.run === undefined) return request;
   if (!RUN.test(value.run) || !Number.isSafeInteger(value.seq) || value.seq < 1 || value.seq > 1e6) return null;
   if (typeof value.points !== "number" || !Number.isFinite(value.points) || value.points < 0 || value.points > 1e6) return null;
+  // Optional diagnostics from newer clients must never affect scoring.
+  if (Number.isFinite(value.rawDamage) && value.rawDamage >= 0 && value.rawDamage <= Number.MAX_SAFE_INTEGER)
+    request.rawDamage = value.rawDamage;
   if (!request.name) return null;
   if (value.eventId !== undefined) {
     if (typeof value.eventId !== "string" || !/^T?\d{12}$/.test(value.eventId)) return null;
@@ -125,10 +152,15 @@ export function validWorldBossRequest(value) {
 // Measure real minutes from the event opening, independent of the hunt window.
 export function nextWorldBossPool(pool, { result, minutes, share, players = 1 }) {
   let next = pool;
-  if (result === "defeated" && minutes <= 5) next = pool * 1.25;
-  else if (result === "defeated" && minutes > 5) {
-    // Round up to a hundred so the reduction never exceeds 20%.
-    next = Math.ceil(pool * .8 / 100) * 100;
+  if (result === "defeated") {
+    if (minutes < 4.5) next = pool * 1.25;
+    else if (minutes <= 5) {
+      // Keep the exact pool from 4:30 through 5:00, even for non-round starting HP.
+      return Math.max(WORLD_BOSS_MIN_POOL, pool);
+    } else {
+      // Round up to a hundred so the reduction never exceeds 20%.
+      next = Math.ceil(pool * .8 / 100) * 100;
+    }
   } else if (result === "escaped" && players > 0) next = pool * Math.max(.8, 1 - share);
   return Math.max(WORLD_BOSS_MIN_POOL, Math.round(next / 100) * 100);
 }

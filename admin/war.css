@@ -1,0 +1,72 @@
+#sections { margin-top:10px; border-bottom:1px solid var(--line) }
+#sections button { padding:12px 5px }
+#sections:not([hidden]) ~ #desk,#war { padding:22px 0 60px }
+.war-live { display:flex; align-items:center; gap:9px 24px; flex-wrap:wrap; background:var(--dark); color:white; margin:18px 0; padding:15px 20px; border-radius:8px; font-size:.93rem }
+#war-open { color:#9defd9 }
+#war-open.idle { color:var(--gold) }
+#war-hp { margin-left:auto }
+#war-form { display:grid; grid-template-columns:minmax(0,2fr) minmax(288px,1fr); gap:20px; align-items:start }
+#war-form section { background:white; border:1px solid var(--line); border-radius:10px; padding:20px 24px; min-width:0 }
+#war h2 { font-size:1.13rem }
+#war-form section+section { margin-top:16px }
+#war .war-heading,#war-apply>label,.war-enabled,#war-days label { display:flex; align-items:center; gap:8px }
+#war .war-heading { justify-content:space-between }
+#war .war-enabled { margin:0; color:var(--teal) }
+#war .war-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 22px }
+#war label { min-width:0; font-size:.9rem; margin-top:14px }
+#war input,#war select { font:inherit; font-weight:450; font-size:1rem; height:43px; margin-top:5px; max-width:100% }
+#war select { width:100%; border:1px solid #afc1ce; color:var(--ink); background:white; border-radius:7px; padding:6px 8px }
+#war input:is([type=radio],[type=checkbox]) { padding:0; margin:0; width:18px; height:18px; accent-color:var(--teal); cursor:pointer }
+#war-days { border:0; grid-column:1/-1; padding:0; display:flex; flex-wrap:wrap; gap:8px 15px; margin:14px 0 3px }
+#war-days legend { font-size:.91rem; font-weight:650 }
+#war-dual { grid-column:1/-1 }
+#war-days label { margin:6px 0 }
+#war .hint,#war-queue,#war-history,#war-impact { color:var(--sub); font-size:.89rem; margin-top:12px }
+#war-apply>label:not([hidden]) { min-height:32px }
+#war-apply>label#war-at { display:block }
+#war-save,#war-reset { margin-top:12px; width:100% }
+#war-save { min-height:45px; font-size:1rem }
+#war-status:not(:empty) { padding:11px 15px; margin-bottom:16px; background:var(--tint); color:#005654; border-radius:7px }
+#war #war-status[data-error],#war .alert { color:var(--red); background:#ffefed; padding:10px; border-radius:6px }
+#war-history>div+div,#war-queue>div+div { border-top:1px solid var(--line); margin-top:12px; padding-top:12px }
+#war-history { max-height:340px; overflow:auto }
+#war-history summary { cursor:pointer }
+#war-queue strong,#war-history strong { color:var(--ink) }
+#war-queue button,#war-history button { margin:7px 6px 0 0; font-size:.84rem; min-height:34px; padding:4px 10px }
+#war-confirm { width:min(480px,94vw) }
+#war-changes { padding-left:20px; font-size:.93rem; line-height:1.75 }
+@media(max-width:780px){
+  #war .title { display:grid; grid-template-columns:1fr auto }
+  #war .tools { display:contents }
+  #war-refresh { grid-column:2; grid-row:1 }
+  #war-synced { grid-column:1/-1; font-size:.83rem }
+  #war-form { display:block }
+  #war-form section { padding:15px }
+  #war-form aside { margin-top:16px }
+  #war .war-grid { gap:0 12px }
+  #war-hp { margin:0 }
+  .war-live { padding:14px; display:grid; gap:5px }
+  #sections { gap:16px }
+  #war input { padding:7px }
+  #war-apply>label:not([hidden]) { min-height:38px }
+}
+@media(max-width:375px){#war .war-grid { grid-template-columns:1fr }}
+@media(max-width:780px){
+  #war .title { display:grid; grid-template-columns:1fr auto }
+  #war .tools { display:contents }
+  #war-refresh { grid-column:2; grid-row:1 }
+  #war-synced { grid-column:1/-1; font-size:.83rem }
+  body:has(#desk:not([hidden]) .selected) #sections { display:none }
+  #war-form .war-fields,#war-form aside { min-width:0 }
+}
+#boss-times { grid-column:1/-1; margin:12px 0 0; padding:0; border:0; min-width:0 }
+#boss-times legend { font-weight:650; font-size:.9rem }
+#boss-slots { display:grid; grid-template-columns:repeat(auto-fit,minmax(202px,1fr)); gap:10px; margin:9px 0 }
+#boss-slots>div { display:flex; gap:8px; align-items:center }
+#boss-slots input { margin:0; flex:1 }
+#boss-slots button { padding-inline:10px }
+#boss-add { color:var(--teal) }
+@media(max-width:460px){
+  #sections { justify-content:space-between; gap:2px }
+  #sections button { font-size:.9rem; padding-inline:2px }
+}

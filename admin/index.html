@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="__ADMIN_CSP__">
+  <title>管理後台 · RO Survivors</title>
+  <link rel="icon" href="./favicon-ro-64.png">
+  <link rel="stylesheet" href="./admin.css">
+  <link rel="stylesheet" href="./war.css">
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <div class="brand"><img src="./favicon-ro-64.png" alt="" width="36" height="36">
+        <b>RO Survivors</b><span>管理後台</span>
+      </div>
+      <div id="account" hidden>
+        <span id="handle"></span>
+        <button id="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>登出</button>
+      </div>
+    </div>
+  </header>
+  <main id="entry">
+    <div class="shell">
+      <form id="login">
+        <h1>管理員登入</h1>
+        <p>請使用已取得管理權限的遊戲帳號。</p>
+        <label for="email">電子郵件</label>
+        <input type="email" name="email" id="email" required autocomplete="username" maxlength="320" placeholder="name@example.com">
+        <label for="password">密碼</label>
+        <div class="password">
+          <input id="password" type="password" name="password" required autocomplete="current-password">
+          <button type="button" id="reveal" aria-label="顯示密碼" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <p id="login-error" role="alert"></p>
+        <button type="submit" id="signin" class="primary" disabled>讀取中…</button>
+        <small>登入後台不會中斷遊戲連線。</small>
+        <noscript>請開啟 JavaScript 後重新整理。</noscript>
+      </form>
+    </div>
+  </main>
+  <nav id="sections" class="shell" aria-label="管理功能" hidden>
+    <button id="emblems-page" aria-pressed="true">會徽管理</button>
+    <button id="war-page" aria-pressed="false">公會戰管理</button>
+    <button id="boss-page" aria-pressed="false">世界王管理</button>
+  </nav>
+  <main id="war" class="shell" hidden>
+    <div class="title">
+      <h1 id="war-title">公會戰管理</h1>
+      <div class="tools"><span id="war-synced"></span><button id="war-refresh">重新整理</button></div>
+    </div>
+    <section class="war-live" aria-label="目前戰況">
+      <strong id="war-open">讀取中…</strong>
+      <span id="war-round"></span><span id="war-owner"></span><span id="war-hp"></span>
+    </section>
+    <p id="war-status" role="status"></p>
+    <form id="war-form" hidden>
+      <div class="war-fields">
+        <section>
+          <div class="war-heading">
+            <h2>開戰時間</h2>
+            <label class="war-enabled"><input type="checkbox" name="enabled"><span id="war-enabled">開放公會戰</span></label>
+          </div>
+          <div class="war-grid">
+            <label>排程方式<select name="schedule">
+              <option value="dual">雙場（左旗、右旗）</option>
+              <option value="repeat">固定間隔</option>
+              <option value="weekly">指定星期與時間</option>
+              <option value="manual">手動開一場</option>
+            </select></label>
+            <label id="war-duration">每場時間（分鐘）<input type="number" name="duration" min="5" max="1440" required></label>
+            <div id="war-dual" class="war-grid" hidden>
+              <label>左旗開戰時間<input type="time" name="leftTime" required></label>
+              <label>左旗時長（分鐘）<input type="number" name="leftDuration" min="5" max="1435" required></label>
+              <label>右旗開戰時間<input type="time" name="rightTime" required></label>
+              <label>右旗時長（分鐘）<input type="number" name="rightDuration" min="5" max="1435" required></label>
+            </div>
+            <label id="war-time">開戰時間（台灣時間）<input type="time" name="startTime" required></label>
+            <label id="war-repeat">開戰間隔<select name="interval"></select></label>
+            <fieldset id="boss-times" hidden>
+              <legend>每日開放時刻（台灣時間）</legend>
+              <div id="boss-slots"></div>
+              <button id="boss-add" type="button">＋ 新增時段</button>
+            </fieldset>
+            <fieldset id="war-days" hidden><legend>每週開戰日</legend></fieldset>
+          </div>
+          <p class="hint" id="war-schedule-explanation"></p>
+        </section>
+        <section id="boss-health" hidden>
+          <h2>世界王血量</h2>
+          <div class="war-grid">
+            <label>血量模式<select name="hpMode">
+              <option value="auto">自動調整</option>
+              <option value="fixed">固定血量</option>
+            </select></label>
+            <label><span id="boss-hp-label">預計下場血量</span><input name="fixedHp" type="number" min="1" max="1000000000" required></label>
+          </div>
+          <p id="boss-health-hint" class="hint"></p>
+        </section>
+        <section class="siege-only"><h2>華麗金屬</h2><div class="war-grid" id="war-metal"></div>
+          <p class="hint">變更血量上限會保留目前血量比例。回血比例設為 0 可關閉回血，新的無敵時間從下次重生開始。</p>
+        </section>
+        <section class="siege-only"><h2>玩家戰鬥</h2><div class="war-grid" id="war-combat"></div>
+          <p class="hint">第一次陣亡使用基礎秒數，之後逐次增加至上限。已開始的復活倒數會照原設定跑完。</p>
+        </section>
+        <section class="siege-only"><h2>結算規則</h2><div class="war-grid" id="war-points"></div>
+          <p class="hint">開場加分計入原城主的攻佔次數。結束時持有城池的公會另外取得守城分數。</p>
+        </section>
+      </div>
+      <aside>
+        <section id="war-apply">
+          <h2>套用設定</h2>
+          <label><input type="radio" name="mode" value="now">立即生效</label>
+          <label><input type="radio" name="mode" value="next" checked>下一場生效</label>
+          <label><input type="radio" name="mode" value="at">指定時間生效</label>
+          <label id="war-at" hidden>生效時間（台灣時間）<input type="datetime-local" name="at"></label>
+          <p class="hint" id="war-effect"></p>
+          <button id="war-save" class="primary" type="submit">確認變更</button>
+          <button id="war-reset" type="button">重設為現行設定</button>
+        </section>
+        <section><h2>待生效</h2><div id="war-queue"></div></section>
+        <section><h2>操作紀錄</h2><div id="war-history"></div></section>
+      </aside>
+    </form>
+    <dialog id="war-confirm" aria-labelledby="war-question">
+      <form id="war-confirm-form">
+        <h2 id="war-question"></h2><p id="war-impact"></p><ul id="war-changes"></ul>
+        <div class="dialog-actions">
+          <button type="button" id="war-back">返回修改</button><button type="submit" id="war-commit" class="primary">確認套用</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <main id="desk" class="shell" hidden>
+    <div class="title">
+      <h1>公會會徽管理</h1>
+      <div class="tools">
+        <span id="synced"></span>
+        <button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1.5 7M20 4v6h-6"/></svg>重新整理</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <nav aria-label="會徽狀態">
+        <button data-view="pending" aria-pressed="true">待審核<span id="pending"></span></button>
+        <button data-view="published" aria-pressed="false">已公開<span id="published"></span></button>
+      </nav>
+      <form id="search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input type="search" maxlength="32" id="query" aria-label="搜尋公會名稱" placeholder="搜尋公會名稱" autocomplete="off">
+      </form>
+    </div>
+    <p id="result" role="status"></p>
+    <div id="workspace">
+      <section id="queue" aria-label="公會清單">
+        <div class="list-head"><strong id="sort"></strong><span id="range"></span></div>
+        <div id="items"></div>
+        <div id="pager" hidden>
+          <button id="prev">上一頁</button><span id="pages"></span><button id="next">下一頁</button>
+        </div>
+      </section>
+      <section id="detail" aria-label="會徽詳情" hidden>
+        <button id="back">‹ 返回清單</button>
+        <div class="detail-head">
+          <h2 id="guild" tabindex="-1"></h2>
+          <p id="meta"></p>
+        </div>
+        <div class="inspection">
+          <div class="zoom">
+            <div class="image-toolbar"><strong id="zoom-label">送審會徽</strong>
+              <div id="background" role="group" aria-label="預覽背景">
+                <button data-bg="grid" aria-pressed="true" aria-label="透明格紋" title="透明格紋"></button>
+                <button data-bg="light" aria-pressed="false" aria-label="淺色背景" title="淺色背景"></button>
+                <button data-bg="dark" aria-pressed="false" aria-label="深色背景" title="深色背景"></button>
+              </div>
+            </div>
+            <div class="canvas" id="large" data-bg="grid"></div>
+          </div>
+          <div class="samples">
+            <figure><figcaption id="before-label">目前會徽</figcaption><div id="before"></div></figure>
+            <figure><figcaption id="native-label">原圖 64 × 64</figcaption><div id="native"></div></figure>
+            <figure class="plate"><figcaption>名牌 20 × 20</figcaption><div id="nameplate"></div></figure>
+          </div>
+        </div>
+        <p id="warning"></p>
+        <div id="actions">
+          <button id="reject">退回</button>
+          <button id="approve" class="primary">通過並公開</button>
+          <button id="remove" class="danger">下架會徽</button>
+        </div>
+      </section>
+      <section id="empty" hidden>
+        <img src="./poring.png" width="53" height="53" alt="">
+        <h2 id="empty-title"></h2>
+        <button id="clear" hidden>清除搜尋</button>
+      </section>
+    </div>
+  </main>
+  <dialog id="confirm" aria-labelledby="dialog-title">
+    <form id="decision">
+      <h2 id="dialog-title"></h2>
+      <div id="target"></div>
+      <p id="impact"></p>
+      <label for="reason" id="reason-label"></label>
+      <textarea id="reason" rows="3" maxlength="80" placeholder="請向會長說明原因"></textarea>
+      <div class="dialog-actions"><button type="button" id="cancel">取消</button><button type="submit" id="submit"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>

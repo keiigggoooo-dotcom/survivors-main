@@ -1,5 +1,5 @@
 // Two real players pick and clear Glast Heim, then use their Dark Lord credit
-// to enter Geffen Dungeon. Only fixture progress and combat timing are injected.
+// to enter Geffen Dungeon. Inject fixture progress, combat timing and one last-tick card pickup.
 import assert from "node:assert/strict";
 import {spawn} from "node:child_process";
 import {existsSync} from "node:fs";
@@ -189,6 +189,18 @@ async function expedition(players,stage,map,mvp){
     await host.evaluate(()=>window.expedition.cast("Cruz espectral"));
   }
   await mate.waitForFunction(()=>window.expedition.hits.some(hit=>hit.share));
+  if(stage==="geffen_dungeon")await host.evaluate(()=>{
+    // The last pickup travels over the real room socket before the host sends
+    // "over". Its echo cannot arrive until after this simulation tick returns.
+    const w=window.expedition.world(),update=w.updatePickups;
+    w.updatePickups=function(dt){
+      if(this.closeAt>=0&&this.time>=this.closeAt){
+        this.updatePickups=update;
+        this.dropPickup("card",this.player.x,this.player.y-20,0,4204,4);
+      }
+      return update.call(this,dt);
+    };
+  });
   await host.evaluate(()=>window.expedition.strike());
   for(const p of players)await p.waitForFunction(id=>window.expedition.world().mvpsKilled.includes(id),mvp);
   for(const p of players)await p.waitForFunction(()=>window.expedition.world().lootUntil>=0);
@@ -196,6 +208,11 @@ async function expedition(players,stage,map,mvp){
     await p.locator("#gameover:not(.hidden)").waitFor();
     assert.equal(await p.locator("#picker").isVisible(),false,"a pending choice cannot cover the results");
     assert.ok(await p.evaluate(id=>window.expedition.saved().mvpsDefeated.includes(id),mvp));
+    if(stage==="geffen_dungeon"){
+      const role=p===host?"host":"mate";
+      assert.equal(await p.locator('#go-stats [data-go-card][alt="狂暴小惡魔卡片"]').count(),1,role+" summary");
+      assert.equal(await p.evaluate(()=>window.expedition.saved().cards[4204]),1,role+" inventory");
+    }
     // Clock Tower and Biolab follow Geffen. Neither tested stage ends the adventure.
     assert.equal(await p.locator("#npc-dialog").isVisible(),false,"results are ready to dismiss");
     await p.locator("#btn-restart").click();

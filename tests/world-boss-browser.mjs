@@ -20,7 +20,13 @@ await mkdir(results, { recursive: true });
 // One full bar and the burrow bonus reach phase two without ending the hunt.
 // The service's clock can jump to the end of the event.
 let shift = Date.UTC(2026, 11, 11, 4, 5) - Date.now(), rewardRoll = .05;
-const boss = createWorldBoss({ times: "always", minutes: 60, firstPool: 2400, random: () => rewardRoll, now: () => Date.now() + shift });
+const contributions = [];
+const boss = createWorldBoss({ times: "always", minutes: 60, firstPool: 1500, random: () => rewardRoll, now: () => Date.now() + shift,
+  log(line) { if (line.startsWith('{"type":"world_boss_contribution"')) contributions.push(JSON.parse(line)); } });
+function jumpToNextHunt() {
+  // Allow one full report at the maximum rate in the new event.
+  shift = boss.view().event.endsAt - Date.now() + (300 + 2) * 1000;
+}
 const service = createPartyServer({ worldBoss: boss });
 const serviceUrl = await service.listen();
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0", "--party-server", serviceUrl + "/"], { cwd: repo });
@@ -81,20 +87,20 @@ try {
       () => new Response(null,{status:503}),
       () => new Response(null,{status:429,headers:{"Retry-After":"10"}}),
       () => Response.json({...view, report:{accepted:70,reason:"capped"}}),
-      () => Response.json({...view, report:{accepted:30,reason:"ok"}})
+      () => Response.json(view)
     ];
     const run = createWorldBossRun({endpoint:"local",pid:"test-world-boss-id",name:"甲",view,fetchImpl:async()=>replies.shift()()});
     const hud = mountWorldBossHud(run, (es,en,zh)=>zh);
     try {
       run.add(100);
-      const messages = [], deferred = [];
+      const messages = [], outstanding = [];
       for (let i=0; i<6; i++) {
         if (i===4) run.retryAt=0;
         await run.flush();
         messages.push(document.querySelector("#wb-hud .wb-off")?.textContent ?? "");
-        if (i >= 4) deferred.push(run.deferred);
+        if (i >= 4) outstanding.push(run.outstanding);
       }
-      return { messages, deferred, sent: run.sent };
+      return { messages, outstanding, sent: run.sent };
     } finally { hud.remove(); }
   });
   assert.match(sync.messages[0], /連線中斷/);
@@ -103,8 +109,8 @@ try {
   assert.match(sync.messages[3], /伺服器限流.*0:10.*重試/);
   assert.doesNotMatch(sync.messages.join(" "), /待確認|待補送/);
   assert.deepEqual(sync.messages.slice(4), ["", ""]);
-  assert.deepEqual(sync.deferred, [30, 0]);
-  assert.equal(sync.sent, 100);
+  assert.deepEqual(sync.outstanding, [0, 0]);
+  assert.equal(sync.sent, 70);
 
   // The single-player fountain plaza opens the Special Dungeon without a party
   // getter. No mode choice, local practice launch, or service request.
@@ -157,7 +163,7 @@ try {
       if(go.disabled)throw Error("Open event blocked");
       state={active:false,event:null,now:2000,next:60000};
       go.click();
-      await waitFor("#sd-detail .wb-head:not(:has(b))");
+      await waitFor('#sd-detail .wb-availability[data-state="waiting"]');
       const expired=go.disabled && !t.armed() && !t.getWorld();
       state="pause";
       select("ant_nest");
@@ -172,6 +178,68 @@ try {
     }
   });
   assert.deepEqual(blocked,{unavailable:true,closed:true,expired:true,pending:true,back:true});
+  // Leave the same panel open while the administrator changes the clock.
+  // Use a separate ledger so these commands cannot affect the fight below.
+  const start=Date.parse("2026-12-18T18:40:00+08:00");
+  let clock=start;
+  const preview=createWorldBoss({now:()=>clock});
+  const configure=(patch,offset=0)=>{
+    const s=preview.manage("fixture",{mode:"read"});
+    const result=preview.manage("fixture",{mode:offset?"at":"now",version:s.version,
+      rules:{...s.rules,...patch},due:start+offset*60000,confirmCancel:s.event?.id});
+    assert.ok(!result.error);
+  };
+  const respond=route=>route.fulfill({json:preview.view()});
+  const size=page.viewportSize();
+  const slot=page.locator("#sd-detail .wb-availability");
+  const go=page.locator("#sd-go");
+  const waitState=async (state,label)=>{
+    await page.locator('#sd-detail .wb-availability[data-state="'+state+'"]').waitFor({timeout:11000});
+    assert.equal(await slot.locator(".wb-current strong").textContent(),label);
+    assert.equal(await page.locator("#sd-detail .stg-banner-state").textContent(),label);
+    assert.equal(await go.isEnabled(),state==="live");
+    assert.ok(await slot.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  };
+  const shot=name=>page.screenshot({path:fileURLToPath(new URL("world-boss-status-"+name+".png",results))});
+  await page.route("**/world-boss",respond);
+  try{
+    configure({schedule:"weekly",times:["12:00","20:00"]});
+    configure({enabled:false},5);
+    configure({enabled:true,times:["19:30","22:30"]},10);
+    configure({enabled:false},180);
+    await page.evaluate(()=>{
+      const t=window.__wbTest;
+      t.openSpecialDungeons(t.st("wb-test").id,undefined,()=>null);
+      document.querySelector('#sd-list [data-stage="ant_nest"]').click();
+    });
+    await waitState("waiting","等待開戰");
+    assert.match(await slot.locator(".wb-head").innerText(),/下次出現.*19:30/);
+    await slot.locator("summary").click();
+    assert.match(await slot.innerText(),/恢復開放.*19:30.*22:30/);
+    await shot("waiting");
+    clock=start+5*60000;
+    await waitState("closed","已關閉");
+    assert.doesNotMatch(await slot.innerText(),/12:00|20:00|現行時段|下次出現/);
+    assert.match(await slot.innerText(),/恢復開放/);
+    assert.ok(await slot.locator("details").evaluate(el=>el.open));
+    await page.setViewportSize({width:390,height:844});
+    await shot("closed-mobile");
+    clock=start+50*60000;
+    await waitState("live","戰鬥中");
+    assert.match(await slot.innerText(),/現行時段.*19:30.*22:30/);
+    assert.doesNotMatch(await slot.innerText(),/恢復開放/);
+    await shot("live-mobile");
+    configure({enabled:false});
+    await waitState("closed","已關閉");
+    assert.match(await slot.innerText(),/討伐已取消/);
+    assert.doesNotMatch(await slot.innerText(),/19:30|22:30|排程預告/);
+    assert.equal(await page.locator("#sd-detail .wb-bar").count(),0);
+  }finally{
+    await page.evaluate(()=>document.querySelector("#sd-close").click());
+    await page.unroute("**/world-boss",respond);
+    await page.setViewportSize(size);
+    preview.history?.close();
+  }
   const entry = await page.evaluate(async () => {
     const t = window.__wbTest, c = t.st("wb-test");
     t.openSpecialDungeons(c.id, undefined, () => null);
@@ -268,18 +336,18 @@ try {
     // Wait for the answer with the shared pool, then for her brain to start phase two.
     const eggs = () => w.enemies.some(e => !e.dead && e.def.id === "ant_egg");
     for (let i = 0; i < 100 && !(document.querySelector("#wb-hud .wb-me")?.textContent.includes("#1") && maya.worldShare < .66 && eggs()); i++) { await new Promise(r => setTimeout(r, 50)); t.run(w, 41); }
-    return { burrowed, hud: document.querySelector("#wb-hud").textContent, share: maya.worldShare, eggs: w.enemies.filter(e => !e.dead && e.def.id === "ant_egg").length };
+    return { burrowed, maxHp: maya.maxHp, hud: document.querySelector("#wb-hud").textContent, share: maya.worldShare, eggs: w.enemies.filter(e => !e.dead && e.def.id === "ant_egg").length };
   });
   const after = boss.view();
   // Half a bar (500), the other half and the burrow bonus (700): about 1200 points,
-  // trimmed by the per-player reserve since the run is only seconds old.
+  // capped to 600 points in one full report at the maximum rate.
   if (fight.burrowed.dead || !fight.burrowed.full || !fight.burrowed.hidden) throw Error("Maya did not burrow: " + JSON.stringify(fight));
   const { drops } = fight.burrowed;
   if (drops.chests < 1 || drops.loot.length > 1 || fight.burrowed.gear.length !== drops.loot.length + 1
     || fight.burrowed.gear.some(gear => gear.tier !== 4 || gear.ilvl !== 60 || gear.quality < 3))
     throw Error("The burrow did not drop a chest, or her loot is not tier 4: " + JSON.stringify(fight.burrowed));
   const points = after.event.top[0]?.points ?? 0, taken = after.event.max - after.event.left;
-  if (points < 1000 || points > 1400 || after.event.top[0]?.name !== "世界王測試" || Math.abs(taken - points) > 1) throw Error("Service pool: " + JSON.stringify(after.event));
+  if (points !== 600 || after.event.top[0]?.name !== "世界王測試" || Math.abs(taken - points) > 1) throw Error("Service pool: " + JSON.stringify(after.event));
   // Under 66% of the shared pool: phase two, so she lays eggs although her own bar is full.
   if (Math.abs(fight.share - after.event.share) > .05 || fight.share > .66 || fight.eggs < 1) throw Error("Phase did not follow the shared pool: " + JSON.stringify(fight));
   console.log("Fight:", JSON.stringify(fight));
@@ -328,7 +396,7 @@ try {
     return { hud: !!document.querySelector("#wb-hud"), floor: maya.hpFloor };
   });
   if (!escapedRun.hud || escapedRun.floor !== 1) throw Error("Second world run did not start: " + JSON.stringify(escapedRun));
-  shift = boss.view().event.endsAt - Date.now() + 1000;
+  jumpToNextHunt();
   const escaped = await page.evaluate(async () => {
     const t = window.__wbTest, { w, maya } = window.__wbEscape, run = t.wbRun();
     for (let i = 0; i < 100 && !maya.removed; i++) { t.play(w, 41); await new Promise(r => setTimeout(r, 50)); }
@@ -342,6 +410,11 @@ try {
   if (!escaped.removed || escaped.dead || escaped.over !== "over" || escaped.ended !== "escaped" || escaped.title !== "討伐結束" || !escaped.result.includes("討伐時間結束"))
     throw Error("The queen did not leave when the event ran out: " + JSON.stringify(escaped));
   console.log("Escaped:", JSON.stringify(escaped));
+  const stats = contributions.find(row => row.eventId === after.event.id && row.name === "世界王測試");
+  assert.equal(stats.result, "escaped");
+  assert.ok(stats.rawDamage >= fight.maxHp - 1);
+  assert.ok(Math.abs(stats.rawPoints - stats.rawDamage / fight.maxHp * 1000 - 200) < .01);
+  assert.ok(stats.clippedReports >= 1 && stats.clippedPoints > 599);
 
   // A new event: everyone else finishes the pool. Their happenings show in the
   // battle's feed, her floor goes and she can be killed.
@@ -351,6 +424,7 @@ try {
     window.__wbDefeat = await t.battle(c);
   });
   boss.report({ key: "anon:someone-else-burrows", name: "其他玩家", job: "wizard", run: "run-other-burrow", seq: 1, points: 10, burrows: 1 });
+  shift += 2000;
   boss.report({ key: "anon:someone-else-burrows", name: "其他玩家", job: "wizard", run: "run-other-burrow", seq: 2, points: 300, burrows: 1 });
   const feedLine = await page.evaluate(async () => {
     const t = window.__wbTest, { w } = window.__wbDefeat;
@@ -395,7 +469,7 @@ try {
   assert.deepEqual(end.gear, []);
 
   // After hatching the companion, the next event awards one piece of gear.
-  shift = boss.view().event.endsAt - Date.now() + 1000;
+  jumpToNextHunt();
   await page.evaluate(async () => {
     const t = window.__wbTest, c = t.st("wb-test");
     await t.armWorld(c);
@@ -437,16 +511,20 @@ try {
   for (const [roll, id, title, rank] of [[.05, 4146, "蟻后卡片", 1], [.2, 2234, "后冠", 5], [.5, 2235, "王冠", 6]]) {
     const topFive = rank <= 5;
     rewardRoll = roll;
-    shift = boss.view().event.endsAt - Date.now() + 1000;
-    boss.report({ ...reportForPool(999, 800), key: "anon:" + pid });
+    jumpToNextHunt();
+    boss.report({ ...reportForPool(999, 450), key: "anon:" + pid });
     for (let i = 0; boss.view().event.left > 5 && i < 300; i++)
-      boss.report(reportForPool(i, Math.min(i < rank - 1 ? 1000 : 700, boss.view().event.left - 5)));
+      boss.report(reportForPool(i, Math.min(i < rank - 1 ? 600 : 400, boss.view().event.left - 5)));
     assert.equal(boss.view().event.left, 5);
-    const prize = await page.evaluate(async item => {
+    await page.evaluate(async () => {
       const t = window.__wbTest, c = t.st("wb-test");
       await t.armWorld(c);
-      const { w, maya } = await t.battle(c), r = t.wbRun();
-      await r.flush();
+      window.__wbPrize = await t.battle(c);
+      await t.wbRun().flush(); // Bind the returning hunter before the final hit.
+    });
+    shift += 2000;
+    const prize = await page.evaluate(async item => {
+      const t = window.__wbTest, { w, maya } = window.__wbPrize, r = t.wbRun();
       const count = () => item === 4146 ? t.Pt().cards[item] ?? 0 : t.Pt().inventory.filter(i => i.itemId === item).length;
       const before = count();
       // Force normal MVP rolls to Epic so an accidental shared quality roll cannot pass.
@@ -528,7 +606,7 @@ try {
   // A player can fall between sending the final hit and receiving its
   // receipt. Save once after that reply, even with a repeated game-over.
   rewardRoll = .98;
-  shift = boss.view().event.endsAt - Date.now() + 1000;
+  jumpToNextHunt();
   for (let i = 0; boss.view().event.left > 5 && i < 250; i++)
     boss.report(reportForPool(i, Math.min(1000, boss.view().event.left - 5)));
   const late = await page.evaluate(async () => {
@@ -615,6 +693,40 @@ try {
   });
   if (practice.bossAt !== 120 || practice.start.join() !== "234,241" || practice.mvpAt) throw Error("Practice layout changed: " + JSON.stringify(practice));
   console.log("Custom difficulty:", JSON.stringify(custom));
+  // Keep a real run connected while changing the shared HP, then close it
+  // through the same administrative operation used in production.
+  shift=boss.view().event.endsAt-Date.now()+1000;
+  await page.evaluate(async()=>{
+    const t=window.__wbTest,c=t.st("wb-test");
+    await t.armWorld(c);
+    window.__wbCancel=await t.battle(c);
+  });
+  const before=boss.manage("fixture",{mode:"read"});
+  const live=boss.manage("fixture",{mode:"now",rules:{...before.rules,auto:false,hp:840000},version:before.version});
+  assert.equal(live.event.id,before.event.id);
+  assert.equal(await page.evaluate(async()=>{
+    const run=window.__wbTest.wbRun();
+    await run.flush();
+    return run.state.event.max;
+  }),840000);
+  const stop=boss.manage("fixture",{mode:"now",rules:{...live.rules,enabled:false},
+    version:live.version,confirmCancel:live.event.id});
+  assert.equal(stop.event.result,"cancelled");
+  const cancelled=await page.evaluate(async()=>{
+    const t=window.__wbTest,{w,maya}=window.__wbCancel,run=t.wbRun();
+    for(let i=0;i<100&&!maya.removed;i++){
+      t.play(w,41);
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    await t.waitOver(w);
+    const data={dead:maya.dead,removed:maya.removed,won:!!(run.lastHitReward||run.rankReward||run.participation),
+      text:document.querySelector("#wb-result")?.textContent};
+    t.close();
+    return data;
+  });
+  assert.ok(cancelled.removed&&!cancelled.dead&&!cancelled.won);
+  assert.match(cancelled.text,/討伐已取消/);
+  console.log("World boss live HP and no-reward cancellation passed.");
   if (errors.length) throw Error("Page errors: " + errors.join(" | "));
   console.log("World boss: OK");
 } finally {

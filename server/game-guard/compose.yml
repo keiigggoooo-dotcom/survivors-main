@@ -18,6 +18,7 @@ services:
         max-file: "2"
     env_file: [turnstile.env]
     environment:
+      RO_ADMIN_ORIGIN: ${RO_ADMIN_ORIGIN:-}
       GAME_KEY: ${GAME_KEY:?Set the public game key}
     volumes:
       - ./guard.mjs:/app/guard.mjs:ro

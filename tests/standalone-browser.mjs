@@ -731,13 +731,24 @@ try {
       const brain=w.bossBrain(boss);w.bossBrains.delete(boss);
       const extra=brain.skills.find(k=>k.name===skill);
       if(!extra)throw Error('Missing stronger-boss skill '+skill);
-      const before=w.hp;
-      boss.busyUntil=w.time+extra.run(w,boss,{aim:()=>({x,y}),rnd:()=>.25});
-      for(let tick=0;tick<120;tick++){w.state='playing';w.player.x=x;w.player.y=y;w.tick(.05);}
+      // Healing can erase the hit before the simulation ends, and nearby
+      // mobs can damage the player even if the special attack misses.
+      const before=w.hp,hurt=w.hurtPlayer;
+      let skillDamage=0;
+      w.hurtPlayer=function(amount,source,special){
+        const hp=this.hp;
+        const result=hurt.call(this,amount,source,special);
+        if(source===boss && special)skillDamage+=hp-this.hp;
+        return result;
+      };
+      try{
+        boss.busyUntil=w.time+extra.run(w,boss,{aim:()=>({x,y}),rnd:()=>.25});
+        for(let tick=0;tick<120;tick++){w.state='playing';w.player.x=x;w.player.y=y;w.tick(.05);}
+      }finally{w.hurtPlayer=hurt;}
       const nearest=w.walk.nearestWalkable(boss.x,boss.y);
       if(!Number.isFinite(boss.x)||Math.hypot(nearest[0]-boss.x,nearest[1]-boss.y)>90)throw Error(id+' left the map');
-      if(!(w.hp<before))throw Error(skill+' never hit the player');
-      outcomes.push({stage,id,skill,skills:brain.skills.length,hpLost:+(1-w.hp/before).toFixed(2)});
+      if(!(skillDamage>0))throw Error(skill+' never hit the player');
+      outcomes.push({stage,id,skill,skills:brain.skills.length,hpLost:+(skillDamage/before).toFixed(2)});
       t.close();
     }
     return outcomes;

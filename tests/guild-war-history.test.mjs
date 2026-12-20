@@ -1,4 +1,5 @@
 import {test} from "node:test";
+import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {mkdtempSync,rmSync,writeFileSync} from "node:fs";
 import {join} from "node:path";
@@ -75,19 +76,44 @@ test("two captures plus five points, preserved tie order, and no automatic win f
   assert.ok(standings(tied.slice(1),null,null).every(r=>r.holdBonus===0));
 });
 
-test("the last defender keeps its five points even if another guild wins",t=>{
+test("equal kills without a castle produce merit for both guilds and no winner award",async t=>{
+  const file=journal(t);
+  const round={...newRound(0),rows:[row(first,0,3,0),row(last,0,3,0)]};
+  writeFileSync(file,JSON.stringify({v:3,maxMetal:METAL_HP,round,seats:[],serial:0}));
+  const reports=[];
+  const arena=createGuildWar({file,now:()=>HOUR,reportProgress:report=>reports.push(report)});
+  try{
+    const done=arena.status().previous;
+    assert.equal(done.winner,null);
+    assert.ok(done.rows.every(r=>r.score===0&&r.merit===3&&r.winnerMerit===undefined));
+    await arena.flushProgress();
+    assert.equal(reports.length,2);
+    assert.ok(reports.every(r=>r.settled&&r.winner===false));
+  }finally{arena.close();}
+});
+
+test("the final holder gets ranking points while the winning guild alone gets winner merit",async t=>{
   const file=journal(t);
   // Seven attacks on the castle held at the start, with a last-minute
   // counterattack by a third guild. The defending bonus cannot erase a six-point lead.
   const round={...newRound(0,home),holder:last.id,sequence:15,
-    rows:[row(home,8,1,14),row(first,6,0,11),row(last,2,0,15)]};
+    rows:[row(home,8,1,14),row(first,6,0,11),row(last,2,140,15)]};
   writeFileSync(file,JSON.stringify({v:3,maxMetal:METAL_HP,round,seats:[],serial:0}));
-  const arena=createGuildWar({file,now:()=>HOUR});
+  const reports=[];
+  const arena=createGuildWar({file,now:()=>HOUR,reportProgress:report=>reports.push(report)});
   const events=[];
   arena.subscribe(event=>events.push(event));
   const done=arena.status().previous;
   assert.equal(done.winner.id,home.id);
   assert.deepEqual(done.rows.map(r=>[r.captures,r.holdBonus,r.score]),[[8,0,8],[2,5,7],[6,0,6]]);
+  assert.deepEqual(done.rows.map(r=>[r.id,r.merit,r.winnerMerit??0]),[
+    [home.id,136,100],[last.id,150,0],[first.id,30,0],
+  ]);
+  await arena.flushProgress();
+  assert.deepEqual(reports.map(r=>[r.guild,r.captures,r.kills,r.winner]),[
+    [home.id,7,1,true],[last.id,2,140,false],[first.id,6,0,false],
+  ]);
+  assert.equal(events[0].winnerMerit,100);
   const {rows}=arena.history.detail(0);
   assert.deepEqual(rows.map(r=>[r.name,r.winner,r.holdBonus,r.score]),[
     [home.name,true,0,8],[last.name,false,5,7],[first.name,false,0,6],
@@ -150,6 +176,7 @@ test("public history routes expose completed results only, including on a bounda
   }
   assert.equal((await fetch(url+"history",{method:"POST"})).status,404);
   const page=await get("records");
+  assert.match(page.headers.get("content-security-policy"),/img-src data:/);
   assert.match(page.headers.get("content-security-policy"),/frame-ancestors 'none'/);
   assert.match(await page.text(),/公會戰歷史戰績/);
   const origin="https://"+new URL(url).host;
@@ -161,4 +188,94 @@ test("public history routes expose completed results only, including on a bounda
   assert.equal((await fetch(url+"history",{headers:{origin}})).status,200);
   assert.equal((await fetch(new URL("/health",url),{headers:{origin}})).status,403);
   assert.equal((await fetch(url+"history",{method:"POST",headers:{origin}})).status,403);
+});
+
+test("emblems follow the verified guild in the live round without repainting archived winners",t=>{
+  let at=0;
+  const file=journal(t);
+  const pixels="webp:UklGRiQAAABXRUJQVlA4TBcAAAAvP8APEAfQvW61roEBICH8f69F9D/1AwA=", events=[];
+  const arena=createGuildWar({file,owner:home,now:()=>at});
+  arena.subscribe(notice=>events.push(notice));
+  arena.refreshEmblem({guild:home.id,emblem:1,pixels});
+  assert.equal(arena.status().owner.pixels,pixels);
+  at=HOUR;
+  const previous=arena.status().previous;
+  assert.equal(events[0].pixels,pixels);
+  assert.equal(previous.winner.pixels,pixels);
+  arena.refreshEmblem({guild:home.id,emblem:1});
+  assert.equal(arena.status().owner.pixels,undefined);
+  assert.equal(arena.status().rows[0].pixels,undefined);
+  assert.equal(previous.winner.pixels,pixels);
+  at+=HOUR;
+  arena.status();
+  arena.close();
+  const db=createGuildWarHistory(file);
+  try {
+    assert.deepEqual(db.list().rounds.map(r=>r.winner.pixels),[undefined,pixels]);
+    assert.equal(db.detail(0).rows[0].pixels,pixels);
+    assert.equal(db.detail(0).winner.pixels,pixels);
+    assert.equal(db.detail(HOUR).rows[0].pixels,undefined);
+  } finally { db.close(); }
+});
+
+test("upgrading a pre-emblem database retains scores and allows custom artwork in later rounds",async t=>{
+  const file=journal(t);
+  const {DatabaseSync}=await import("node:sqlite");
+  const legacy=new DatabaseSync(file+".history.sqlite");
+  legacy.exec(`
+    CREATE TABLE rounds (start INTEGER PRIMARY KEY, ends INTEGER, guilds INTEGER, winnerName TEXT, winnerEmblem INTEGER);
+    CREATE TABLE standings (start INTEGER, place INTEGER, name TEXT, emblem INTEGER, captures INTEGER,
+      kills INTEGER, openingOwner INTEGER, winner INTEGER, holdBonus INTEGER, PRIMARY KEY(start,place));
+    INSERT INTO rounds VALUES(0,3600000,1,'先鋒',5);
+    INSERT INTO standings VALUES(0,1,'先鋒',5,2,3,0,1,5);
+  `);
+  legacy.close();
+  const db=createGuildWarHistory(file);
+  try {
+    assert.deepEqual(db.detail(0).winner,{name:"先鋒",emblem:5});
+    assert.equal(db.detail(0).rows[0].score,7);
+    const winner={...home,pixels:"/".repeat(444)};
+    db.archive({start:HOUR,end:2*HOUR,rows:[row(winner,2,3,1)],winner});
+    assert.equal(db.list().rounds[0].winner.pixels,winner.pixels);
+  } finally { db.close(); }
+});
+
+test("a removal replaces only the live badge and never changes a settled image or score",t=>{
+  const file=journal(t),pixels="webp:UklGRiQAAABXRUJQVlA4TBcAAAAvP8APEAfQvW61roEBICH8f69F9D/1AwA=";
+  const owner={...home,pixels};
+  let at=0;
+  let arena=createGuildWar({file,now:()=>at,owner});
+  at=HOUR;
+  const previous=structuredClone(arena.status().previous);
+  const saved=arena.history.detail(0);
+  const removed=createHash("sha256").update(home.id+"\x1f"+pixels).digest("hex");
+  const unrelated=createHash("sha256").update(first.id+"\x1f"+pixels).digest("hex");
+  arena.setEmblemRemovals([unrelated]);
+  assert.equal(arena.status().owner.pixels,pixels);
+  arena.setEmblemRemovals([removed]);
+  const verify=()=>{
+    const s=arena.status();
+    assert.equal(s.owner.pixels,undefined);
+    assert.equal(s.owner.emblem,home.emblem);
+    assert.equal(s.rows[0].pixels,undefined);
+    assert.equal(s.rows[0].captures,1);
+    assert.equal(s.previous.winner.pixels,pixels);
+    assert.deepEqual(s.previous,previous);
+    assert.deepEqual(arena.history.detail(0),saved);
+    assert.equal(arena.history.list().rounds[0].winner.pixels,pixels);
+  };
+  verify();
+  arena.close();
+  arena=createGuildWar({file,now:()=>at});
+  assert.throws(()=>arena.setEmblemRemovals(["invalid"]));
+  verify();
+  const notices=[];
+  arena.subscribe(e=>notices.push(e));
+  at=HOUR*2;
+  assert.equal(arena.status().previous.winner.pixels,undefined);
+  assert.equal(notices[0].pixels,undefined);
+  assert.equal(notices[0].score,6);
+  assert.deepEqual(arena.history.detail(0),saved);
+  assert.equal(arena.history.detail(HOUR).winner.pixels,undefined);
+  arena.close();
 });

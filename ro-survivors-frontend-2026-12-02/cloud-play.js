@@ -296,6 +296,7 @@ export function createCloudPlay({getClient, storageKey, label, setPlayBlocked, r
   });
   return {
     reset, claim, commit, release, valid, transferring,
+    saveLease: () => valid() ? lease : null,
     friendLease: () => valid() && !transferring() ? lease : null,
     due: () => Date.now() >= nextCheck,
     blocked: () => dialog.open,

@@ -1,0 +1,73 @@
+-- Run only in a disposable database after guild-members.sql.
+begin;
+set local plpgsql.check_asserts=on;
+do $$
+declare
+  a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); c uuid:=gen_random_uuid();
+  ma uuid:=gen_random_uuid(); mb uuid:=gen_random_uuid(); mc uuid:=gen_random_uuid();
+  g uuid:=gen_random_uuid(); other uuid:=gen_random_uuid();
+  alice text:=jsonb_build_object('sub',a,'session_id',gen_random_uuid())::text;
+  bob text:=jsonb_build_object('sub',b,'session_id',gen_random_uuid())::text;
+  la uuid; lb uuid;
+  ka text:=repeat('a',87); kb text:=repeat('b',87);
+  pa uuid:=substr(encode(sha256(convert_to('ro-town-whisper-key-v1:'||ka,'UTF8')),'hex'),1,32)::uuid;
+  pb uuid:=substr(encode(sha256(convert_to('ro-town-whisper-key-v1:'||kb,'UTF8')),'hex'),1,32)::uuid;
+  packet jsonb:=jsonb_build_object('kind','message','from',pa,'to',pb,'messageId',gen_random_uuid(),'iv','test','body','encrypted');
+  member jsonb;
+begin
+  insert into auth.users(id) values(a),(b),(c);
+  insert into public.ro_player_profiles(owner_id,handle,display_name) values(a,'player_a',null),(b,'player_b','波利'),(c,'player_c',null);
+  insert into ro_guard.guilds(id,name,emblem) values(g,'測試公會',1),(other,'別的公會',2);
+  insert into ro_guard.guild_roles values(g,0,'會長',true,true,true),(g,3,'會員',false,false,false),
+    (other,0,'會長',true,true,true),(other,3,'會員',false,false,false);
+  insert into ro_guard.guild_members(owner_id,guild_id,rank,member_id) values(a,g,0,ma),(b,g,3,mb),(c,other,0,mc);
+  assert not has_function_privilege('anon','public.ro_guild_whisper(uuid,uuid,uuid,jsonb)','execute');
+  assert not has_function_privilege('authenticated','ro_guard.guild_snapshot_before_members()','execute');
+  assert not has_table_privilege('authenticated','ro_guard.last_played_character','select');
+  set local role authenticated;
+  perform set_config('request.jwt.claims',alice,true);
+  la:=(ro_cloud_claim(gen_random_uuid())->>'lease_id')::uuid;
+  assert ro_friend_presence(la,pa,ka,'town','角色甲',null);
+  member:=ro_guild_snapshot()#>'{guild,members,1}';
+  assert member->>'display_name'='波利' and member->'last_character'='null'::jsonb;
+  assert member->'presence'='null'::jsonb and not (member ? 'owner_id');
+  assert not ro_guild_whisper(la,ma,mb,packet);
+  perform set_config('request.jwt.claims',bob,true);
+  lb:=(ro_cloud_claim(gen_random_uuid())->>'lease_id')::uuid;
+  assert ro_friend_presence(lb,pb,kb,'plaza','角色乙',null);
+  assert ro_friend_presence(lb,pb,kb,'party','最後角色',null);
+  perform set_config('request.jwt.claims',alice,true);
+  member:=ro_guild_snapshot()#>'{guild,members,1}';
+  assert member->'presence'=jsonb_build_object('id',pb,'key',kb,'name','最後角色','place','party');
+  assert ro_friend_snapshot()->'contacts'='[]'::jsonb;
+  assert ro_guild_whisper(la,ma,mb,packet);
+  assert not ro_guild_whisper(la,ma,mb,packet||'{"kind":"inspect"}'::jsonb);
+  assert not ro_guild_whisper(la,ma,mb,packet||jsonb_build_object('to',pa));
+  assert not ro_guild_whisper(la,ma,mc,packet);
+  assert not ro_guild_whisper(lb,ma,mb,packet);
+  assert not ro_guild_whisper(la,mc,mb,packet);
+  reset role;
+  assert exists(select from realtime.messages where event='friend' and private and topic='ro-play:'||b
+    and payload->>'kind'='guild_whisper' and payload->'packet'=packet and payload->>'sender'=ma::text);
+  assert not exists(select from ro_guard.guild_messages);
+  update ro_guard.guild_members set guild_id=other where owner_id=b;
+  set local role authenticated;
+  assert not ro_guild_whisper(la,ma,mb,packet),'live sessions in different guilds';
+  assert jsonb_array_length(ro_guild_snapshot()#>'{guild,members}')=1;
+  reset role;
+  update ro_guard.guild_members set guild_id=g,member_id=gen_random_uuid() where owner_id=b;
+  set local role authenticated;
+  assert not ro_guild_whisper(la,ma,mb,packet),'old membership must not work after rejoining';
+  perform set_config('request.jwt.claims',bob,true);
+  assert ro_friend_presence(lb,pb,kb,'select','只看過這個角色',null);
+  assert ro_friend_presence(lb,pb,null,null,null,null);
+  reset role;
+  delete from public.ro_cloud_leases where owner_id=b;
+  set local role authenticated;
+  perform set_config('request.jwt.claims',alice,true);
+  member:=ro_guild_snapshot()#>'{guild,members,1}';
+  assert not (member->>'online')::boolean and member->'presence'='null'::jsonb;
+  assert member->>'last_character'='最後角色';
+end;
+$$;
+rollback;

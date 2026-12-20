@@ -69,6 +69,11 @@ test("guild nameplates accept legacy peers and show only a bounded, optional tit
   const read = guild => parsePeer({...peer,guild}, id, openArea(), new Set(["swordsman"])).guild;
   const badge = {name:"TEST工會UI",emblem:1};
   assert.deepEqual(read(badge), badge);
+  const pixels="/".repeat(444);
+  const emblemId=crypto.randomUUID();
+  assert.deepEqual(read({...badge,pixels,emblemId}), {...badge,emblemId});
+  assert.deepEqual(read({...badge,pixels,emblemId:"spoof"}),badge);
+  assert.deepEqual(read({...badge,pixels:"<svg/>"}),badge);
   assert.deepEqual(read({...badge,title:"\n會長\u202e"}), {...badge,title:"會長"});
   assert.deepEqual(read({...badge,title:42}), badge);
   assert.deepEqual(read({...badge,title:"甲".repeat(13),invite:true}), {...badge,title:"甲".repeat(12)});

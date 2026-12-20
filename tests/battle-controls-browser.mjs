@@ -24,6 +24,10 @@ const url = await new Promise((resolve, reject) => {
 const hook = `
 window.__battleTest={
  app:Es,world:()=>W,hud:()=>yt,speed:()=>qc,close:cl,
+ qualityNames:()=>Ue.map(q=>q.name),stash:()=>Pt(),soldKafra:autoSoldKafra,
+ commit:id=>Rw(st(id),{time:1,level:1,kills:0,bossKills:0,mvps:[],stage:'prontera',win:false,loot:W.runLoot,cards:[],eggs:[],baseExp:0,jobExp:0,killsBy:{},skipped:true}),
+ gameOver:id=>{DC(W,false,null,st(id),()=>{});return document.querySelector("#go-stats").innerHTML;},
+ hideGameOver:()=>ve("gameover"),
  settings:Eo,
  graphics(){
   return {resolution:Be.resolution,preferred:BP("fxQuality"),effects:Be.fxQuality,
@@ -112,7 +116,7 @@ try {
   assert.equal(await mapCanvas.isVisible(), true, "A remounted minimap toggles just once");
   await autoTitle.click();
   assert.equal(await control("autoPick").isVisible(), true);
-  assert.deepEqual(await page.locator(".battle-auto-controls .battle-control-label").allTextContents(), ["略過展示", "選取卡片", "選取寶箱", "選取神祇"]);
+  assert.deepEqual(await page.locator(".battle-auto-controls .battle-control-label").allTextContents(), ["略過展示", "選取卡片", "選取寶箱", "選取神祇", "賣出"]);
   assert.equal(await page.evaluate(() => window.__battleTest.speed()), 1);
 
   async function checkSpeed(expected) {
@@ -207,6 +211,98 @@ try {
   await page.locator("#drop-reveal").waitFor({state:"visible"});
   await page.locator("#drop-reveal").waitFor({state:"hidden"});
   assert.equal(await page.evaluate(() => window.__battleTest.world().state), "playing");
+
+  // 賣出: the last auto button opens a menu of every quality, each written in its colour;
+  // the chosen quality and every lower one are sold when the run is saved.
+  const sell = control("autoSell"), sellMenu = page.locator("#battle-sell-menu");
+  const qualityNames = await page.evaluate(() => window.__battleTest.qualityNames());
+  assert.equal(await sell.locator(".battle-control-label").textContent(), "賣出");
+  assert.equal(await sell.getAttribute("aria-expanded"), "false");
+  assert.equal(await sellMenu.isVisible(), false);
+  await sell.click();
+  assert.equal(await sell.getAttribute("aria-expanded"), "true");
+  const sellOptions = await sellMenu.evaluate(element => {
+    const strip = document.querySelector("#battle-controls").getBoundingClientRect(), box = element.getBoundingClientRect();
+    const options = [...element.querySelectorAll(".battle-sell-option")];
+    return {names:options.map(option => option.textContent.trim()), colors:options.map(option => getComputedStyle(option).color),
+      checked:options.map(option => option.getAttribute("aria-checked")), beside:box.right <= strip.left && box.top >= 0};
+  });
+  assert.deepEqual(sellOptions.names, qualityNames);
+  assert.equal(new Set(sellOptions.colors).size, qualityNames.length, JSON.stringify(sellOptions.colors));
+  assert.deepEqual(sellOptions.checked, qualityNames.map(() => "false"));
+  assert.ok(sellOptions.beside, "The menu opens beside the strip, toward the middle of the screen");
+  await page.keyboard.press("Escape");
+  assert.equal(await sellMenu.isVisible(), false, "Escape closes the menu");
+  await sell.click();
+  await page.mouse.click(400, 400);
+  assert.equal(await sellMenu.isVisible(), false, "Pressing elsewhere closes the menu");
+  await sell.click();
+  const rareColor = await sellMenu.locator(".battle-sell-option.q2").evaluate(option => getComputedStyle(option).color);
+  assert.equal(await sellMenu.locator(".battle-sell-title").count(), 0, "No heading above the qualities");
+  await sellMenu.locator(".battle-sell-option.q3").hover();
+  assert.deepEqual(await sellMenu.locator(".battle-sell-option").evaluateAll(options => options.map(o => o.classList.contains("preview"))),
+    qualityNames.map((_, quality) => quality <= 3), "Pointing at a quality previews it and every lower one");
+  await sellMenu.locator(".battle-sell-option.q2").click();
+  // The menu stays open and checks the chosen quality with every lower one.
+  assert.equal(await sellMenu.isVisible(), true);
+  assert.deepEqual(await sellMenu.locator(".battle-sell-option").evaluateAll(options => options.map(o => o.getAttribute("aria-checked"))),
+    qualityNames.map((_, quality) => String(quality <= 2)));
+  await page.screenshot({ path:fileURLToPath(new URL("sell-range.png", artifacts)), clip:{x:820,y:0,width:460,height:560} });
+  await page.keyboard.press("Escape");
+  assert.equal(await sellMenu.isVisible(), false);
+  assert.equal(await sell.locator(".battle-control-label").textContent(), `賣出${qualityNames[2]}`);
+  assert.equal(await sell.locator(".battle-sell-quality").evaluate(chip => getComputedStyle(chip).color), rareColor);
+  assert.equal(await sell.getAttribute("class"), "battle-control active");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ro-survivors:battle-auto-sell")), "2");
+  await page.screenshot({ path:fileURLToPath(new URL("sell-selected.png", artifacts)), clip:{x:820,y:0,width:460,height:560} });
+  // Pressing it while on turns selling off; the next press offers the qualities again.
+  await sell.click();
+  assert.equal(await sellMenu.isVisible(), false);
+  assert.equal(await page.evaluate(() => [window.__battleTest.world().autoSell, localStorage.getItem("ro-survivors:battle-auto-sell")]).then(JSON.stringify), "[null,null]");
+  await sell.click();
+  assert.equal(await sellMenu.isVisible(), true);
+  await sellMenu.locator(".battle-sell-option.q2").click();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ro-survivors:battle-auto-sell")), "2");
+  await page.evaluate(() => window.__battleTest.start());
+  assert.equal(await sell.locator(".battle-control-label").textContent(), `賣出${qualityNames[2]}`, "The sell quality carries into the next run");
+  const sold = await page.evaluate(() => {
+    const w = window.__battleTest.world();
+    w.collect({kind:"loot",ref:2311,quality:0});
+    w.collect({kind:"loot",ref:2311,quality:2});
+    const state = w.state, toast = document.querySelector("#toasts .toast:last-child")?.textContent;
+    return {marks:w.runLoot.map(item => [item.quality, !!item.autoSold]), state, toast};
+  });
+  assert.deepEqual(sold.marks, [[0, true], [2, true]]);
+  assert.equal(sold.state, "playing", "Sold gear does not stop the battle for a reveal");
+  assert.match(sold.toast, /^已賣出：/);
+  await page.evaluate(() => window.__battleTest.world().collect({kind:"loot",ref:2311,quality:3}));
+  await page.locator("#drop-reveal").waitFor({state:"visible"});
+  await page.locator("#drop-reveal").waitFor({state:"hidden"});
+  const committed = await page.evaluate(() => {
+    const t = window.__battleTest, w = t.world();
+    const before = t.stash(), kafra = t.soldKafra(w.runLoot), screen = t.gameOver("battle-test");
+    t.commit("battle-test");
+    t.hideGameOver();
+    const after = t.stash();
+    return {kafra, gained:after.kafra - before.kafra, added:after.inventory.length - before.inventory.length,
+      kept:after.inventory.at(-1)?.quality, marks:w.runLoot.map(item => !!item.autoSold), screen};
+  });
+  assert.deepEqual(committed.marks, [true, true, false]);
+  assert.ok(committed.kafra > 0);
+  assert.equal(committed.gained, committed.kafra, "Sold gear pays what the Ore Merchant would");
+  assert.equal(committed.added, 1, "Only the unsold piece enters the bag");
+  assert.equal(committed.kept, 3);
+  assert.match(committed.screen, /自動賣出/);
+  await page.evaluate(() => window.__battleTest.start());
+  // On, the button itself is the off switch: no menu opens.
+  assert.equal(await sell.getAttribute("aria-pressed"), "true");
+  await sell.click();
+  assert.equal(await sellMenu.isVisible(), false);
+  assert.equal(await sell.locator(".battle-control-label").textContent(), "賣出");
+  assert.equal(await sell.getAttribute("aria-haspopup"), "true");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ro-survivors:battle-auto-sell")), null);
+  assert.equal(await page.evaluate(() => window.__battleTest.world().autoSell), null);
 
   // Lv 20 deity: its own auto switch on the bar and in its picker; auto
   // cards and auto chests leave it to the player.
@@ -372,8 +468,8 @@ try {
     assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.right<=width&&bounds.bottom<=height, JSON.stringify({name,bounds}));
     assert.deepEqual(bounds.overlaps, [], JSON.stringify({name,bounds}));
     assert.ok(bounds.width/bounds.zoom<=56, JSON.stringify({name,bounds}));
-    // Five toggles plus the open auto-group header row: the four-button budget (12500) scaled by 11/8.
-    assert.ok(bounds.width*bounds.height/(bounds.zoom*bounds.zoom)<17200, JSON.stringify({name,bounds}));
+    // Six toggles plus the open auto-group header row: the four-button budget (12500) scaled by 13/8.
+    assert.ok(bounds.width*bounds.height/(bounds.zoom*bounds.zoom)<20400, JSON.stringify({name,bounds}));
     assert.equal(bounds.rows[0], bounds.rows[1], JSON.stringify({name,bounds,note:"Speed matches the 自動 header"}));
     assert.ok(bounds.rows[0]/bounds.zoom>=(bounds.touch?31.9:27.9), JSON.stringify({name,bounds}));
     assert.ok(bounds.heights.every(h=>h/bounds.zoom>=(bounds.touch?43.9:31.9)), JSON.stringify({name,bounds}));
@@ -388,6 +484,36 @@ try {
     assert.ok(selected.contrast>=4.5, JSON.stringify({name,selected}));
     assert.equal(selected.marker,"block");
     await page.screenshot({ path:fileURLToPath(new URL(`${name}.png`,artifacts)) });
+    // The 賣出 menu fits on screen beside the strip in every layout.
+    if (await control("autoSell").isVisible()) {
+      await control("autoSell").click();
+      const placed = await page.locator("#battle-sell-menu").evaluate(menu => {
+        const strip=document.querySelector("#battle-controls").getBoundingClientRect(),r=menu.getBoundingClientRect();
+        return {inside:r.left>=0&&r.top>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5,beside:r.right<=strip.left+.5||r.left>=strip.right-.5};
+      });
+      assert.ok(placed.inside&&placed.beside, JSON.stringify({name,placed}));
+      await page.screenshot({ path:fileURLToPath(new URL(`${name}-sell.png`,artifacts)) });
+      await page.locator("#battle-sell-menu .battle-sell-option.q2").click();
+      await page.screenshot({ path:fileURLToPath(new URL(`${name}-sell-range.png`,artifacts)) });
+      await page.keyboard.press("Escape");
+      await page.screenshot({ path:fileURLToPath(new URL(`${name}-sell-on.png`,artifacts)) });
+      const sellLayout = await control("autoSell").evaluate(button => {
+        const label=button.querySelector(".battle-control-label"),chip=label.querySelector(".battle-sell-quality");
+        const tops=[...document.querySelectorAll("#battle-auto-list .battle-control")].map(b=>b.getBoundingClientRect().top);
+        const word=document.createRange();word.selectNodeContents(label.firstChild);
+        const a=word.getBoundingClientRect(),b=chip.getBoundingClientRect();
+        return {sideBySide:Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<2&&b.left>=a.right-.5,
+          inside:b.right<=button.getBoundingClientRect().right+.5,
+          phone:document.documentElement.classList.contains("phone-ui"),
+          top:button.getBoundingClientRect().top===Math.min(...tops),bottom:button.getBoundingClientRect().top===Math.max(...tops)};
+      });
+      assert.ok(sellLayout.sideBySide&&sellLayout.inside, JSON.stringify({name,sellLayout}));
+      // 賣出 ends the list: at the bottom under the 自動 header, at the top on phones where the strip grows upward.
+      assert.ok(sellLayout.phone?sellLayout.top:sellLayout.bottom, JSON.stringify({name,sellLayout}));
+      await control("autoSell").click();
+      assert.equal(await page.locator("#battle-sell-menu").isVisible(), false);
+      assert.equal(await page.evaluate(() => window.__battleTest.world().autoSell), null);
+    }
     if(name.includes("desktop")) {
       await page.screenshot({path:fileURLToPath(new URL(`${name}-hud.png`,artifacts)),clip:{x:width-560,y:0,width:560,height:440}});
     }

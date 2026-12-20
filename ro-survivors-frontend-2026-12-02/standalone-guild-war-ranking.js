@@ -31,11 +31,11 @@ export function warRanking(rows, emblem) {
       crown.className = "war-crown";
       crown.setAttribute("role", "img");
       crown.setAttribute("aria-label", "原城主");
-      crown.title = "原城主，開場已計入 1 次攻佔";
+      crown.title = "原城主，攻佔次數已含當場開場加分";
       crown.textContent = "👑";
       guild.append(crown);
     }
-    guild.append(emblem(row.emblem), " " + row.name);
+    guild.append(emblem(row.emblem,row.pixels), " " + row.name);
     tr.insertCell().textContent = captures;
     tr.insertCell().textContent = row.kills;
     if (settled) {

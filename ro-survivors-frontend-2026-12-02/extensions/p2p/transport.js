@@ -42,7 +42,7 @@ export function wire(channel, receive, stop) {
 
 export function createTransport({ open, close }, Peer = RTCPeerConnection) {
   const pc = new Peer({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
-  let dc, peer, tag, roomNumber = null, stopped = false, wait, failure;
+  let dc, peer, tag, stopped = false, wait, failure;
   const expires = setTimeout(() => stop("連線碼逾時，請重新產生。"), 120000);
   function stop(reason = "連線已結束。") {
     if (stopped) return;
@@ -92,27 +92,23 @@ export function createTransport({ open, close }, Peer = RTCPeerConnection) {
   }
   return {
     stop,
-    async generate(offer, expectedRoomNumber = null) {
+    async generate(offer) {
       if (offer === undefined) bind(pc.createDataChannel("ro3", { ordered: true }));
       else {
         const remote = await decode(offer);
-        if (expectedRoomNumber !== null && remote.roomNumber !== expectedRoomNumber) throw Error("房號與邀請碼不符，請確認房號後再試。");
-        roomNumber = remote.roomNumber;
         tag = remote.tag;
         await pc.setRemoteDescription(remote.description);
       }
-      if (roomNumber === null && expectedRoomNumber !== null) roomNumber = expectedRoomNumber;
       await pc.setLocalDescription();
       await gathered();
       if (stopped) throw Error("連線已取消。");
-      const result = await encode(pc.localDescription.sdp, tag, roomNumber);
+      const result = await encode(pc.localDescription.sdp, tag);
       tag = result.tag;
       return result.code;
     },
     async accept(answer) {
       if (!tag || pc.signalingState !== "have-local-offer") throw Error("請重新產生邀請碼。");
       const remote = await decode(answer, tag);
-      if (roomNumber !== null && remote.roomNumber !== roomNumber) throw Error("房號與回應碼不符，請確認房號後再試。");
       await pc.setRemoteDescription(remote.description);
     },
   };

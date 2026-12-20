@@ -44,7 +44,9 @@ export const anonymousWorldBossIdentity = ask => ask.kind==="anon" ? `anon:${ask
 // connection gets the public state when it opens, then "notice" events as they
 // happen and "state" when the pool changed (at most every WORLD_BOSS_STREAM_SECS).
 export const WORLD_BOSS_STREAM_LIMIT = 5000, WORLD_BOSS_STREAM_PER_IP = 12;
-const streamState = view => view && JSON.stringify({now:view.now,active:view.active,next:view.next,event:view.event&&(({top,feed,...event})=>event)(view.event)});
+const streamState = view => view && JSON.stringify({now:view.now,active:view.active,next:view.next,
+  disabled:view.disabled,change:view.scheduleChanges?.[0],
+  event:view.event&&(({top,feed,...event})=>event)(view.event)});
 
 export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentity=anonymousWorldBossIdentity,trustedProxies=[],origins=[],allowLocal=true,maxRooms=32,reconnectMs=30000,runReconnectMs=180000,roomLifetimeMs=6*60*60*1000,now=Date.now,rateNow=now,log=()=>{}}={}) {
   if(!Number.isInteger(maxRooms)||maxRooms<1||maxRooms>1024)throw new RangeError("MAX_ROOMS must be an integer between 1 and 1024");
@@ -224,12 +226,30 @@ export function createPartyServer({guildWar=null,worldBoss=null,worldBossIdentit
     // send Origin even when its module scripts are loaded from that same host.
     const localRecordRead=request.method==="GET" && path.startsWith("/guild-war/") &&
       origin==="https://"+request.headers.host;
-    if(origin && !localRecordRead && !allowedOrigin(origin)){response.writeHead(403);response.end();return;}
+    // A separate dashboard origin cannot join rooms, play, or redeem game
+    // tickets. Each admin read/write consumes a new, short-lived capability.
+    const manager=path==="/guild-war/control"?guildWar?.arena:path==="/world-boss/control"?worldBoss:null;
+    const admin=!!manager?.manage && !!guildWar?.redeemAdmin;
+    const adminOrigin=admin && (origin===guildWar.adminOrigin && !!origin ||
+      allowLocal && allowedOrigin(origin));
+    if((admin && !adminOrigin) || (origin && !admin && !localRecordRead && !allowedOrigin(origin))){response.writeHead(403);response.end();return;}
     if(origin)response.setHeader("Access-Control-Allow-Origin",origin);
     response.setHeader("Vary","Origin");response.setHeader("Cache-Control","no-store");
     response.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");response.setHeader("Access-Control-Allow-Headers","content-type");
     if(request.method==="OPTIONS"){response.writeHead(204);response.end();return;}
     const json=(status,value)=>{response.writeHead(status,{"content-type":"application/json; charset=utf-8"});response.end(JSON.stringify(value));};
+    if(admin){
+      if(request.method!=="POST")return json(405,{error:"method"});
+      if(limited("war-admin:"+clientAddress(request),1,60,60000))return json(429,{error:"rate"});
+      try{
+        const msg=await body(request);
+        if(typeof msg?.pass!=="string" || !/^[0-9a-f-]{36}$/i.test(msg.pass))return json(403,{error:"denied"});
+        const actor=await guildWar.redeemAdmin(msg.pass);
+        if(typeof actor!=="string" || !actor)return json(403,{error:"denied"});
+        const result=manager.manage(actor,msg);
+        return json(result.error==="changed"?409:result.error==="unavailable"?503:result.error?422:200,result);
+      }catch(e){return json(e.code==="bad_request"?400:503,{error:"unavailable"});}
+    }
     if(request.method==="GET" && path==="/guild-war"){
       if(!war)return json(404,{error:"disabled"});
       if(limited("war:status:"+clientAddress(request),1,120,60000))return json(429,{error:"rate"});

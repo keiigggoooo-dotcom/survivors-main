@@ -42,7 +42,9 @@
     <link rel="stylesheet" crossorigin href="./build/main-hOcO6pzu.css">
     <link rel="stylesheet" href="./standalone-content.css">
     <template data-scene-styles>
+      <link rel="stylesheet" href="./standalone-wiki.css">
       <link rel="stylesheet" href="./standalone-inventory-skills.css">
+      <link rel="stylesheet" href="./standalone-skill-test.css">
       <link rel="stylesheet" href="./save-transfer.css">
     </template>
     <link rel="stylesheet" href="./standalone-splash.css">
@@ -65,9 +67,11 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/gear.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/index.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/registry.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./official-account.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-code-ui.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-code.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-history.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./save-slots.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-transfer.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-advanced-outfits.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-advanced-progression.js" />
@@ -86,7 +90,6 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-boss-summons.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-card-triggers.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-character-previews.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-chat-keyboard.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-clock-tower-cards.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-clock-tower.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-collision.js" />
@@ -111,7 +114,6 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-news.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-orc-village.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-parade.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-chat.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-client.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-combat.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-healing.js" />
@@ -133,6 +135,7 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pyramid-status.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pyramid.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-jewels.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-test.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-stage-state.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-startup-assets.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-stealth.js" />
@@ -140,17 +143,18 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-tower-runtime.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-tower-skills.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-tower.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-chat-feed.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-chat-protocol.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-protocol.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-pvp-protocol.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-quick-party.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-weapon-drops.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-whisper-history.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-whisper-panel.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-world-boss-protocol.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-world-boss.js" />
-    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-88ed85eece963d6d.bin" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-xmas-cards.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-xmas.js" />
+    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-28cd3f1b858665fd.bin" />
     <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-c069968e1c920cc1.bin" />
-    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-a595971c12e310be.bin" />
+    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-4cfbfdde8dd9cc53.bin" />
   </head>
   <body>
     <!-- Cloudflare no cifra los correos de la página (su script no corre en la ventana del aviso legal del juego) -->
@@ -375,7 +379,7 @@
             <span class="spacer"></span>
             <button class="ro-btn" id="btn-create">Crear</button>
             <button class="ro-btn hidden" id="btn-vendor" type="button" disabled></button>
-            <button class="ro-btn" id="btn-town" type="button" lang="zh-Hant">南門組隊聊天</button>
+            <button class="ro-btn" id="btn-town" type="button" lang="zh-Hant" disabled>南門組隊聊天</button>
             <button class="ro-btn primary" id="btn-play">Jugar</button>
           </div>
         </div>
@@ -811,11 +815,15 @@
         <div class="ro-body stages-body wiki-body">
           <div class="stg-side">
             <input id="wk-search" class="wk-search" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar en la wiki…" />
+            <select id="wk-select"></select>
             <div id="wk-nav" class="stg-list wk-nav"></div>
           </div>
-          <div id="wk-detail" class="stg-detail wk-detail"></div>
+          <div id="wk-detail" class="stg-detail wk-detail" tabindex="0"></div>
         </div>
         <div class="btn-row pad">
+          <button class="ro-btn" type="button" id="wk-back"></button>
+          <button class="ro-btn" type="button" id="wk-home"></button>
+          <span class="spacer" id="wk-status" role="status"></span>
           <span class="spacer"></span>
           <button class="ro-btn" id="wk-close">Cerrar</button>
         </div>
@@ -828,14 +836,20 @@
         <div class="ro-body smith-body">
           <div class="smith-side">
             <div id="smith-filters" class="inv-filters"></div>
+            <div id="smith-parts" class="inv-filters" role="group" hidden></div>
             <div id="smith-skills" class="gear-skills" hidden></div>
             <div id="smith-list" class="cand-list"></div>
           </div>
           <div id="smith-detail" class="smith-detail"></div>
         </div>
-        <div class="btn-row pad">
+        <div class="btn-row pad smith-actions">
           <button class="ro-btn" id="smith-close">Cerrar</button>
           <span class="spacer"></span>
+          <div id="smith-batch">
+            <label for="smith-target"></label>
+            <select id="smith-target" disabled></select>
+            <button class="ro-btn" type="button" id="smith-auto" disabled></button>
+          </div>
           <button class="ro-btn primary" id="smith-go">Refinar</button>
         </div>
       </div>
@@ -941,7 +955,7 @@
             <p id="sp-cloud-identity" hidden></p>
             <div class="sp-start-actions">
               <button class="ro-btn primary sp-submit" id="sp-play" disabled><i class="sp-fill"></i><span>Cargando…</span></button>
-              <button class="ro-btn sp-submit" id="sp-town" type="button" lang="zh-Hant">南門組隊聊天</button>
+              <button class="ro-btn sp-submit" id="sp-town" type="button" lang="zh-Hant" disabled>南門組隊聊天</button>
               <button class="ro-btn sp-submit" id="sp-cloud" type="button" aria-haspopup="dialog" aria-controls="cloud-save" hidden>Partida en la nube</button>
               <small class="cloud-sync-status" role="status" hidden></small>
             </div>
@@ -1047,6 +1061,40 @@
       <h2 class="ro-title" id="guild-title" tabindex="-1" autofocus>公會</h2>
       <nav id="guild-tabs" aria-label="公會功能"></nav>
       <div class="ro-body" id="guild-content"></div>
+      <form id="guild-whisper" class="whisper-panel" autocomplete="off" hidden>
+        <header class="ro-title">
+          <button type="button" id="guild-whisper-back" aria-label="返回成員名單" title="返回成員名單">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>
+          </button>
+          <div class="whisper-contact">
+            <h2 id="guild-whisper-title"><bdi></bdi><small></small></h2>
+            <div class="whisper-presence"></div>
+          </div>
+          <button type="button" id="guild-whisper-close" aria-label="關閉" title="關閉公會">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>
+          </button>
+        </header>
+        <div class="whisper-history">
+          <div role="log" aria-label="密語紀錄" aria-live="polite" tabindex="0"></div>
+          <div class="whisper-empty">
+            <svg aria-hidden="true" viewBox="0 0 48 48">
+              <path d="M18 28v3a5 5 0 0 0 5 5h8l8 6v-6a5 5 0 0 0 5-5V19a5 5 0 0 0-5-5h-6"/>
+              <path fill="white" d="M4 11a5 5 0 0 1 5-5h19a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H17l-8 6v-6a5 5 0 0 1-5-5z"/>
+              <path d="M12 17h.5m6 0h.5m6 0h.5" stroke-width="3"/>
+            </svg>
+            <strong>還沒有密語</strong>
+            <span></span>
+          </div>
+          <button class="ro-btn small" id="guild-whisper-latest" type="button" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg><span>新訊息</span>
+          </button>
+        </div>
+        <div class="whisper-compose">
+          <input id="guild-message" type="text" aria-label="輸入密語" maxlength="160" enterkeyhint="send" required>
+          <button class="ro-btn small primary" type="submit">傳送</button>
+        </div>
+        <div class="whisper-status" role="status"></div>
+      </form>
       <p id="guild-status" role="status" aria-live="polite"></p>
       <div class="btn-row pad">
         <button class="ro-btn" type="button" id="guild-close">關閉</button>
@@ -1059,21 +1107,26 @@
     <dialog id="game-friends" class="ro-window friends-window" aria-labelledby="game-friends-title">
       <h2 class="ro-title" id="game-friends-title" tabindex="-1" autofocus>Friends</h2>
       <div class="ro-body">
-        <p id="friends-owner-id" hidden></p>
-        <form autocomplete="off" hidden>
+        <div id="friends-profile" hidden>
+          <div>
+            <div id="friends-name-line" hidden><span></span> <bdi id="friends-owner-name"></bdi></div>
+            <span id="friends-owner-id"></span>
+          </div>
+          <button id="friends-rename" class="ro-btn small" type="button" hidden></button>
+        </div>
+        <form id="friends-name-form" autocomplete="off" hidden>
+          <label for="friends-player-name"></label>
+          <input id="friends-player-name" type="text" dir="auto" enterkeyhint="done" spellcheck="false" aria-describedby="friends-status">
+          <button class="ro-btn primary" type="submit"></button>
+          <button class="ro-btn" type="button"></button>
+        </form>
+        <form id="friends-search" autocomplete="off" hidden>
           <label for="friends-player-id">Player ID</label>
           <input id="friends-player-id" type="text" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" enterkeyhint="search" required autocapitalize="none" spellcheck="false">
           <button class="ro-btn primary" type="submit">Search</button>
         </form>
         <div id="friends-lookup"></div>
         <p id="friends-status" role="status" aria-atomic="true"></p>
-        <form id="friend-chat" hidden autocomplete="off">
-          <label for="friend-message"></label>
-          <div role="log" aria-live="polite"></div>
-          <input id="friend-message" type="text" maxlength="160" enterkeyhint="send" required>
-          <button class="ro-btn primary" type="submit"></button>
-          <button class="ro-btn" type="button"></button>
-        </form>
         <div id="friends-lists"></div>
       </div>
       <div class="btn-row pad">

@@ -113,6 +113,74 @@ body:has(:is(#shop, #smith, #charpanel):not(.hidden)) .sp-top {
   opacity: 1;
 }
 
+#cp-cos-shield-eye {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--ro-blue-3);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#cp-cos-shield-eye svg {
+  width: 22px;
+  height: 22px;
+}
+
+#cp-cos-shield-eye[aria-checked="true"] .eye-slash {
+  display: none;
+}
+
+@media (hover: hover) {
+  #cp-cos-shield-eye:hover {
+    background: var(--ro-panel-2);
+  }
+}
+
+#cp-cos-shield-eye:focus-visible {
+  outline: 2px solid var(--ro-blue-2);
+  outline-offset: -3px;
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  #cp-cos-shield-eye {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  #cp-tab-cos .cos-detail:has(#cp-cos-shield-eye) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: center;
+  }
+
+  #cp-tab-cos .cos-detail:has(#cp-cos-shield-eye) .box-title {
+    grid-column: 1 / -1;
+  }
+
+  #cp-tab-cos:has(#cp-cos-shield-eye) canvas {
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  #cp-tab-cos:has(#cp-cos-shield-eye) [data-cos-use] {
+    min-height: 44px;
+    width: 100%;
+  }
+}
+
 #cp-inv-head .inv-chip,
 #cp-inv-detail [data-equip-slot] {
   min-height: 24px;
@@ -460,6 +528,82 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
   outline-offset: 1px;
 }
 #battle-controls .battle-control:disabled { opacity: .5; cursor: default; }
+/* 賣出 and the chosen quality side by side. The quality sits on a white chip so its colour
+   reads on the selected (dark blue) button too; a long name is cut with an ellipsis. */
+#battle-controls .battle-control[data-battle-control="autoSell"] .battle-control-label {
+  display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
+  gap: 1px; max-width: 100%;
+}
+#battle-controls .battle-control[data-battle-control="autoSell"].open:not(.active) { background: #dae4f7; }
+.battle-sell-quality {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 1px;
+  font-size: 10px;
+  color: var(--sell-q, #5b6478);
+  background: #fff;
+  border-radius: 3px;
+}
+/* Quality text colours, as the battle toasts write item names. */
+:is(.battle-sell-quality, .battle-sell-option).q0 { --sell-q: #5b6478; }
+:is(.battle-sell-quality, .battle-sell-option).q1 { --sell-q: #1f9a43; }
+:is(.battle-sell-quality, .battle-sell-option).q2 { --sell-q: #2f62c8; }
+:is(.battle-sell-quality, .battle-sell-option).q3 { --sell-q: #8a3fd0; }
+:is(.battle-sell-quality, .battle-sell-option).q4 { --sell-q: #e06f08; }
+:is(.battle-sell-quality, .battle-sell-option).q5 { --sell-q: #c42a40; }
+/* The 賣出 menu opens beside the strip, in the HUD so the strip's scrolling can't clip it. */
+.battle-sell-menu {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  /* As wide as the longest quality name plus its check: no wider. */
+  width: max-content;
+  max-width: 168px;
+  padding: 4px;
+  display: grid;
+  gap: 1px;
+  color: var(--ro-text);
+  /* Opaque, unlike the strip: it sits over the skill bars on phones. */
+  background: linear-gradient(180deg, #fafbff, #e8ecf6);
+  border: 1px solid var(--ro-border);
+  border-radius: 9px;
+  box-shadow: var(--hud-shadow);
+  pointer-events: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.battle-sell-menu[hidden] { display: none; }
+.battle-sell-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  color: var(--sell-q, #5b6478);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.battle-sell-option:hover, .battle-sell-option.preview { background: #dae4f7; }
+.battle-sell-option:focus-visible { outline: 2px solid var(--ro-blue-3); outline-offset: -1px; }
+.battle-sell-option[aria-checked="true"] { background: #fff; border-color: color-mix(in srgb, var(--sell-q, #5b6478) 55%, #fff); }
+.battle-sell-check { display: none; width: 12px; height: 12px; flex: none; }
+.battle-sell-check svg { display: block; width: 100%; height: 100%; stroke-width: 3; }
+.battle-sell-option[aria-checked="true"] .battle-sell-check { display: block; }
+@media (pointer: coarse) { .battle-sell-option { min-height: 40px; font-size: 13px; } }
+@media (pointer: coarse) and (max-height: 430px) { .battle-sell-option { min-height: 34px; } }
 @media (pointer: coarse) {
   #battle-controls {
     --battle-target: 44px;
@@ -558,6 +702,37 @@ body.pad-nav #sd-close { display: none; }
 .special-dungeons-window .sd-world { font-size: var(--fs-md); line-height: 1.45; }
 .special-dungeons-window .sd-world p { margin: 0 0 4px; }
 .special-dungeons-window .sd-world .wb-note { color: var(--ro-ink-2, #5a6478); }
+.sd-world .wb-availability {
+  border:1px solid #bacce4; border-radius:7px; margin:0 0 8px; overflow:hidden;
+  font-size:var(--fs-sm,13px); line-height:1.5; font-variant-numeric:tabular-nums;
+  color:#203c60; background:#f0f5ff; overflow-wrap:anywhere;
+}
+.sd-world .wb-current {
+  --ink:#405571; --tint:#e1e9f5; --lamp:#7389aa;
+  display:flex; align-items:center; gap:5px 10px; padding:7px 10px;
+}
+.sd-world [data-state="live"] .wb-current { --ink:#115734; --tint:#d9f4e5; --lamp:#159853 }
+.sd-world [data-state="waiting"] .wb-current { --ink:#754507; --tint:#fff0c4; --lamp:#e1980a }
+.sd-world [data-state="closed"] .wb-current { --ink:#902735; --tint:#ffe4e9; --lamp:#d8384f }
+.sd-world .wb-current strong {
+  flex:none; display:flex; align-items:center; gap:6px; border-radius:16px;
+  color:var(--ink); background:var(--tint); padding:3px 9px; box-shadow:inset 0 0 0 1px #243d621c;
+}
+.sd-world .wb-current strong::before {
+  content:""; width:9px; height:9px; border-radius:50%; background:var(--lamp); box-shadow:inset 0 -2px 2px #0002;
+}
+.special-dungeons-window .sd-world .wb-current p { margin:0; font-weight:650; }
+.sd-world .wb-hours { padding:0 10px 7px; color:#435c7c; }
+.sd-world .wb-upcoming { padding:7px 10px; border-top:1px dashed #b6c7e0; color:#274674; }
+.sd-world .wb-change { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 10px; }
+.sd-world .wb-change span { text-wrap:balance; }
+.sd-world .wb-upcoming time { font-weight:bold; white-space:nowrap; }
+.sd-world .wb-upcoming summary { cursor:pointer; padding:4px 0; font-weight:bold; }
+.sd-world .wb-upcoming details div { border-top:1px solid #cfdaeb; padding-block:4px; }
+@media(max-width:480px) {
+  .sd-world .wb-current { padding:6px 8px; gap:6px; }
+  .sd-world .wb-current strong { gap:4px; padding:3px 7px; }
+}
 .wb-prizes { container-type: inline-size; }
 .wb-prizes ul {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 4px;
@@ -656,4 +831,9 @@ body:has(#wb-hud) #announce { top: auto; bottom: 24%; font-size: var(--fs-xl); }
 #jw-content .jw-odd,
 #jw-content .jw-preview > div {
   min-width: 0;
+}
+
+/* Santa's panel (Snow Festival): the festival gacha window over a Lutie Field backdrop. */
+.festival-window.xmas .fe-splash {
+  background: url(assets/stages/xmas.jpg) 50% 40% / cover no-repeat, #5d7ea8;
 }

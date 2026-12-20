@@ -16,6 +16,8 @@ services:
       GUILD_WAR: ${GUILD_WAR:-off}
       GUILD_WAR_SUPABASE_URL: ${GUILD_WAR_SUPABASE_URL:-}
       GUILD_WAR_PUBLIC_KEY: ${GUILD_WAR_PUBLIC_KEY:-}
+      RO_ADMIN_ORIGIN: ${RO_ADMIN_ORIGIN:-}
+      GUILD_WAR_XP_SECRET: ${GUILD_WAR_XP_SECRET:-}
       GUILD_WAR_FILE: /data/guild-war.json
       WORLD_BOSS_FILE: /data/world-boss.json
     ports:

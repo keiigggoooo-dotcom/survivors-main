@@ -1,0 +1,33 @@
+begin;
+set local plpgsql.check_asserts=on;
+do $$
+declare a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); token1 uuid;token2 uuid;
+begin
+  insert into auth.users values(a),(b);
+  insert into public.ro_player_profiles(owner_id,handle) values(a,'siege_ops'),(b,'emblem_only');
+  insert into ro_guard.guild_emblem_reviewers values(b);
+  insert into ro_guard.guild_war_admins values(a);
+  assert not has_table_privilege('authenticated','ro_guard.guild_war_admins','select,update,insert,delete');
+  assert not has_table_privilege('anon','ro_guard.guild_war_admin_passes','select,update,insert,delete');
+  assert not has_function_privilege('anon','public.ro_war_admin_pass()','execute');
+  assert not has_function_privilege('authenticated','public.ro_redeem_war_admin_pass(uuid)','execute');
+  set local role authenticated;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'session_id',gen_random_uuid())::text,true);
+  assert ro_war_admin_identity()->'war'='false'::jsonb;
+  assert ro_war_admin_identity()->'emblems'='true'::jsonb;
+  begin perform ro_war_admin_pass();assert false,'reviewer obtained war access';
+  exception when insufficient_privilege then null;end;
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',gen_random_uuid())::text,true);
+  assert ro_war_admin_identity()->'war'='true'::jsonb;
+  assert ro_war_admin_identity()->'emblems'='false'::jsonb;
+  token1:=ro_war_admin_pass();
+  token2:=ro_war_admin_pass();
+  set local role anon;
+  assert ro_redeem_war_admin_pass(token1)='siege_ops';
+  assert ro_redeem_war_admin_pass(token1) is null;
+  reset role;
+  delete from ro_guard.guild_war_admins where owner_id=a;
+  set local role anon;
+  assert ro_redeem_war_admin_pass(token2) is null;
+end $$;
+rollback;

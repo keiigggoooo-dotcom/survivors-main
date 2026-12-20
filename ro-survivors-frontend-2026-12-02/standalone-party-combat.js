@@ -1,5 +1,6 @@
 import {captureBossFury} from "./standalone-boss-fury.js";
 import {summonPowerRow} from "./standalone-boss-summons.js";
+import {FESTIVAL_BALLS} from "./standalone-party-protocol.js";
 
 // Spawn rows are also used to rebuild the battlefield after reconnecting.
 // Keep summon power at index 7. A negative burst time means phase one,
@@ -58,18 +59,59 @@ export function partyExtraGemChance(stats, mates) {
   return stats.extraGemChance - own + points / (100 * players);
 }
 
-// Receipts come from the room service, including catch-up after reconnect.
-// Keep this set for the complete battle, across host handoffs and transports.
-// Drops show in the corner feed, so receiving one never pauses this player
-// or makes the rest of the party wait.
+// The room echoes each pickup to the host too. A victory can happen in the
+// very tick that sent it. Only confirmed receipts can enter the run inventory.
 export function createSharedPartyLoot(game) {
-  const received = new Set();
+  const received = new Set(), pending = new Set();
+  let resume = null, timer, reconnecting = false;
+
+  // The transport owns its reconnect deadline. Do not time out in the
+  // background while it is still able to replay the room's receipts.
+  function watchReceipts() {
+    clearTimeout(timer);
+    if (resume && !reconnecting) timer = setTimeout(drain, 25000);
+  }
+
+  function drain() {
+    clearTimeout(timer);
+    const done = resume;
+    resume = null;
+    pending.clear();
+    done?.();
+  }
+
   return {
+    send(link, loot) {
+      const sent = link.shareLoot?.(loot);
+      // Meat has no end-of-run reward. A local transport
+      // can also deliver a receipt synchronously, before shareLoot returns.
+      if (sent && loot.kind !== "meat" && !received.has(loot.id)) pending.add(loot.id);
+      return sent;
+    },
     receive(loot) {
       if (!loot || received.has(loot.id)) return false;
       received.add(loot.id);
       game.netGot(loot.kind,loot.value,loot.ref,loot.quality,{sharedPartyLoot:true},loot.src??"");
+      if (pending.delete(loot.id) && !pending.size && resume) drain();
       return true;
+    },
+    connection(status) {
+      if (status === "fatal") return drain();
+      reconnecting = status !== "online";
+      watchReceipts();
+    },
+    deferSettlement(done) {
+      if (!pending.size) return false;
+      if (!resume) {
+        resume = done;
+        // Bound the wait for a missing or rejected receipt on a live link.
+        watchReceipts();
+      }
+      return true;
+    },
+    close() {
+      resume = null;
+      drain();
     },
   };
 }
@@ -84,11 +126,11 @@ export function partyFestivalState(game) {
 
 export function syncPartyFestivalBalls(game, balls) {
   if (!game.standaloneParty || !game.localStageLoot || !game.script.season
-    || !Array.isArray(balls) || balls.length > 32 || balls.some(ball => ![0,1,2].includes(ball))) return;
+    || !Array.isArray(balls) || balls.length > 32 || balls.some(ball => !FESTIVAL_BALLS.includes(ball))) return;
   game.partyFestivalSynced = true;
   // Merge counts, keeping rewards already observed locally when a newer host
   // has an older snapshot. Repeated snapshots must never duplicate rewards.
-  const remaining = [0,0,0];
+  const remaining = FESTIVAL_BALLS.map(() => 0);
   for (const ball of game.runBalls) remaining[ball]++;
   for (const ball of balls) {
     if (remaining[ball] > 0) remaining[ball]--;

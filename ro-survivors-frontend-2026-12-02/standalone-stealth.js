@@ -66,14 +66,18 @@ export function effectiveBuff(game, stat) {
   return best;
 }
 
-// Weapon Perfection also boosts damage to bosses and elites for its full
-// duration. Keep its timer and short talent bonuses visible during Overthrust.
+// Keep these timers visible while another skill supplies the higher bonus.
+const assassinTimers = new Set([
+  "cloaking", "enchant_poison", "advanced_katar_mastery", "advanced_deadly_poison",
+]);
 export function* visibleBuffs(game) {
   for (const [key, buff] of game.buffs) {
     if (!buff.skill || buff.until <= game.time) continue;
     const stat = statFor.get(key) ?? key;
-    if (buff.skill === "weapon_perfection" || !sources.has(stat) || effectiveBuff(game, stat) === buff) {
-      yield [stat, buff];
+    const best = sources.has(stat) ? effectiveBuff(game, stat) : buff;
+    // Weapon Perfection retains its independent bonus against bosses and elites.
+    if (buff === best || assassinTimers.has(buff.skill) || buff.skill === "weapon_perfection") {
+      yield [stat, buff, best];
     }
   }
 }
