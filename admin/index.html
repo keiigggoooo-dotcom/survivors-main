@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./admin.css">
   <link rel="stylesheet" href="./war.css">
   <link rel="stylesheet" href="./guilds.css">
+  <link rel="stylesheet" href="./pk.css">
   <script type="module" src="./admin.js"></script>
 </head>
 <body>
@@ -49,6 +50,7 @@
     <button id="war-page" aria-pressed="false">公會戰管理</button>
     <button id="shared-boss-page" aria-pressed="false">世界王管理</button>
     <button id="boss-page" aria-pressed="false">副本王管理</button>
+    <button id="pk-page" aria-pressed="false">PK 場管理</button>
   </nav>
   <main id="guilds" class="shell" hidden>
     <div class="title">
@@ -159,7 +161,12 @@
         <section id="boss-strength" hidden>
           <h2>王的強度</h2>
           <div class="war-grid" id="boss-body"></div>
-          <p class="hint">以原始蟻后為 100。攻擊力包含普攻與所有招式，召喚的兵蟻不受影響。立即生效時，進行中的玩家會在下次回報時更新。</p>
+          <p class="hint">以原始<span id="boss-name"></span>為 100。攻擊力包含普攻與所有招式<span id="boss-summons"></span>。立即生效時，進行中的玩家會在下次回報時更新。</p>
+        </section>
+        <section id="boss-prizes" hidden>
+          <h2>獎品</h2>
+          <label class="war-enabled"><input type="checkbox" name="prizes"><span>發放獎品</span></label>
+          <p class="hint">測試時可以關閉。關閉後照常討伐與計點，但不發最後一擊、參與獎、貢獻獎與鑽地掉落，場上的怪也不掉裝備、卡片和寵物蛋。經驗、金幣與本場限用的寶箱不受影響。以該場結束時的設定為準，之後再開啟不會補發。</p>
         </section>
         <section id="boss-map" hidden>
           <h2>多人同圖</h2>
@@ -170,6 +177,7 @@
           <p class="hint">變更血量上限會保留目前血量比例。回血比例設為 0 可關閉回血，新的無敵時間從下次重生開始。</p>
         </section>
         <section class="siege-only"><h2>玩家戰鬥</h2><div class="war-grid" id="war-combat"></div>
+          <p class="hint">玩家互打時先乘玩家傷害，再套用單發上限，最後才扣減傷。上限按每名攻擊者對每個目標分開計算，用掉的額度每秒補回。打華麗金屬不受這三項影響。</p>
           <p class="hint">第一次陣亡使用基礎秒數，之後逐次增加至上限。已開始的復活倒數會照原設定跑完。</p>
         </section>
         <section class="siege-only"><h2>結算規則</h2><div class="war-grid" id="war-points"></div>
@@ -196,6 +204,53 @@
         <h2 id="war-question"></h2><p id="war-impact"></p><ul id="war-changes"></ul>
         <div class="dialog-actions">
           <button type="button" id="war-back">返回修改</button><button type="submit" id="war-commit" class="primary">確認套用</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+  <main id="pk" class="shell" hidden>
+    <div class="title">
+      <h1>PK 場管理</h1>
+      <div class="tools"><span id="pk-synced"></span><button id="pk-refresh">重新整理</button></div>
+    </div>
+    <section class="war-live" aria-label="目前狀況">
+      <strong id="pk-open">讀取中…</strong><span id="pk-players"></span><span id="pk-levels"></span>
+    </section>
+    <p id="pk-status" role="status"></p>
+    <form id="pk-form" hidden>
+      <div>
+        <section id="pk-times"><h2>開放時段</h2><div class="pk-grid" id="pk-hours"></div>
+          <p class="hint" id="pk-span"></p>
+          <p class="hint">只限制公開場，填房號的場全天開放。時間到了不再讓人進公開場，場內的人可以打到自己離開。兩個時間相同代表全天開放，結束早於開始代表到隔天。</p>
+        </section>
+        <section><h2>傷害上限</h2><div class="pk-grid" id="pk-damage"></div>
+          <p class="hint" id="pk-example"></p>
+          <p class="hint">玩家傷害是技能原始傷害打在玩家身上的比例。上限以實際扣掉的 HP 計算，每名攻擊者對每個目標分開計算，用掉的額度每秒恢復。</p>
+        </section>
+        <section><h2>復活</h2><div class="pk-grid" id="pk-respawn"></div>
+          <p class="hint" id="pk-waits"></p>
+          <p class="hint">已開始的復活倒數會照原設定跑完。</p>
+        </section>
+        <section><h2>進場</h2><div class="pk-grid" id="pk-entry"></div>
+          <p class="hint">防止一個人開很多角色佔滿房間或圍攻別人。網咖、學校和手機網路可能有多人共用同一個網路，有玩家反映進不去時請調高。</p>
+        </section>
+      </div>
+      <aside>
+        <section>
+          <h2>套用設定</h2>
+          <p class="hint">確認後立即生效，場內玩家不會中斷。重新啟動戰鬥服務後仍會保留。</p>
+          <button id="pk-save" class="primary" type="submit">確認變更</button>
+          <button id="pk-reset" type="button">重設為現行設定</button>
+          <button id="pk-defaults" type="button">載入預設值</button>
+        </section>
+        <section><h2>操作紀錄</h2><div id="pk-history"></div></section>
+      </aside>
+    </form>
+    <dialog id="pk-confirm" aria-labelledby="pk-question">
+      <form id="pk-confirm-form">
+        <h2 id="pk-question">立即套用到所有 PK 場？</h2><ul id="pk-changes"></ul>
+        <div class="dialog-actions">
+          <button type="button" id="pk-back">返回修改</button><button type="submit" id="pk-commit" class="primary">確認套用</button>
         </div>
       </form>
     </dialog>

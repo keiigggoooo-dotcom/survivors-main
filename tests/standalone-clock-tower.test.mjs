@@ -168,6 +168,20 @@ test("the dial resumes on its original spot and only interrupts the player for t
   }
 });
 
+test("control resistance shortens a new stop once, not again when a save is resumed", () => {
+  const g=castFixture();
+  g.stats={ext:{controlResist:.3}};
+  g.time=g.clockCast.until;
+  updateClockCast(g,()=>{});
+  const saved=captureTimeStop(g).timeStop;
+  assert.ok(Math.abs(saved.left-2.1)<1e-9);
+  const resumed=castFixture();
+  resumed.clockCast=null;
+  resumed.stats=g.stats;
+  restoreTimeStop(resumed,saved,bossAttackRate);
+  assert.ok(Math.abs(captureTimeStop(resumed).timeStop.left-2.1)<1e-9);
+});
+
 test("Clock Tower uses the supplied minimap unchanged and the c_tower2 track", () => {
   assert.equal(stage.map, "c_tower2");
   assert.equal(map.source, stage.map);

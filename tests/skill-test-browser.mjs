@@ -104,6 +104,8 @@ try {
   const select = page.locator(".practice-option[data-skill=coldbolt]");
   const skills = await page.locator(".practice-option").evaluateAll(rows=>rows.map(row=>row.dataset.skill));
   assert.ok(skills.length>100);
+  assert.equal(skills.shift(),"basic");
+  assert.ok(skills.includes("shadowstep")); // Support skills are listed too.
   await page.locator(".practice-search").fill("冰箭");
   await select.waitFor();
   assert.ok(await page.locator(".practice-option:visible").count() < skills.length);
@@ -148,7 +150,7 @@ try {
     t.check(w);
     window.dispatchEvent(new Event("pagehide"));
     const alive = w.enemies.filter(e=>!e.dead);
-    return {targets:alive.length, peaceful:alive.every(e=>e.hp===12500 && !e.damage && !e.def.damage && !e.elite),
+    return {targets:alive.length, peaceful:alive.every(e=>e.hp===1_250_000 && !e.damage && !e.def.damage && !e.elite),
       hits, total, kills:w.kills, level:w.level, exp:w.exp, base:w.charExp.base, job:w.charExp.job,
       pickups:w.pickups.length, loot:w.runLoot.length, cards:w.runCards.length, eggs:w.runEggs.length,
       jewels:w.runJewels.length, choices:w.picks.length, rank:w.weapons[0].rank, chest:w.runItems.refine("potion"),
@@ -156,7 +158,7 @@ try {
   });
   console.log(actual);
   assert.ok(actual.hits>0);
-  assert.deepEqual({...actual,hits:0},{targets:40,peaceful:true,hits:0,total:500000,kills:40,level:1,exp:0,base:0,job:0,
+  assert.deepEqual({...actual,hits:0},{targets:40,peaceful:true,hits:0,total:50_000_000,kills:40,level:1,exp:0,base:0,job:0,
     pickups:0,loot:0,cards:0,eggs:0,jewels:0,choices:15,rank:16,chest:10,save:false,active:true});
   assert.deepEqual(await snapshot(),before);
   // Drive the remainder through the real simulation, across all ten bins.
@@ -174,7 +176,7 @@ try {
   await page.getByRole("button",{name:"複製結果"}).click();
   await page.getByRole("button",{name:"已複製"}).waitFor();
   const copied = await page.evaluate(()=>window.copiedResult);
-  assert.match(copied,/冰箭術.*500,000/);
+  assert.match(copied,/冰箭術.*50,000,000/);
   assert.match(copied,/DPS .*\n擊殺 .*\n每 30 秒傷害/);
   assert.doesNotMatch(copied,/測試角色|practice-test/);
   await page.getByRole("button",{name:"再測一次"}).click();
@@ -182,17 +184,47 @@ try {
   await page.getByRole("button",{name:"放棄並返回廣場"}).click();
   await town();
   assert.deepEqual(await snapshot(),before);
-  await page.evaluate(()=>window.practiceTest.setup());
-  await select.click();
-  await page.locator(".practice-actions .primary").click();
-  await card.waitFor();
-  await choose();
-  await page.evaluate(()=>window.practiceTest.tick(10));
-  assert.equal(await page.evaluate(()=>window.practiceTest.world().enemies[0].maxHp),500000);
-  await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#btn-quit").innerText(),"結束測試並返回廣場");
-  await page.locator("#btn-quit").click();
-  await town();
+  // One cast with 15 area cards. Count direct hits separately from deity follow-ups and DoTs.
+  for (const [id, expected] of [
+    ["heavens_drive",5], ["thunderstorm",7], ["arrow_rain",12], ["flaming_petals",4], ["ore_discovery",6],
+  ]) {
+    await page.evaluate(()=>window.practiceTest.setup());
+    await page.locator(`.practice-option[data-skill=${id}]`).click();
+    await page.locator(".practice-actions .primary").click();
+    await card.waitFor();
+    const pulses = await page.evaluate(skill=>{
+      const t = window.practiceTest, game = t.world();
+      t.stop();
+      for(let i=0;i<15;i++) {
+        const area = [...document.querySelectorAll(".practice-card strong")].find(el=>el.textContent==="範圍");
+        area.closest("button").click();
+      }
+      game.weapons[0].noRepeat = true; // A random echo would count a second cast.
+      const damage = game.damageEnemy;
+      let hits = 0, followUps = 0;
+      game.damageEnemy = function(target, amount, hit) {
+        const hp = target.hp;
+        const result = damage.call(this,target,amount,hit);
+        if(hit?.src===skill && target.hp<hp) {
+          if(hit.part) followUps++;
+          else hits++;
+        }
+        return result;
+      };
+      t.tick(160);
+      const target = game.enemies[0];
+      return {maxHp:target.maxHp, hits, followUps, loss:target.maxHp-target.hp, total:game.total};
+    },id);
+    assert.equal(pulses.maxHp,50_000_000);
+    assert.equal(pulses.hits,expected,id);
+    if(id==="thunderstorm") assert.equal(pulses.followUps,1,id);
+    if(id==="arrow_rain") assert.equal(pulses.followUps,10,id);
+    assert.equal(pulses.loss,pulses.total,id);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#btn-quit").innerText(),"結束測試並返回廣場");
+    await page.locator("#btn-quit").click();
+    await town();
+  }
   assert.deepEqual(await page.evaluate(()=>window.saveMutations),[]);
   assert.deepEqual(await snapshot(),before);
   await page.evaluate(()=>window.practiceTest.setup());
@@ -221,6 +253,76 @@ try {
   },skills);
   console.log("Checked",skills.length,"skills",failures);
   assert.deepEqual(failures,[]);
+  // Skill and basic attack: targets, split cards, undo and separate damage totals.
+  await page.evaluate(()=>window.practiceTest.world().exitPractice());
+  await town();
+  const toggle = page.locator(".practice-basic");
+  const begin = async (skill,target,basic) => {
+    await page.evaluate(()=>window.practiceTest.setup());
+    await page.locator(`.practice-option[data-skill=${skill}]`).click();
+    await page.locator(`.practice-modes [data-target=${target}]`).click();
+    if(basic) await toggle.click();
+  };
+  const launch = async () => {
+    await page.locator(".practice-actions .primary").click();
+    await card.waitFor();
+    await page.evaluate(()=>window.practiceTest.stop());
+  };
+  await begin("coldbolt","mvp",true);
+  assert.equal(await toggle.getAttribute("aria-pressed"),"true");
+  const edges = await page.evaluate(()=>[...document.querySelectorAll(".practice-modes button:nth-child(even), .practice-basic")]
+    .map(el=>Math.round(el.getBoundingClientRect().right)));
+  assert.equal(new Set(edges).size,1,"The basic attack button lines up with the targets");
+  await launch();
+  const undo = await page.evaluate(()=>{
+    const game = window.practiceTest.world();
+    const build = () => JSON.stringify([game.basicAttack,game.weapons.map(w=>[w.id,w.rank,w.base,w.up])]);
+    const before = build();
+    [...document.querySelectorAll(".practice-card")].at(-1).click();
+    const changed = build();
+    [...document.querySelectorAll(".practice-actions button")].find(el=>el.textContent==="上一步").click();
+    return {basicCard:changed!==before,restored:build()===before};
+  });
+  assert.deepEqual(undo,{basicCard:true,restored:true});
+  await page.evaluate(()=>{
+    for(let i=0;i<15;i++) { const cards=document.querySelectorAll(".practice-card"); cards[i%cards.length].click(); }
+  });
+  const boss = await page.evaluate(()=>{
+    const t = window.practiceTest, game = t.world();
+    t.tick(400);
+    const target = game.enemies.find(e=>!e.dead), split = [game.total-game.basicTotal,game.basicTotal];
+    let hits = 0;
+    while(!target.dead && hits<30) { game.damageEnemy(target,1.5e7,{final:true,src:"coldbolt"}); hits++; if(target.furyUntil>game.time) throw Error("Boss fury"); }
+    return {id:target.def.id,boss:target.def.boss,hp:target.maxHp,damage:target.damage,brain:game.bossBrains.has(target),dead:target.dead,split,kills:game.kills};
+  });
+  assert.ok(boss.split.every(value=>value>0),String(boss.split));
+  assert.deepEqual({...boss,split:null},{id:"mastering",boss:"mvp",hp:50_000_000,damage:0,brain:false,dead:true,split:null,kills:1});
+  await page.evaluate(()=>window.practiceTest.tick(6000));
+  await page.locator(".practice-stats").filter({hasText:"普攻 DPS"}).waitFor();
+  await shot("results-basic");
+  await page.getByRole("button",{name:"返回廣場"}).click();
+  await town();
+  await begin("shadowstep","elite");
+  assert.equal(await toggle.isDisabled(),true);
+  await launch();
+  assert.deepEqual(await page.evaluate(()=>{
+    const game = window.practiceTest.world();
+    game.spawn();
+    return [game.config.basic,game.weapons.length,game.enemies[0].elite,game.enemies[0].def.id];
+  }),["with",2,true,"poring"]);
+  await page.evaluate(()=>window.practiceTest.world().exitPractice());
+  await town();
+  await begin("basic","single");
+  assert.equal(await toggle.isVisible(),false);
+  await launch();
+  const basicOnly = () => page.evaluate(()=>{
+    const game = window.practiceTest.world();
+    return game.weapons.length===1 && game.weapons[0].id===game.basicAttack && game.config.basic==="only";
+  });
+  assert.equal(await basicOnly(),true);
+  await page.evaluate(()=>window.practiceTest.world().exitPractice(true));
+  await card.waitFor();
+  assert.equal(await basicOnly(),true);
   await page.evaluate(()=>window.practiceTest.settle(true));
   await town();
   assert.deepEqual(await snapshot(),before);

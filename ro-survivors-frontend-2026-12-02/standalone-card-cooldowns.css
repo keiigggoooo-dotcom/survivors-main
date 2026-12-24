@@ -1,0 +1,97 @@
+/* Match the adjacent buff icons on desktop and phone. */
+#buffs { --card-size: 30px; }
+.phone-ui #buffs { --card-size: 26px; }
+#card-cooldowns:not([hidden]), #active-buffs { display: contents; }
+#card-cooldowns[hidden], #card-cooldowns-toggle[hidden] { display: none; }
+#card-cooldowns-toggle {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: none;
+  width: 24px;
+  height: var(--card-size);
+  padding: 0;
+  border: 1px solid #d3e1ff;
+  border-radius: 8px;
+  background: linear-gradient(#415b89ef, #1a315bea);
+  box-shadow: 0 1px 3px #0c172b70;
+  color: white;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#card-cooldowns-toggle::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateX(2px) rotate(45deg);
+}
+#card-cooldowns-toggle[aria-expanded="false"]::before { transform: translateX(-2px) rotate(225deg); }
+#card-cooldowns-toggle:is(:hover, :focus-visible) { border-color: #fff1bf; background: #31588c; }
+#card-cooldowns-toggle:focus-visible { outline: 2px solid #ffdf87; }
+@media (pointer: coarse) { #card-cooldowns-toggle { width: var(--card-size); } }
+html:not(.phone-ui) #buffs:has(#card-cooldowns:not(:empty)) {
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: clamp(120px, 32vw, 310px);
+  padding-top: 4px;
+}
+/* Leave the center clear for the 440px boss bar on narrow desktops and tablets. */
+html:not(.phone-ui) #hud:has(> #boss-bar:not(.hidden)) #buffs:has(#card-cooldowns:not(:empty)) {
+  max-width: clamp(120px, calc(50vw / var(--ui) - 240px), 310px);
+}
+#card-cooldowns > div {
+  position: relative;
+  isolation: isolate;
+  width: var(--card-size);
+  height: var(--card-size);
+  overflow: hidden;
+  border: 1px solid #fff1bf;
+  border-radius: 7px;
+  background: #22375b;
+  box-shadow: 0 0 0 1px #624b2f, 0 2px 4px #0c172b70;
+  cursor: help;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+#card-cooldowns img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  image-rendering: auto;
+  transform: scale(1.24);
+  transform-origin: 50% 25%;
+  pointer-events: none;
+}
+#card-cooldowns span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 16px;
+  padding: 0 1px;
+  color: white;
+  background: #132747f2;
+  border-top-left-radius: 6px;
+  text-align: center;
+  pointer-events: none;
+}
+#card-cooldowns span:empty { display: none; }
+#card-cooldowns [data-state="cooling"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: conic-gradient(#101d3b99 var(--remaining), transparent 0);
+  pointer-events: none;
+}
+#card-cooldowns [data-state="cooling"] span { z-index: 2; }
+#card-cooldowns [data-state="ready"] { border-color: #89ffb7; box-shadow: 0 0 0 1px #135538, 0 2px 4px #0c172b70; }
+#card-cooldowns [data-state="ready"] span { background: #08643f; }
+#card-cooldowns [data-state="spent"] { border-color: #a6b3c6; }
+#card-cooldowns [data-state="spent"] img { filter: grayscale(1) brightness(.6); }
+.phone-ui #card-cooldowns > div { font-size: 11px; line-height: 13px; }
+.st-head img.card-art { width: 30px; height: 40px; padding: 0; image-rendering: auto; border-radius: 4px; }

@@ -1,10 +1,12 @@
 import {isProgressKey, mailKey, validMailState, progressStorage} from "./save-storage.js";
-import {maxFileBytes} from "./save-code.js";
+import {STORAGE_KEYS, WAREHOUSE, WAREHOUSE_LIMIT, RESERVE} from "./kafra-storage.js";
+import {maxFileBytes} from "./save-limits.js";
 import {saveHistory} from "./save-history.js";
 import {guestPrefix, savePrefix, writeSaveJSON} from "./save-slots.js";
 
 import {installCloudSave} from "./cloud-save.js";
-import {sameProgress} from "./cloud-save-sync.js";
+import {installSaveStatus} from "./save-status.js";
+import {sameProgress} from "./cloud-checkpoint.js";
 
 const format = "ro-survivors-save";
 const version = 1;
@@ -38,8 +40,16 @@ function hasProgress(value) {
   return Boolean(value);
 }
 
+const storedLists = new Map();
 function makeSave(entries, exportedAt = new Date().toISOString()) {
-  const data = Object.fromEntries([...entries].map(([key, value]) => [key, JSON.parse(value)]));
+  const data = Object.fromEntries([...entries].map(([key, value]) => {
+    if (!STORAGE_KEYS.includes(key)) return [key, JSON.parse(value)];
+    const cached = storedLists.get(key);
+    if (cached?.value === value) return [key, cached.items];
+    const items = JSON.parse(value);
+    storedLists.set(key, {value, items});
+    return [key, items];
+  }));
   data[charactersKey] ??= [];
   return {format, version, exportedAt, data};
 }
@@ -113,6 +123,8 @@ function readSave(text, rules) {
     if (key === charactersKey) continue;
     if (!isProgressKey(key)) throw new Error("Unknown save entry");
     if (key === mailKey && !validMailState(value)) throw new Error("Invalid mail status");
+    if (STORAGE_KEYS.includes(key) && (!Array.isArray(value) || (key === WAREHOUSE && value.length > WAREHOUSE_LIMIT)
+        || !value.every(validGear))) throw new Error("Invalid warehouse");
     if (key === accountKey && !validAccount(value)) throw new Error("Invalid inventory");
     if (key === petsKey && (!isRecord(value) || !isRecord(value.pets))) throw new Error("Invalid pets");
     if (key === achievementsKey && !isRecord(value)) throw new Error("Invalid achievements");
@@ -135,7 +147,7 @@ function replaceProgress(storage, previous, data, check) {
   if (typeof storage.replace === "function") {
     const changes = new Map(writes.map(key => [prefix + key, next.get(key)]));
     for (const key of obsolete) changes.set(prefix + key, null);
-    return storage.replace(changes, check);
+    return storage.replace(changes, check).then(() => next);
   }
   // Browsers with no IndexedDB support still use the old storage adapter.
   const applied = [];
@@ -165,6 +177,7 @@ function replaceProgress(storage, previous, data, check) {
       if (storage.getItem(prefix + key) !== value) throw new Error("Save write failed");
     }
     removeObsolete();
+    return next;
   } catch (error) {
     // Undo only successful mutations, in reverse order to free space before
     // restoring larger values. A blocked key must not stop other recoveries.
@@ -552,6 +565,8 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     const overview = document.createElement("p");
     overview.textContent = [
       [translate("Piezas de equipo", "Gear pieces", "裝備", "Peças de equipamento", "装備"), inventory.length],
+      [translate("Almacén", "Warehouse", "倉庫", "Armazém", "倉庫"), save.data[WAREHOUSE]?.length ?? 0],
+      [translate("Pendientes", "Unclaimed", "待領", "Pendentes", "未受取"), save.data[RESERVE]?.length ?? 0],
       [translate("Cartas", "Cards", "卡片", "Cartas", "カード"), cardCount],
       [translate("Mascotas", "Pets", "寵物", "Pets", "ペット"), Object.keys(save.data[petsKey]?.pets ?? {}).length],
       [translate("Cosméticos", "Cosmetics", "外觀", "Cosméticos", "外見"), save.data[cosmeticsKey]?.owned?.length ?? 0],
@@ -629,6 +644,7 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
   window.addEventListener("ro-lang", updateLabels);
   actions.classList.remove("hidden");
   void installCloudSave({
+    reportSync: installSaveStatus(progressStorage, translate),
     friendGame,
     translate,
     setPlayBlocked,
@@ -653,8 +669,9 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
           if (!isCurrent() || !sameProgress(readProgress(progressStorage), previous)) throw new Error("Local progress changed");
           await beforeApply();
         }
-        await applySave(save, previous, record, isCurrent, offerBackup);
+        const restored = await applySave(save, previous, record, isCurrent, offerBackup);
         refresh();
+        return restored;
       } finally {
         writing = false;
       }

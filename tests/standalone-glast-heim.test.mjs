@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { bossAttackRate } from "../ro-survivors-frontend-2026-12-02/standalone-boss-fury.js";
 import { GLAST_HEIM_WAVES, GLAST_HEIM_MOB_LEVELS, GLAST_HEIM_MINI_STATS } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim.js";
 
+import { controlTime } from "../ro-survivors-frontend-2026-12-02/standalone-nameless-abbey.js";
 const assets = new URL("../ro-survivors-frontend-2026-12-02/assets/", import.meta.url);
 const json = path => JSON.parse(readFileSync(new URL(path, assets)));
 const manifest = json("manifest.json");
@@ -200,7 +201,7 @@ test("boss meteors lock on once, warn before impact and stop on death or phase c
 test("area silence warns at a fixed point, interrupts skills and keeps basic attacks running", () => {
   const buffs = new Map(), casts = [], updates = [], zones = [];
   const scope = vm.createContext({
-    DARK_LORD_SILENCE_RADIUS: 350,
+    DARK_LORD_SILENCE_RADIUS: 350, controlTime,
     ke: (_game, _boss, zone, warning, hit) => zones.push({ zone, warning, hit }),
     Fe() {},
   });

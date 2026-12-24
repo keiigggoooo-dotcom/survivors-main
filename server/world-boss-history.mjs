@@ -2,13 +2,18 @@
 // victory countdown, and never contribute to scores or the server's draw.
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { MAYA_CARD, MAYA_LAST_HIT_GEAR } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
+import { isHuntGear } from "./world-boss-settings.mjs";
+import { BOSSES, isBossCard } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
+
+// Any boss's prizes count, not only today's: the records outlive a change of boss.
+const bosses = Object.values(BOSSES), cards = bosses.map(boss => boss.card);
+const prizes = [...cards, ...bosses.flatMap(boss => boss.gear.map(item => item.id))];
 
 const digest = value => createHash("sha256").update(value).digest("hex");
 const runKey = (key, run) => digest(JSON.stringify([key, run]));
 const validGear = item => Array.isArray(item) && item.length === 2 &&
-  MAYA_LAST_HIT_GEAR.includes(item[0]) && [3, 4, 5].includes(item[1]);
-const validEgg = item => Array.isArray(item) && item.length === 2 && item[0] === 9149 && item[1] === 0;
+  isHuntGear(item[0]) && [3, 4, 5].includes(item[1]);
+const validEgg = item => Array.isArray(item) && item.length === 2 && bosses.some(boss => boss.egg === item[0]) && item[1] === 0;
 
 function validLoot(value) {
   return value && Number.isInteger(value.burrows) && value.burrows >= 0 && value.burrows <= 300 &&
@@ -16,7 +21,7 @@ function validLoot(value) {
     Array.isArray(value.picked) && value.picked.length <= 300 && value.picked.every(validGear) &&
     (value.participation === null || validEgg(value.participation) || validGear(value.participation)) &&
     (value.rank === null || (validGear(value.rank) && value.rank[1] === 5)) &&
-    (value.lastHit === null || value.lastHit === MAYA_CARD || MAYA_LAST_HIT_GEAR.includes(value.lastHit));
+    (value.lastHit === null || prizes.includes(value.lastHit) || isHuntGear(value.lastHit));
 }
 
 const totals = () => ({ registered: 0, reported: 0, burrows: 0, drops: [], picked: [], participation: [], rank: [], lastHitReported: false });
@@ -117,13 +122,16 @@ export function createWorldBossHistory(file) {
   }
 
   function drawStats() {
-    const counts = Object.fromEntries([MAYA_CARD, ...MAYA_LAST_HIT_GEAR].map(id => [id, 0]));
+    const counts = Object.fromEntries(prizes.map(id => [id, 0]));
     let streak = 0, longest = 0, lastCardAt = null, draws = 0, unknown = 0;
     for (const row of db.prepare("SELECT reward, endedAt FROM hunts WHERE result='defeated' ORDER BY startsAt").iterate()) {
+      if (row.reward === null) continue; // A hunt with its prizes turned off.
+      // Gear added in the dashboard counts too.
+      if (!Object.hasOwn(counts, row.reward) && isHuntGear(row.reward)) counts[row.reward] = 0;
       if (!Object.hasOwn(counts, row.reward)) { unknown++; streak = 0; continue; }
       draws++;
       counts[row.reward]++;
-      if (row.reward === MAYA_CARD) { streak = 0; lastCardAt = row.endedAt; }
+      if (isBossCard(row.reward)) { streak = 0; lastCardAt = row.endedAt; }
       else longest = Math.max(longest, ++streak);
     }
     return { draws, counts, unknown, streak, longest, lastCardAt };
@@ -166,12 +174,12 @@ export function createWorldBossHistory(file) {
         SELECT player, max(CASE WHEN latest=1 THEN name END) AS name, max(CASE WHEN latest=1 THEN job END) AS job,
           sum(points) AS points, sum(pooled) AS pooled, count(*) AS hunts,
           sum(CASE WHEN rank=winnerRank THEN 1 ELSE 0 END) AS lastHits,
-          sum(CASE WHEN rank=winnerRank AND reward=? THEN 1 ELSE 0 END) AS cards
+          sum(CASE WHEN rank=winnerRank AND reward IN (${cards.map(() => "?")}) THEN 1 ELSE 0 END) AS cards
         FROM entries GROUP BY player
       )
       SELECT name,job,points,pooled,hunts,lastHits,cards FROM totals WHERE ${metric}>0
       ORDER BY ${metric} DESC, points DESC, player LIMIT ? OFFSET ?
-    `).all(since, MAYA_CARD, limit+1, offset);
+    `).all(since, ...cards, limit+1, offset);
     const page = { since, by:metric, offset, hasMore:rows.length>limit, ranking:rows.slice(0,limit).map((p,i) =>
       ({ ...p, rank:offset+i+1, points:Math.floor(p.points), pooled:Math.floor(p.pooled) })) };
     if (boards.size >= 48) boards.delete(boards.keys().next().value);

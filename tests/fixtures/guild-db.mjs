@@ -38,6 +38,12 @@ export function guildDatabase(accounts,channels,reviewer,warAdmin) {
     pg("","-f","server/guild-last-online.sql");
     pg("","-f","server/guild-rename.sql");
     pg("","-f","server/guild-admin-overview.sql");
+    pg("","-f","server/guild-artifact-chest.sql");
+    pg("","-f","server/guild-battle-artifacts.sql");
+    pg("","-f","server/battle-entry.sql");
+    pg("","-f","tests/battle-entry.sql");
+    pg("","-f","server/guild-chest-announcement.sql");
+    pg("","-f","tests/fixtures/guild-artifact-ledger.sql");
     pg("","-f","tests/guilds.sql");
     pg("","-f","tests/guild-directory.sql");
     pg("","-f","tests/guild-emblem-admin.sql");
@@ -48,6 +54,7 @@ export function guildDatabase(accounts,channels,reviewer,warAdmin) {
     pg("","-f","tests/guild-members.sql");
     pg("","-f","tests/guild-application-chat.sql");
     pg("","-f","tests/guild-rename.sql");
+    pg("","-f","tests/guild-artifact-chest.sql");
     pg("","-f","tests/chat-history.sql");
     for(const a of accounts) {
       sessions.set(a,{sub:a.id,session_id:randomUUID()});
@@ -69,6 +76,7 @@ export function guildDatabase(accounts,channels,reviewer,warAdmin) {
     ro_town_friend:"ro_town_friend((j->>'p_peer')::uuid,(j->>'p_contact')::uuid,false)",
     ro_town_contact:"ro_town_contact((j->>'p_peer')::uuid, coalesce((j->>'p_leave')::boolean,false))",
     ro_guild_action:"ro_guild_action(j->>'p_action',j->'p_data')",
+    ro_battle_pass:"ro_battle_pass((j->>'p_lease')::uuid)",
     ro_guild_war_pass:"ro_guild_war_pass()",
     ro_war_admin_identity:"ro_war_admin_identity()",
     ro_war_admin_pass:"ro_war_admin_pass()",
@@ -162,7 +170,34 @@ export function guildDatabase(accounts,channels,reviewer,warAdmin) {
       "select pg_sleep(0.2);commit;"]);
     const renames=await Promise.all([rename(),rename()]);
     assert.deepEqual(renames.map(r=>r.stdout.trim()).sort(),["ok","rename_cooldown"]);
-    console.log("SQL authorization, chat history, concurrent seat, research, crystal upgrade and rename checks passed.");
+    // Two tabs confirm the same purchase. Even with enough for both, only one may spend.
+    pg("select ro_guard.fixture_artifacts(:'id','{}',50,0);","-v","id="+guild);
+    const buy="begin;set local role authenticated;set local request.jwt.claims='"+claims+"';"+
+      "select ro_guild_action('artifact_chest',jsonb_build_object('member_id','"+member+"','count',1,'cost',25,'opened',0));"+
+      "select pg_sleep(0.2);commit;";
+    const purchases=await Promise.all([buy,buy].map(query=>promisify(execFile)("psql",[...options,"-c",query])));
+    assert.deepEqual(purchases.map(r=>r.stdout.trim()).sort(),["chest_changed","ok"]);
+    assert.equal(pg("select count(*) from ro_guard.guild_messages where guild_id=:'id' and sender='公會寶箱';","-v","id="+guild),"1");
+    assert.equal(pg("select merit_available from ro_guard.guilds where id=:'id';","-v","id="+guild),"25");
+    pg("insert into ro_guard.guild_artifacts(guild_id,item,copy_no,paid) values"+
+      "(:'id',1530,1,'{}'),(:'id',5022,1,'{}'),(:'id',5022,2,'{}');","-v","id="+guild);
+    // Read the two snapshots in separate transactions, like the two RPCs.
+    const renters=players.slice(1,3).map(sub=>{
+      const identity=JSON.stringify({sub,session_id:randomUUID()});
+      const id=pg("set role authenticated;set request.jwt.claims=:'claims';do $$begin perform ro_cloud_claim(gen_random_uuid()); end$$;"+
+        "select ro_guild_snapshot()#>>'{guild,member_id}';","-v","claims="+identity);
+      return {identity,id};
+    });
+    const race=(item,seq)=>Promise.all(renters.map(({identity,id})=>promisify(execFile)("psql",[...options,"-c",
+      "begin;set local role authenticated;set local request.jwt.claims='"+identity+"';"+
+      "select ro_guild_action('artifact_rent',jsonb_build_object('member_id','"+id+"',"+
+      "'item',"+item+",'rent_seq',"+seq+"));select pg_sleep(0.2);commit;"])));
+    const helms=await race(5022,0);
+    assert.deepEqual(helms.map(r=>r.stdout.trim()),["ok","ok"]);
+    pg("update ro_guard.guild_artifacts set expires_at=now() where guild_id=:'id' and item=5022;","-v","id="+guild);
+    const loans=await race(1530,1);
+    assert.deepEqual(loans.map(r=>r.stdout.trim()).sort(),["artifact_changed","ok"]);
+    console.log("SQL authorization, chat history, concurrent seat, research, crystal, rename, chest and artifact checks passed.");
   }
   const redeem=token=>JSON.parse(pg("set role anon;select coalesce(ro_redeem_guild_war_pass(:'token'),'null'::jsonb);","-v","token="+token));
   const redeemAdmin=token=>pg("set role anon;select ro_redeem_war_admin_pass(:'token'::uuid);","-v","token="+token);
@@ -178,6 +213,17 @@ export function guildDatabase(accounts,channels,reviewer,warAdmin) {
       "-v","guild="+guild,"-v","key="+key,"-v","start="+start,"-v","caps="+captures,"-v","kills="+kills);
     assert.equal(out,"ok");
     notifyGuilds();
+  }
+  function seedGuildMaterials(guild) {
+    pg("select ro_guard.fixture_artifacts(:'id',jsonb_build_object('6481',120,'6599',42,'6600',42,'7058',34,'7086',2),505,1);",
+      "-v","id="+guild);
+  }
+  function shortenRental(guild,item) {
+    // Use the same server deadline and client timers as a two-hour rental.
+    const changed=pg("update ro_guard.guild_artifacts set expires_at=now()+interval '2 seconds' "+
+      "where guild_id=:'id' and item=:item and borrower is not null returning item;",
+      "-v","id="+guild,"-v","item="+item);
+    assert.equal(changed,String(item));
   }
   function setOffline(account,offline) {
     return pg("update public.ro_cloud_leases set expires_at=now()+:'duration'::interval where owner_id=:'id' "+
@@ -210,5 +256,5 @@ export function guildDatabase(accounts,channels,reviewer,warAdmin) {
         select owner_id,:'id',case when row_number() over ()=1 then 0 else 3 end from profiles;`,
       "-v","id="+randomUUID(),"-v","name="+name,"-v","emblem="+emblem,"-v","xp="+xp,"-v","size="+size);
   }
-  return {rpc,close,enableTestGuardian,raceLastSeat,setHandle,setOffline,befriend,fillGuild,addGuild,redeem,redeemAdmin,reportProgress,warProgress};
+  return {rpc,close,seedGuildMaterials,shortenRental,enableTestGuardian,raceLastSeat,setHandle,setOffline,befriend,fillGuild,addGuild,redeem,redeemAdmin,reportProgress,warProgress};
 }

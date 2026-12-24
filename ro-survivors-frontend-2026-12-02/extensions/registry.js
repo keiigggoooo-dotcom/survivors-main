@@ -1,7 +1,7 @@
 import { addGearDrops } from "./gear.js";
 
 export const API_VERSION = 1;
-const events = ["ready", "town", "battle"];
+const events = ["ready", "town", "battle", "stylist", "wiki"];
 const validId = id => typeof id === "string" && /^[a-z][a-z0-9_-]*$/.test(id) && !(id in Object.prototype);
 
 function ordered(modules) {
@@ -32,6 +32,8 @@ export function createRegistry(modules, report = console.error) {
   const list = ordered(modules);
   const monsters = new Map(), translations = new Map(), additions = new Map();
   const groundCoverage = new Map();
+  const townNpcs = new Map(), partyTrips = new Map();
+  const looks = [];
   const listeners = new Map(events.map(name => [name, []]));
   for (const mod of list) {
     for (const [skill, cover] of Object.entries(mod.groundCoverage ?? {})) {
@@ -39,6 +41,10 @@ export function createRegistry(modules, report = console.error) {
         throw Error(`Invalid or duplicate ground coverage: ${skill} (${mod.id})`);
       }
       groundCoverage.set(skill, cover);
+    }
+    if (mod.composeLook !== undefined) {
+      if (typeof mod.composeLook !== "function") throw Error(`Invalid custom look: ${mod.id}`);
+      looks.push(mod);
     }
     const own = new Set();
     for (const mob of mod.monsters ?? []) {
@@ -70,6 +76,19 @@ export function createRegistry(modules, report = console.error) {
       if (!additions.has(stage)) additions.set(stage, []);
       additions.get(stage).push({ wave, monster });
     }
+    for (const npc of mod.townNpcs ?? []) {
+      const placed = at => Number.isFinite(at?.x) && Number.isFinite(at.y) && Number.isInteger(at.dir) && at.dir >= 0 && at.dir < 8;
+      if (!validId(npc?.id) || townNpcs.has(npc.id) || !validId(npc.sheet) || !npc.name || !npc.action ||
+          !placed(npc.southGate) || typeof npc.open !== "function" ||
+          npc.available !== undefined && typeof npc.available !== "function") throw Error(`Invalid town NPC: ${npc?.id} (${mod.id})`);
+      // A broken NPC reports itself like any hook and leaves the town running.
+      townNpcs.set(npc.id, Object.freeze({ ...npc, open: context => void invoke(mod.id, "townNpc", npc.open, context) }));
+    }
+    for (const trip of mod.partyTrips ?? []) {
+      if (!validId(trip?.stage) || partyTrips.has(trip.stage) || !trip.name ||
+          typeof trip.summary !== "function" || typeof trip.enter !== "function") throw Error(`Invalid party trip: ${trip?.stage} (${mod.id})`);
+      partyTrips.set(trip.stage, Object.freeze({ ...trip }));
+    }
     for (const [lang, table] of Object.entries(mod.translations ?? {})) {
       if (!translations.has(lang)) translations.set(lang, new Map());
       const dest = translations.get(lang);
@@ -94,11 +113,32 @@ export function createRegistry(modules, report = console.error) {
 
   const registry = {
     ids: Object.freeze(list.map(mod => mod.id)),
+    townNpcs: Object.freeze([...townNpcs.values()]),
+    // Those that are there now. An NPC whose check fails stays.
+    async presentTownNpcs() {
+      const there = await Promise.all(registry.townNpcs.map(async npc => {
+        try { return !npc.available || await npc.available() !== false; }
+        catch (error) { report(npc.id, "available", error); return true; }
+      }));
+      return registry.townNpcs.filter((_, i) => there[i]);
+    },
+    partyTrip: stage => partyTrips.get(stage),
     translate: (lang, key) => translations.get(lang)?.get(key),
     // Zero keeps the original hit circle at the random impact point.
     groundHitRadius(skill, area, tickRadius) {
       const cover = groundCoverage.get(skill);
       return cover ? Math.max(tickRadius, (area + tickRadius) * cover) : 0;
+    },
+    // The first MOD that knows this look draws it. Null keeps the normal character,
+    // also when the MOD's art cannot be loaded.
+    async composeLook(context) {
+      for (const { id, composeLook } of looks) {
+        try {
+          const parts = await composeLook(Object.freeze({ ...context }));
+          if (parts) return parts;
+        } catch (error) { report(id, "composeLook", error); }
+      }
+      return null;
     },
     validateContent(stages, sprites) {
       for (const [id, mob] of monsters) {

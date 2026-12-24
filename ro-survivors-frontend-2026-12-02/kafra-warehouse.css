@@ -1,0 +1,55 @@
+#kafra-warehouse {
+  width: min(720px, 96vw); max-width: 96vw; height: min(628px, 94dvh); max-height: 94dvh;
+  margin: auto; padding: 0; color: #273653; border: 1px solid #596e9c;
+  border-radius: 9px; background: #f7f9ff; overflow: hidden; box-shadow: 0 8px 30px #13254366;
+  font: inherit;
+}
+#kafra-warehouse[open] { display: flex; flex-direction: column; }
+#kafra-warehouse::backdrop { background: #12244266; }
+#kafra-warehouse .ro-title { flex: none; }
+.kw-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 0; }
+.kw-tabs, .kw-tools, .kw-pager { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kw-tabs button { flex: 1; padding: 6px 3px; min-height: 30px; }
+.kw-tools { flex-wrap: nowrap; }
+.kw-search, .kw-select { border: 1px solid #aebdd8; background: white; color: #25365a; border-radius: 5px; line-height: 1.3; padding: 6px; min-width: 0; font: inherit; font-size: 14px; }
+.kw-search { flex: 1; width: 0; }
+.kw-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; flex: 1; align-content: start; overflow: auto; touch-action: pan-y; }
+.kw-item { display:flex; text-align:left; gap:6px; align-items:center; padding:5px; border-radius:5px; min-height:54px; background: white; border: 1px solid #c4cfe3; font: inherit; position:relative; cursor:pointer; }
+.kw-item:hover { border-color: #6794d5; }
+.kw-item[aria-pressed=true] { box-shadow: inset 0 0 0 2px #467fc7; border-color: #467fc7; background: #e3f1ff; }
+.kw-item[aria-pressed=true]::after { content:"✓"; position:absolute; top:0; right:0; padding:0 3px; color:white; background:#3868ac; border-radius:0 4px; }
+.kw-image { flex: none; width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.kw-item-text { display: grid; min-width: 0; font-size: 14px; line-height: 1.4; }
+.kw-item-text > * { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.kw-item-text small { font-size: 12px; color: #52658a; }
+.kw-empty { grid-column: 1/-1; padding: 30px 0; text-align: center; color:#52658a; }
+.kw-count { font-weight: bold; font-size: 13px; white-space: nowrap; }
+.kw-pager button:nth-child(3) { margin-left: auto; }
+.kw-note, .kw-summary { font-size: 13px; color:#475b80; }
+.kw-summary { margin-right:auto; }
+#kafra-warehouse .btn-row { display:flex; flex:none; align-items:center; padding: 8px 12px 12px; gap:6px; }
+@media (max-width: 600px) {
+  .kw-body { padding: 7px 7px 0; gap: 6px; }
+  .kw-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .kw-tabs, .kw-tools, .kw-pager { gap: 4px; }
+  .kw-item { padding: 4px; gap: 3px; }
+  .kw-image { width: 26px; height: 26px; }
+  .kw-tabs button, .kw-pager button, #kafra-warehouse .btn-row button { font-size: 13px; padding: 5px 7px; min-height: 32px; }
+  .kw-tabs button { padding: 4px 1px; }
+}
+@media (max-height: 480px) {
+  .kw-body { gap: 4px; padding: 4px 8px 0; }
+  .kw-note { display: block; }
+  #kafra-warehouse .btn-row { padding: 4px 8px; }
+}
+
+.kw-confirm { padding: 8px; background: #fff4de; color: #713805; border: 1px solid #e8bd75; border-radius: 5px; font-size: 14px; line-height: 1.45; }
+.kw-confirm button { margin: 6px 6px 0 0; }
+#kw-sell[hidden], .kw-confirm[hidden] { display: none; }
+#kw-sell:not(:disabled) { color: #913416; border-color: #c98c65; }
+#kafra-warehouse .btn-row { flex-wrap: wrap; }
+.kw-alert { position: fixed; top: 12dvh; left: 50%; transform: translateX(-50%); z-index: 9999; max-width: min(90vw, 460px); padding: 12px; border-radius: 6px; color: white; background: #402d17ef; pointer-events: none; }
+@media (max-width: 440px) {
+  #kafra-warehouse .btn-row { padding: 6px 7px; gap: 4px; }
+  .kw-summary { font-size: 12px; }
+}

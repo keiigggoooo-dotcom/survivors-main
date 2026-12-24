@@ -56,6 +56,7 @@ const routes = {
   ro_war_admin_identity: ["war-admin-id", 40], ro_war_admin_pass: ["war-admin-pass", 60],
   ro_redeem_war_admin_pass: ["war-admin-check", 180],
   ro_guild_war_pass: ["war-pass", 12], ro_redeem_guild_war_pass: ["war-check", 360],
+  ro_battle_pass: ["battle-pass", 12], ro_redeem_battle_pass: ["battle-check", 360],
   ro_emblem_admin_list: ["emblem-admin-read", 60], ro_emblem_admin_action: ["emblem-admin-write", 40],
   ro_guild_snapshot: ["guild-read", 120], ro_guild_directory: ["guild-directory", 60],
   ro_guild_action: ["guild-write", 60],

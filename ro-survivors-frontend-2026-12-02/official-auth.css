@@ -50,6 +50,17 @@ li { margin: 6px 0; }
 #status:empty { display: none; }
 a { display: block; color: #304f91; text-align: center; margin-top: 12px; padding: 5px; }
 
+#warehouse-notice { font-size: 15px; }
+.warehouse-risk {
+  display: flex; gap: 10px; align-items: flex-start; background: #fff6e6;
+  border: 1px solid #edca8d; border-radius: 10px; color: #713808; padding: 14px;
+}
+.warehouse-risk svg { flex: none; margin-top: 1px; }
+#warehouse-title { font-size: 16px; }
+#warehouse-risk { margin: 4px 0 0; }
+#warehouse-help { text-wrap: balance; }
+#warehouse-continue { font-size: 16px; }
+
 /* The login window and the embedded inbox have separate layouts. */
 body.inbox {
   display:block; padding:0; overflow:hidden; --ro-panel:#fff; --ro-panel-2:#eef3fb;

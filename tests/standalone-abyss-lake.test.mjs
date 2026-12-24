@@ -100,7 +100,7 @@ test("one step above the Underprison, with local levels, traits, names and gear 
     assert.ok(gear[id].length && gear[id].every(({ id, rate }) => manifest.items[id] && rate > 0), id);
   }
   const egg = monsters.find(m => m.id === "dragon_egg");
-  assert.deepEqual([egg.speed, egg.damage, egg.hatch.id], [0, 0, "novus"]);
+  assert.deepEqual([egg.speed, egg.damage, egg.hatch.id, egg.hatch.count], [0, 0, "novus", 3]);
 });
 
 test("the cave repeats nothing the Underprison drops and brings upper headgear, a rifle and dragon garments", () => {

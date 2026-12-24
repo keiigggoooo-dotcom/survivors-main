@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import {inspectProfileHash, sanitizeInspectProfile, validTownInspectMessage} from "./standalone-town-inspect-protocol.js";
 
 const CACHE_LIMIT = 50;

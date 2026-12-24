@@ -101,7 +101,10 @@ begin
   assert not exists(select from ro_guard.replacements where owner_id=owner);
   assert exists(select from public.ro_cloud_history where owner_id=owner);
   assert not exists(select from ro_guard.budgets where owner_id=owner);
-  assert exists(select from public.ro_cloud_saves where owner_id=owner and revision=revision_id and save=candidate);
+  -- The warning above is for the level that was sent; the save itself is stored at Lv 99.
+  assert exists(select from public.ro_cloud_saves where owner_id=owner and revision=revision_id
+    and save=jsonb_set(candidate,'{data,ro-survivors.characters.v1,0}',
+      '{"id":"hero","slot":0,"level":99,"exp":0,"stats":{"str":1,"agi":1,"vit":1,"int":1,"dex":1,"luk":1}}'));
   assert jsonb_array_length(ro_guard.rejection_equipment(
     jsonb_set(doc,bag,(select jsonb_agg(doc#>item) from generate_series(1,30)))->'data',null,'Invalid or duplicated gear'))=10;
   assert ro_guard.gear_issue('{"itemId":1101,"uid":"a","cards":[],"affixes":[{"value":1001}]}',false)='affixes';

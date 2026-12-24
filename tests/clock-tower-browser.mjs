@@ -84,12 +84,20 @@ try {
     assert.ok(setup.detail.includes(text), setup.detail);
   }
   await page.screenshot({path:"test-results/clock-tower-picker.png"});
+  assert.equal(await page.locator("#stg-detail .stg-sec:has(.stg-mobs) .box-title").textContent(), "普怪");
+  const ranks = ["小頭目", "小頭目", "MVP"];
+  assert.deepEqual(await page.locator("#stg-detail .stg-boss small").evaluateAll(
+    tags => tags.map(tag => tag.textContent.split(" · ")[0])), ranks);
+  for (const [id, rank] of [["clock", "普怪"], ["angry_clock", "小頭目"], ["timeholder", "MVP"]]) {
+    await page.locator(`#stg-detail [data-mob="${id}"]`).hover();
+    assert.ok((await page.locator("#skill-tip .st-head small").innerText()).endsWith(" · " + rank));
+  }
   const tip=page.locator(".tooltip.item-tip");
   await page.locator("#stg-detail .stg-loots").getByAltText("時間支配者卡片").hover();
   await tip.waitFor({state:"visible"});
   assert.deepEqual(await tip.locator(".bon-list li").allTextContents(),[
     "MATK +15%。",
-    "當你使用魔法攻擊敵人時，使附近的一般及菁英怪物暫停 1.5 秒。",
+    "當你使用魔法攻擊敵人時，使附近的普怪與菁英怪暫停 1.5 秒。",
     "冷卻時間 10 秒。",
   ]);
   assert.equal(await tip.locator(".bon-list strong").textContent(),"當你使用魔法攻擊敵人時");
@@ -143,7 +151,12 @@ try {
   await checkMap(false);
   await page.setViewportSize({width:1280,height:900});
   const combat = await page.evaluate(async () => {
-    const t = window.clockTest, w = t.world(), monsters = new Set(), bosses = [];
+    const t = window.clockTest, w = t.world(), monsters = new Set(), bosses = [], labels = [];
+    const arrivals = [], announce = w.events.onAnnounce;
+    w.events.onAnnounce = message => {
+      if (message.endsWith("出現了！")) arrivals.push(message);
+      announce.call(w.events, message);
+    };
     const advance = until => {
       while (w.time < until) {
         if (w.state !== "playing") throw Error("Battle stopped at " + w.time + " " + w.state);
@@ -164,6 +177,7 @@ try {
       const boss = w.bosses[0];
       if (!boss || !w.spawnable(boss.x,boss.y)) throw Error("Unreachable boss at " + time);
       bosses.push([boss.def.id, boss.maxHp]);
+      labels.push(document.querySelector("#boss-bar .mvp-tag")?.textContent);
       if (time === 540) break;
       if (time === 360) {
         const summon = w.bossBrains.get(boss).skills.find(skill => skill.name === "Alarma general");
@@ -207,8 +221,10 @@ try {
     const restored = resumed.bosses[0];
     if (restored?.def.id !== "timeholder" || !resumed.spawnable(restored.x,restored.y)) throw Error("MVP did not resume");
     resumed.state="paused";
-    return {monsters:[...monsters].sort(),bosses,skills:skills.map(skill=>t.d(skill.name)),deadline:resumed.mvpUntil};
+    return {monsters:[...monsters].sort(),bosses,labels,arrivals,skills:skills.map(skill=>t.d(skill.name)),deadline:resumed.mvpUntil};
   });
+  assert.deepEqual(combat.labels, ranks);
+  assert.deepEqual(combat.arrivals, ["小頭目 憤怒古鐘魔 出現了！", "小頭目 鐘塔守護者 出現了！", "MVP 時間支配者 出現了！"]);
   assert.deepEqual(combat.monsters, ["alarm","clock","elder","punk","rideword"]);
   assert.deepEqual(combat.bosses, [
     ["angry_clock",2073803], ["c_tower_manager",2649859], ["timeholder",5440531],

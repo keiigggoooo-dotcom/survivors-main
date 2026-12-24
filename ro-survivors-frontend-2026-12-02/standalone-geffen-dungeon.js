@@ -63,6 +63,27 @@ export const GEFFEN_DUNGEON_NAMES_ZH = {
   "Paso espectral": "死靈瞬襲", "Cruz espectral": "死靈十字斬",
 };
 
+// The other languages. Spanish shows the source names, and Brazilian Portuguese
+// comes from standalone-ui-text.js.
+export const GEFFEN_DUNGEON_TEXT = Object.freeze({
+  "zh-TW": GEFFEN_DUNGEON_NAMES_ZH,
+  en: Object.freeze({
+    "Mazmorra de Geffen 2F": "Geffen Dungeon 2F", "Patio sureste": "Southeast Courtyard",
+    "Dungeon Whisper": "Whisper", "Dungeon Hunter Fly": "Hunter Fly", "Dungeon Ghoul": "Ghoul",
+    "Paso de pesadilla": "Nightmare Step", "Noche sin luna": "Moonless Night",
+    "Tridente oscuro": "Dark Trident", "Llamada infernal": "Infernal Call", "Tajo espectral": "Spectral Slash",
+    "Paso espectral": "Spectral Step", "Cruz espectral": "Spectral Cross",
+  }),
+  ja: Object.freeze({
+    "Mazmorra de Geffen 2F": "ゲフェンダンジョン 2F", "Patio sureste": "南東の中庭", "Geffen 2F": "ゲフェン 2F",
+    "Dungeon Whisper": "ウィスパー", "Dungeon Hunter Fly": "ハンターフライ", "Dungeon Ghoul": "グール", Marionette: "マリオネット",
+    Deviruchi: "デビルチ", Nightmare: "ナイトメア", "Nightmare Lord": "ナイトメアロード", "Mighty Deviruchi": "強化デビルチ",
+    Doppelganger: "ドッペルゲンガー", "Paso de pesadilla": "悪夢の瞬撃", "Noche sin luna": "月のない夜",
+    "Tridente oscuro": "暗黒の三叉槍", "Llamada infernal": "デビルチ召喚", "Tajo espectral": "幽冥斬",
+    "Paso espectral": "死霊の瞬撃", "Cruz espectral": "死霊十字斬",
+  }),
+});
+
 export const GEFFEN_DUNGEON_STAGE = {
   map: "gef_dun01", bgm: GEFFEN_DUNGEON_ID, runLength: 720, mvpTime: 180, jobCap: 100, jobExp: 4, mobExp: 2.46,
   // Local GAT cells after removing the first 120 columns and 150 rows.

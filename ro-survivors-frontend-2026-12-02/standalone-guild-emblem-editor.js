@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 import {emblem,isGuildWebP} from "./standalone-guild-war-emblem.js";
 import createEncoder from "./vendor/webp/webp_enc.js";
 import {defaultOptions} from "./vendor/webp/meta.js";
@@ -8,34 +9,34 @@ let encoder;
 export function loadGuildEncoder(wasmBinary) {
   encoder ??= createEncoder({noInitialRun:true,wasmBinary}).catch(()=>{
     encoder=undefined;
-    throw Error("無法載入 WebP 編碼器，請重新整理後再試。");
+    throw Error(uiText("無法載入 WebP 編碼器，請重新整理後再試。"));
   });
   return encoder;
 }
 
 export function encodeGuildPixels(rgba,codec) {
-  if (rgba.length!==64*64*4) throw Error("會徽尺寸必須為 64 × 64。");
+  if (rgba.length!==64*64*4) throw Error(uiText("會徽尺寸必須為 64 × 64。"));
   if (!rgba.some((v,i)=>i%4===3 && v>0)) return null;
   const bytes=codec.encode(rgba,64,64,{...defaultOptions,lossless:1,exact:1,near_lossless:100});
   const pixels=bytes && "webp:"+btoa(String.fromCharCode(...bytes));
-  if (!isGuildWebP(pixels)) throw Error("無法編碼無損 WebP 會徽，請重試。");
+  if (!isGuildWebP(pixels)) throw Error(uiText("無法編碼無損 WebP 會徽，請重試。"));
   return pixels;
 }
 
 async function decode(file) {
-  if (file.size>5*1024*1024) throw Error("圖片超過 5 MB，請先縮小檔案。");
+  if (file.size>5*1024*1024) throw Error(uiText("圖片超過 5 MB，請先縮小檔案。"));
   const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
   const header=String.fromCharCode(...bytes);
   if (!(header.startsWith("\x89PNG\r\n\x1a\n") || header.startsWith("\xff\xd8\xff") ||
         header.startsWith("BM") || header.startsWith("RIFF") && header.slice(8)==="WEBP")) {
-    throw Error("請選擇 PNG、JPG、WebP 或 BMP 圖片。");
+    throw Error(uiText("請選擇 PNG、JPG、WebP 或 BMP 圖片。"));
   }
   let bitmap;
   try { bitmap=await createImageBitmap(file); }
-  catch { throw Error("無法讀取這張圖片，請換一張再試。"); }
+  catch { throw Error(uiText("無法讀取這張圖片，請換一張再試。")); }
   if (bitmap.width*bitmap.height>16777216) {
     bitmap.close();
-    throw Error("圖片解析度過高，請先縮小至 1,600 萬像素以內。");
+    throw Error(uiText("圖片解析度過高，請先縮小至 1,600 萬像素以內。"));
   }
   return bitmap;
 }
@@ -46,21 +47,21 @@ export async function cropGuildEmblem(parent, file, apply) {
   if (!parent.isConnected) { image.close(); return; }
   const dialog=document.createElement("dialog");
   dialog.className="ro-window guild-crop";
-  dialog.setAttribute("aria-label","裁切會徽");
+  dialog.setAttribute("aria-label",uiText("裁切會徽"));
   dialog.innerHTML=`
-    <div class="ro-title">裁切會徽</div>
+    <div class="ro-title">${uiText("裁切會徽")}</div>
     <div class="guild-crop-body">
-      <p>拖曳圖片或按方向鍵調整位置。</p>
+      <p>${uiText("拖曳圖片或按方向鍵調整位置。")}</p>
       <div class="guild-crop-images">
-        <canvas width="288" height="288" tabindex="0" aria-label="裁切範圍"></canvas>
-        <div>會徽預覽<div class="guild-crop-large"></div><small>64 × 64</small><div class="guild-crop-icon"></div><small>名牌 20 × 20</small></div>
+        <canvas width="288" height="288" tabindex="0" aria-label="${uiText("裁切範圍")}"></canvas>
+        <div>${uiText("會徽預覽")}<div class="guild-crop-large"></div><small>64 × 64</small><div class="guild-crop-icon"></div><small>${uiText("名牌 20 × 20")}</small></div>
       </div>
-      <label>縮放<input type="range" min="1" max="4" step="0.05" value="1"></label>
+      <label>${uiText("縮放")}<input type="range" min="1" max="4" step="0.05" value="1"></label>
       <small role="status"></small>
       <div class="guild-row">
-        <button type="button" class="ro-btn small">重置</button>
-        <button type="button" class="ro-btn small">取消</button>
-        <button type="button" class="ro-btn small primary">套用</button>
+        <button type="button" class="ro-btn small">${uiText("重置")}</button>
+        <button type="button" class="ro-btn small">${uiText("取消")}</button>
+        <button type="button" class="ro-btn small primary">${uiText("套用")}</button>
       </div>
     </div>`;
   const frame=dialog.querySelector("canvas"), zoom=dialog.querySelector("input");
@@ -85,7 +86,7 @@ export async function cropGuildEmblem(parent, file, apply) {
     catch (e) { pixels=null; error=e.message; }
     ok.disabled=!pixels;
     dialog.querySelector('[role="status"]').textContent=pixels ?
-      "無損 WebP，保留全彩與半透明。套用後仍需送審。" : error || "裁切範圍全透明，請移動或縮放圖片。";
+      uiText("無損 WebP，保留全彩與半透明。套用後仍需送審。") : error || uiText("裁切範圍全透明，請移動或縮放圖片。");
     for (const preview of dialog.querySelectorAll(".guild-crop-large,.guild-crop-icon")) {
       preview.replaceChildren(...(pixels ? [emblem(0,pixels)] : []));
     }

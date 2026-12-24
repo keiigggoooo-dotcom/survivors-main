@@ -24,6 +24,9 @@ export const LABYRINTH_MOB_LEVELS = Object.freeze({
 export const LABYRINTH_NAMES_ZH = Object.freeze({
   "Stem Worm": "灰森靈", "Side Winder": "黑蛇", "Hunter Fly": "赤蒼蠅", Mantis: "螳螂", "Killer Mantis": "狂暴螳螂",
 });
+export const LABYRINTH_NAMES_JA = Object.freeze({
+  "Stem Worm": "ステムワーム", "Side Winder": "サイドワインダー", "Hunter Fly": "ハンターフライ", Mantis: "マンティス", "Killer Mantis": "キラーマンティス",
+});
 
 // Keep the replaced roles' gear rewards. Cards are not aliased.
 export const LABYRINTH_GEAR_SOURCES = Object.freeze({

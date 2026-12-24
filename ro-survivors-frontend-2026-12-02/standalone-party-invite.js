@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 import {validRoomCode} from "./standalone-party-protocol.js";
 
 export function readPartyInvitation(address) {
@@ -24,7 +25,8 @@ export function consumePartyInvitation(location=globalThis.location,history=glob
 export function installPartyInvitationHint(root=document.getElementById("charselect")) {
   if(!root||root.querySelector(".party-invite-hint"))return;
   const hint=document.createElement("p");hint.className="party-invite-hint";hint.setAttribute("role","status");
-  hint.textContent="收到隊伍邀請。選好自己的角色，再按南門，即可確認加入隊伍。";
+  const label=()=>{hint.textContent=uiText("收到隊伍邀請。選好自己的角色，再按南門，即可確認加入隊伍。");};
+  label();window.addEventListener("ro-lang",label);
   (root.querySelector(".select-window > .ro-body")??root).prepend(hint);
   const update=()=>{hint.hidden=!readPartyInvitation(location.href);};
   window.addEventListener("hashchange",update);window.addEventListener("ro-party-invitation-consumed",update);update();

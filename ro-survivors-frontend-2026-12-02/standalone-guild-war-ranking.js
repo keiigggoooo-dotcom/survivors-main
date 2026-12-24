@@ -9,16 +9,17 @@ export function warStanding(row) {
 }
 
 // The preparation window, in-battle HUD and settlement share this table.
-// The crown identifies the owner at the start of this specific round.
-export function warRanking(rows, emblem) {
+// The crown identifies the owner at the start of this specific round. The battle
+// service imports this file too, so the game passes its translator in.
+export function warRanking(rows, emblem, uiText) {
   const table = document.createElement("table");
   table.className = "war-ranking";
-  table.innerHTML = '<thead><tr><th scope="col">公會</th><th scope="col">攻佔次數</th><th scope="col">擊殺</th></tr></thead>';
+  table.innerHTML = `<thead><tr><th scope="col">${uiText("公會")}</th><th scope="col">${uiText("攻佔次數")}</th><th scope="col">${uiText("擊殺")}</th></tr></thead>`;
   const settled = rows.some(row => row.holdBonus != null);
   if (settled) {
     const column = document.createElement("th");
     column.scope = "col";
-    column.textContent = "結算分數";
+    column.textContent = uiText("結算分數");
     table.tHead.rows[0].append(column);
   }
   const body = table.createTBody();
@@ -30,8 +31,8 @@ export function warRanking(rows, emblem) {
       const crown = document.createElement("span");
       crown.className = "war-crown";
       crown.setAttribute("role", "img");
-      crown.setAttribute("aria-label", "原城主");
-      crown.title = "原城主，攻佔次數已含當場開場加分";
+      crown.setAttribute("aria-label", uiText("原城主"));
+      crown.title = uiText("原城主，攻佔次數已含當場開場加分");
       crown.textContent = "👑";
       guild.append(crown);
     }
@@ -44,7 +45,7 @@ export function warRanking(rows, emblem) {
       points.textContent = row.score;
       if (row.holdBonus) {
         const badge = document.createElement("small");
-        badge.textContent = "守城 +" + row.holdBonus;
+        badge.textContent = uiText("守城 +{0}",row.holdBonus);
         points.append(badge);
       }
     }

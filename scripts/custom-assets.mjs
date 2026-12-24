@@ -2,6 +2,7 @@ import {createHash} from "node:crypto";
 import {cpSync,existsSync,mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync} from "node:fs";
 import {dirname,join,posix} from "node:path";
 import {gunzipSync,gzipSync} from "node:zlib";
+import {archivedSkills,stageSkillOverrides} from "./legacy-skill-assets/index.mjs";
 import {CUSTOM_DIRECTORY,isCustomAsset} from "./game-content.mjs";
 
 // Fork owners put their own artwork in custom-assets/, which mirrors assets/.
@@ -62,7 +63,10 @@ export function applyCustomAssets(game,source){
   const assets=join(game,"assets");
   const readJson=file=>JSON.parse(readFileSync(join(assets,file),"utf8"));
   const shipped=new Set(listFiles(assets).map(({path})=>path));
-  const spelling=new Map([...shipped].map(path=>[path.toLowerCase(),path]));
+  const extra=files.includes(MANIFEST)?parseCustom(source,MANIFEST):{};
+  if(!isObject(extra))fail(MANIFEST,"最外層必須是物件。");
+  const known=new Set([...shipped,...archivedSkills]);
+  const spelling=new Map([...known].map(path=>[path.toLowerCase(),path]));
   const original=readJson(MANIFEST);
   const changed=new Set(files.filter(file=>file!==MANIFEST));
 
@@ -72,24 +76,24 @@ export function applyCustomAssets(game,source){
     if(file.endsWith(".json"))parseCustom(source,file);
     if(file.endsWith(".png") && !readFileSync(join(source,file)).subarray(0,8).equals(PNG_SIGNATURE))fail(file,"內容不是 PNG，請重新匯出，不要只改副檔名。");
   }
+  const {clips,skills,restored=[]}=stageSkillOverrides(assets,source,known,changed,extra.str);
   for(const file of changed){
     mkdirSync(dirname(join(assets,file)),{recursive:true});
     cpSync(join(source,file),join(assets,file));
   }
 
   let manifest=original;
-  const present=new Set([...shipped,...changed]);
+  const present=new Set([...shipped,...changed,...restored]);
   if(files.includes(MANIFEST)){
-    const extra=parseCustom(source,MANIFEST);
-    if(!isObject(extra))fail(MANIFEST,"最外層必須是物件。");
     checkReferences(extra,present);
     manifest=merge(original,extra);
-    writeFileSync(join(assets,MANIFEST),JSON.stringify(manifest));
   }
-  if(shipped.has(INDEX))refreshPacks({game,assets,changed,present,original,manifest,readJson});
+  if(clips?.length)manifest={...manifest,customSkillClips:clips,legacySkillAnimations:skills};
+  if(manifest!==original)writeFileSync(join(assets,MANIFEST),JSON.stringify(manifest));
+  if(shipped.has(INDEX))refreshPacks({game,assets,changed:new Set([...changed,...restored]),present,original,manifest,readJson});
   return {
-    replaced:[...changed].filter(file=>shipped.has(file)),
-    added:[...changed].filter(file=>!shipped.has(file)),
+    replaced:[...changed].filter(file=>known.has(file)),
+    added:[...changed].filter(file=>!known.has(file)),
     manifest:files.includes(MANIFEST),
   };
 }

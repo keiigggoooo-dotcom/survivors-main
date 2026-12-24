@@ -9,9 +9,16 @@ export async function verifyFalcon(page) {
     check(node?.learn === "blitz_beat", "The Falcon tree no longer starts with Blitz Beat");
     // The talent says it brings the falcon, in every language.
     const mainSrc = [...document.scripts].find(script => script.src.includes("/build/main-")).src;
-    const { e: settings } = await import(new URL("soul_linker-JI7_ZzFw.js", mainSrc).href);
+    const { e: settings, eh: seed } = await import(new URL("soul_linker-JI7_ZzFw.js", mainSrc).href);
+    const auto = t.It["hunter.0.auto_blitz"];
     const lang = settings.lang, texts = {};
-    for (const code of ["zh-TW", "en", "es", "pt-BR", "ja"]) { settings.lang = code; texts[code] = node.desc(1); }
+    for (const code of ["zh-TW", "en", "es", "pt-BR", "ja"]) {
+      settings.lang = code;
+      texts[code] = node.desc(1);
+      const text = auto.desc(1);
+      check(text.includes("15%") && text.includes("+1%") && text.includes("3") &&
+        text.includes(code === "pt-BR" ? "SOR" : "LUK"), `Missing Free Falcon scaling in ${code}: ${text}`);
+    }
     settings.lang = lang;
     const promise = { "zh-TW": "學習技能閃電衝擊，將擁有獵鷹: ", en: "and gain a falcon: ", es: "y tendrás un halcón: ", "pt-BR": "e terá um falcão: ", ja: "鷹を連れる: " };
     for (const [code, text] of Object.entries(promise)) check(texts[code].includes(text), `The ${code} Blitz talent does not mention the falcon: ${texts[code]}`);
@@ -58,7 +65,27 @@ export async function verifyFalcon(page) {
     check(launched, "Blitz Beat did not launch a falcon flight");
     check(left, "The perched falcon stayed on the shoulder during the flight");
     check(back, "The falcon did not return to the shoulder");
-    return { perched: perched.length, launched, back };
+
+    const chanceText = () => {
+      const tip = document.createElement("div");
+      tip.innerHTML = t.skillTooltip(w, "blitz_beat");
+      return [...tip.querySelectorAll(".st-rows span")].find(el => el.textContent === auto.name)?.nextElementSibling.textContent;
+    };
+    check(!chanceText(), "Blitz Beat shows Free Falcon before learning it");
+    w.loadout = t.yg({ ...saved, talents: { ...saved.talents, [auto.id]: 1 } });
+    w.recomputeStats();
+    // Replay the same hits without advancing the clock or casting regular Blitz Beat.
+    const countDives = (luk, expected) => {
+      w.stats.luk = luk;
+      check(chanceText() === expected, `Free Falcon at ${luk} LUK shows ${chanceText()}`);
+      seed(12345);
+      const start = w.scheduled.length;
+      for (let i = 0; i < 32; i++) w.damageEnemy(target, 1, { src: "atk_bow" });
+      return w.scheduled.splice(start).length;
+    };
+    const low = countDives(2, "15%"), high = countDives(99, "48%");
+    check(high > low, `LUK did not increase Free Falcon dives: ${low} -> ${high}`);
+    return { perched: perched.length, launched, back, low, high };
   });
   assert.equal(report.perched, 8);
   return report;

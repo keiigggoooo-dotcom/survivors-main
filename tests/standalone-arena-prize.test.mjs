@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { STORAGE_KEYS } from "../ro-survivors-frontend-2026-12-02/kafra-storage.js";
 import { isProgressKey } from "../ro-survivors-frontend-2026-12-02/save-storage.js";
 import { writeSaveJSON } from "../ro-survivors-frontend-2026-12-02/save-slots.js";
 
@@ -40,7 +41,7 @@ function memoryStorage(entries = {}) {
 function game(storage = memoryStorage(), { standalone = true, prefix = "" } = {}) {
   const context = {
     savePrefix: () => prefix,
-    writeSaveJSON, isProgressKey,
+    writeSaveJSON, isProgressKey, STORAGE_KEYS,
     isStandaloneGame: () => standalone,
     Pt: () => {
       const account = JSON.parse(storage.getItem(prefix + accountKey) ?? "{}");
@@ -112,7 +113,7 @@ test("the claimed state travels with save export and import", () => {
 });
 
 test("export and import only touch the selected player's logical save keys", () => {
-  const keys = [charactersKey, accountKey, "ro-survivors.achievements.v1", "ro-survivors.pets.v1",
+  const keys = [charactersKey, accountKey, ...STORAGE_KEYS, "ro-survivors.achievements.v1", "ro-survivors.pets.v1",
     "ro-survivors.cosmetics.v1", "ro-survivors.run.v1.hero", "ro-survivors.stages-seen.v1.hero"];
   const storage = memoryStorage();
   for (const prefix of ["", "alice:", "bob:"]) {

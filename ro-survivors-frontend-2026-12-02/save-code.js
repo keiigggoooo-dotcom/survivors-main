@@ -1,6 +1,8 @@
+import {maxFileBytes} from "./save-limits.js";
+export {maxFileBytes};
+
 // One-piece codes use the original ROS1 / ROS1Z format. New multipart codes
 // carry the gzip CRC in each header to detect mixed sets, not to authenticate them.
-export const maxFileBytes = 16 * 1024 * 1024;
 const maxCompressed = maxFileBytes + 65536;
 const maxBody = Math.ceil(maxCompressed * 4 / 3);
 const maxParts = 12000;

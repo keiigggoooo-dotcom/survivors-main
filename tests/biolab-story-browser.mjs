@@ -57,7 +57,7 @@ try {
   // Control only the two gear checks and the weighted pick in this browser fixture.
   const source = bundle
     .replace("ge() < bossChance", "(window.labTest?.gearCheck?.() ?? ge()) < bossChance")
-    .replace("bP(ge(), weights)", "bP(window.labTest?.gearPick ?? ge(), weights)");
+    .replace("bP(ge(), pool)", "bP(window.labTest?.gearPick ?? ge(), pool)");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source + `
       window.labTest = {

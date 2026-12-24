@@ -15,7 +15,7 @@ const url=await new Promise((resolve,reject)=>{
 });
 const hook=`
 window.__towerTest={
- st,io,Pt,Yo,OI,II,Ps,Wc,Xn,mA,rf,ve,Rw,MI,sC,e3,b9,g9,Cn,Qs,Ta,Rf,iS,yv,Al,
+ st,io,Pt,Yo,Tn,OI,II,Ps,Wc,Xn,mA,rf,ve,Rw,MI,sC,e3,b9,g9,Cn,Qs,Ta,Rf,iS,yv,Al,
  app:Es,scene:()=>re,world:()=>W,character:()=>Ht,transport:()=>Qt,
  store:standaloneTower,close:cl,settle:Pc,suspend:QV,skills:dB,upgrade:lB,reset:LB,resetFloors:cB,
  syncDyes:syncStandaloneTowerDyes,rewards:towerDyeRewards,
@@ -46,7 +46,7 @@ let browser;
 const report={};
 try{
   browser=await chromium.launch({...(existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:["--enable-unsafe-swiftshader"]});
-  const context=await browser.newContext({viewport:{width:1280,height:900},serviceWorkers:"block"});
+  const context=await browser.newContext({viewport:{width:1280,height:900},locale:"zh-TW",serviceWorkers:"block"});
   const page=await context.newPage(),errors=[],requests=[];
   page.on("pageerror",e=>{errors.push(e.message);console.error("Page error:",e.stack);});
   page.on("request",r=>{if(/\/api\/(?:endless|ladder)/.test(r.url()))requests.push(r.url());});
@@ -95,6 +95,15 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.setViewportSize({width:1280,height:900});
 
+  await page.locator('#tk-nav [data-tab="floors"]').click();
+  const rank=page.locator('#tkp-card .tkp-card-body span').first();
+  assert.equal(await rank.innerText(),"沒有頭目");
+  for(const [floor,prefix] of [[3,"小頭目："],[10,"MVP："]]){
+    await page.locator(`#tkp-scroll [data-floor="${floor}"]`).click();
+    await page.locator(`#tkp-scroll .focus[data-floor="${floor}"]`).waitFor();
+    assert.ok((await rank.innerText()).startsWith(prefix));
+  }
+
   await page.locator('#tk-nav [data-tab="skills"]').click();
   const tile=page.locator('#tk-detail .tk-tile[data-skill]').first();
   const skill=await tile.getAttribute('data-skill');
@@ -125,6 +134,22 @@ try{
     'Folding the tower minimap leaves the regular minimap alone');
   await page.evaluate(()=>window.__towerTest.suspend());
   await page.locator('#npc-options button').last().click();
+  // Older versions stored the whole shared bag with the run, twice while suspended.
+  const stored=()=>page.evaluate(()=>{
+    const t=window.__towerTest,saved=JSON.stringify(t.Tn().find(hero=>hero.id==='tower-browser').standaloneTower);
+    return {copied:saved.split('"spare-').length-1,bag:t.Pt().inventory.filter(item=>item.uid.startsWith('spare-')).length};
+  });
+  await page.evaluate(()=>{
+    const t=window.__towerTest,hero=t.st('tower-browser'),session=hero.standaloneTower.session;
+    for(let i=0;i<300;i++)hero.inventory.push({...hero.inventory[0],uid:`spare-${i}`,owner:undefined,cards:[]});
+    session.char.inventory=structuredClone(hero.inventory);
+    session.checkpoint.char=structuredClone(session.char);
+    t.io(hero);
+  });
+  assert.deepEqual(await stored(),{copied:600,bag:300});
+  await page.reload({waitUntil:"domcontentloaded"});await ready();
+  await page.evaluate(()=>window.__towerTest.st('tower-browser'));
+  assert.deepEqual(await stored(),{copied:0,bag:300});
   // Use a cold scene for each dependency, preserving the same saved run.
   for (const [file, status] of [
     ["maps/endless/map.json", 503], ["maps/endless/walk.bin", 503],
@@ -133,13 +158,16 @@ try{
     await page.reload({waitUntil:"domcontentloaded"});
     await ready();
     let failed = false;
-    await page.route("**/assets/" + file, route => {
+    // Keep this dependency unavailable through the automatic retries.
+    const asset = "**/assets/" + file;
+    await page.route(asset, route => {
       failed = true;
       return route.fulfill({status,body:"offline"});
-    }, {times:1});
+    });
     await page.evaluate(()=>window.__towerTest.show());
     await page.locator('#tk-continue').click();
     await page.locator('#npc-dialog:not(.hidden) #npc-options button.primary').waitFor();
+    await page.unroute(asset);
     assert.ok(failed, file);
     assert.equal(await page.locator('#loading').isVisible(), false);
     assert.equal(await page.evaluate(()=>window.__towerTest.store.info('tower-browser').suspended?.run), report.scoreCheckpoint.run);
@@ -159,6 +187,7 @@ try{
   assert.equal(report.resumed.ticks,report.scoreCheckpoint.cut);
   assert.equal(report.resumed.checkpoint,report.scoreCheckpoint.cut);
   assert.equal(report.resumed.earned,report.scoreCheckpoint.earned);
+  assert.deepEqual(await stored(),{copied:0,bag:300});
   // Finish the restored skill choice and resume play before tapping the HUD.
   await page.evaluate(()=>window.__towerTest.choose());
   await page.locator('#btn-resume').click();
@@ -166,6 +195,8 @@ try{
   assert.equal(await page.locator('#minimap canvas').isVisible(),true);
   await page.evaluate(()=>{const t=window.__towerTest;t.settle(false,true);t.close();t.hideOver();});
   assert.equal(await page.evaluate(()=>window.__towerTest.store.info('tower-browser').suspended),null);
+  assert.equal(await page.evaluate(()=>'char' in window.__towerTest.Tn()[0].standaloneTower.session),false);
+  assert.deepEqual(await stored(),{copied:0,bag:300});
 
   await page.evaluate(()=>window.__towerTest.show());
   await page.locator('#tk-nav [data-tab="floors"]').click();await page.locator('#tk-floor').click();await worldReady();

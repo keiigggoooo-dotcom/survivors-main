@@ -1,0 +1,14 @@
+/* The locked player, in the PK arena and in the guild war. Each places the panel itself. */
+#hud .target-panel[hidden] { display: none; }
+#hud .target-panel { position: absolute; left: 50%; transform: translateX(-50%); width: min(300px, 62vw); padding: 7px 10px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; pointer-events: auto; animation: none; border-color: #c2452f; }
+#hud .target-panel div { min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+#hud .target-panel b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a02c1a; font-size: 15px; }
+#hud .target-panel small { flex: none; color: #4a5f80; font-size: 12px; }
+#hud .target-panel i { position: relative; display: block; height: 15px; border-radius: 8px; overflow: hidden; background: #3a2426; }
+#hud .target-panel i span { display: block; height: 100%; background: linear-gradient(#ff8b70, #d23c25); transition: width .15s linear; }
+#hud .target-panel i em { position: absolute; inset: 0; font: 700 11px/15px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 1px #000; font-variant-numeric: tabular-nums; }
+#hud .target-panel .ro-btn { grid-column: 2; grid-row: 1 / 3; margin: 0; padding: 4px 10px; min-height: 40px; font-size: 13px; }
+#run-labels .run-mate.target-locked.target-locked { z-index: 2; opacity: 1; }
+#run-labels .run-mate.target-locked.target-locked b { padding: 1px 10px; border-radius: 999px; background: #b3301b; color: #fff; text-shadow: none; }
+#run-labels .run-mate.target-locked.target-locked b::before { content: "◎ "; }
+#run-labels .run-mate.target-locked.target-locked i { width: 72px; height: 7px; }

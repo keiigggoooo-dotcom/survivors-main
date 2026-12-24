@@ -14,6 +14,35 @@ export class StandaloneTowerError extends Error {
   }
 }
 
+const wornItems = ({ inventory, equipped }) => {
+  const worn = new Set(Object.values(equipped ?? {}));
+  return inventory.filter((item) => worn.has(item?.uid));
+};
+
+/** A run needs the gear it entered with, never the rest of the shared bag. That
+ * copy doubled large saves, and stayed behind after the run was over. Drops what
+ * older versions stored and returns true when it changed the session. */
+export function compactTowerSession(session) {
+  if (!record(session)) return false;
+  let changed = false;
+  // resume() rebuilds the checkpoint's character from the session.
+  if (record(session.checkpoint) && "char" in session.checkpoint) {
+    delete session.checkpoint.char;
+    changed = true;
+  }
+  if (session.status === "finished") {
+    if (!("char" in session)) return changed;
+    delete session.char;
+    return true;
+  }
+  const inventory = session.char?.inventory;
+  if (!Array.isArray(inventory)) return changed;
+  const kept = wornItems(session.char);
+  if (kept.length === inventory.length) return changed;
+  session.char.inventory = kept;
+  return true;
+}
+
 /** All adapters must be synchronous; saveCharacter atomically persists one
  * character. It must not overwrite the shared stash from a character snapshot.
  * maxFloor and floorPoints are the original Wc/mA rules supplied by the host.
@@ -71,11 +100,13 @@ export function createStandaloneTowerStore(adapters) {
     if (!record(floors)) fail("invalid");
     const preset = presetOf({ deity: floors.deity, cards: floors.cards ?? [] });
     if (floors.seed !== undefined && (!amount(floors.seed) || floors.seed > 0xffffffff)) fail("invalid");
+    const session = old.session ? copy(old.session) : null;
+    compactTowerSession(session);
     return {
-      ...copy(old), v: 1, serial: integer(old.serial ?? 0),
+      ...copy({ ...old, session: null }), v: 1, serial: integer(old.serial ?? 0),
       bestScore: Math.max(integer(old.bestScore ?? 0), integer(character.endless?.bestScore ?? 0)),
       floors: { ...copy(floors), next: integer(floors.next ?? 1, 1), ...preset },
-      session: old.session ? copy(old.session) : null,
+      session,
     };
   };
   const read = (id) => {
@@ -119,6 +150,7 @@ export function createStandaloneTowerStore(adapters) {
   };
   const snapshotCharacter = (state) => {
     const { standaloneTower: _session, ...character } = state.character;
+    if (Array.isArray(character.inventory)) character.inventory = wornItems(character);
     return copy({ ...character, endless: state.progress });
   };
   const finishState = (state, session, score) => {
@@ -129,6 +161,7 @@ export function createStandaloneTowerStore(adapters) {
     }
     session.status = "finished";
     session.checkpoint = null;
+    delete session.char;
     session.score = Math.max(session.score ?? 0, score);
     return played ? "saved" : "empty";
   };
@@ -155,9 +188,10 @@ export function createStandaloneTowerStore(adapters) {
     const score = integer(payload.score ?? session.score ?? 0);
     // The host already cuts moves and picks at endless.resumeTick(). Keep
     // choices at exactly that tick: JV.beforeTick() consumes them on resume.
+    const { char: _char, ...moves } = payload;
     return {
-      ...copy(payload), run: session.run, seed: session.seed, wave: session.wave,
-      last: session.last, char: copy(session.char), score,
+      ...copy(moves), run: session.run, seed: session.seed, wave: session.wave,
+      last: session.last, score,
     };
   };
 
@@ -256,7 +290,9 @@ export function createStandaloneTowerStore(adapters) {
       const state = read(id), session = resumable(state, run);
       // Imported checkpoints bypass saveCheckpoint, so validate again before
       // consuming the one permitted resume or allowing q1() to expand moves.
-      const restore = { ...restorePacket(session, session.checkpoint), best: state.progress.best };
+      const restore = {
+        ...restorePacket(session, session.checkpoint), char: copy(session.char), best: state.progress.best,
+      };
       session.status = "active";
       session.resumed = true;
       const started = descriptor(session, state.progress.best);

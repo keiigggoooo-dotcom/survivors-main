@@ -106,9 +106,9 @@ try{
   await a.page.locator('#npc-dialog .diff').waitFor();
   await a.page.locator('#npc-options button.primary').click();await a.page.locator('.standalone-party .party-trip').waitFor();
   for(const person of people){
-    if(!await person.page.locator('[data-party-action="ready"]').isVisible())await openPartyUI(person);
+    await openPartyUI(person);
     await person.page.waitForFunction(()=>window.__partyTest.lobby().partyTrip?.()?.stage==="xmas"||/雪夜祭|Nieve|Snow/.test(document.querySelector('.standalone-party .party-trip-text')?.textContent??""),null,{timeout:15000});
-    await person.page.locator('[data-party-action="ready"]').click();
+    if(person===b)await person.page.locator('[data-party-action="ready"]').click();
   }
   await a.page.waitForFunction(()=>!document.querySelector('[data-party-action="start"]').disabled,null,{timeout:15000});
   report.tripAccepted=true;

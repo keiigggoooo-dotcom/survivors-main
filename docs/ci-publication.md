@@ -14,11 +14,32 @@
 
 1. 部署前先確認 `main`、`published` 都能快轉到這個版本。若 `main` 有 `dev` 沒有的提交（例如直接合進 `main` 的文件修正），流程會在部署前停下，請先把 `main` 合併回 `dev`。
 2. 比對遊戲發布檔案與上一次成功的 Pages 部署（不論來自哪個分支）。遊戲內容有變才跑完整測試並部署。
-3. 部署成功、確認遊戲已上線後，才把 `main` 和 `published` 快轉到這個版本。失敗或取消的部署不會推進正式版。
+3. 遊戲內容有變時，確認正式帳號資料庫已套用這個版本的 SQL，詳見[發布前更新帳號資料庫](#發布前更新帳號資料庫)。只改 `release.json`、`release-translations.json` 或 `mail.json` 的發布不檢查，資料庫連不上時也能發公告。`release.json` 只放中文公告，因為 Discord Bot 會下載整個檔案。其他語言的譯文依版本號放在 `release-translations.json`。
+4. 部署成功、確認遊戲已上線後，才把 `main` 和 `published` 快轉到這個版本。失敗或取消的部署不會推進正式版。
 
 遊戲內容相同時不重新部署，也不重發公告，但仍會推進 `main`，讓配套的 CI／文件更新送到下游。`skip_full_tests` 只略過完整遊戲測試，仍須通過輕量檢查與內容確認。從 `main` 手動執行可重新部署目前的正式版。
 
 送到 `main` 的 PR 只能是已上線遊戲的維護更新（CI、文件），會比對目前上線的遊戲內容，不一致就失敗。合併後要把 `main` 合併回 `dev`，否則下次發布會在部署前停下。
+
+### 發布前更新帳號資料庫
+
+GitHub Actions 不會執行 `server/*.sql`，須由管理者手動套用。[game-security.sql](../server/game-security.sql)、[save-rejections.sql](../server/save-rejections.sql)、[account-deletion.sql](../server/account-deletion.sql)、[cloud-warehouse.sql](../server/cloud-warehouse.sql) 和 [cloud-bag.sql](../server/cloud-bag.sql) 會在資料庫記下自己的版本。發布流程以網站的公開金鑰呼叫 `ro_schema_versions` 讀取，這個函式只回傳檔名和版本號。其他 SQL 檔不在檢查範圍，仍須自行確認。
+
+發布順序：
+
+1. 在帳號資料庫依序套用 `server/game-security.sql`、`server/save-rejections.sql`、`server/account-deletion.sql`、`server/cloud-warehouse.sql`、`server/cloud-bag.sql`。重新套用第一個檔案會清除其他檔案的版本，因此五個都要執行。首次套用刪除帳號的遷移前須先[建立索引](cloud-save.md#啟用)，並查看[背包與倉庫的升級注意事項](cloud-save.md#背包增量同步與資料庫儲存)。
+2. 在準備發布的版本執行 `node scripts/database-schema.mjs check`，確認顯示「已套用需要的 SQL」。
+3. 從 `dev` 執行發布。
+
+| 結果 | 處理方式 |
+|---|---|
+| 尚未套用這個版本的 SQL | 發布停止，訊息列出要依序套用的檔案。套用後重新執行。 |
+| 讀不到資料庫的版本 | 重試兩次後停止發布。確認資料庫正常後重新執行。`skip_full_tests` 不會略過這項檢查。 |
+| 資料庫版本較新 | 照常發布，可重新發布較舊的遊戲版本。 |
+
+推送到 `dev` 時也會檢查，但只在 Validate 顯示警告。fork 不做這項檢查。
+
+修改這五個檔案後，執行 `node scripts/database-schema.mjs update` 更新檔案內的版本，否則完整測試會失敗。合併時若版本行衝突，保留較大的版本號，再執行一次同樣的指令。只改註解不需要新版本。
 
 ### 一次性設定
 
@@ -59,7 +80,8 @@ GitHub 不允許 workflow 的內建權杖推送改到 `.github/workflows/` 的�
 | 腳本 | 負責 |
 |---|---|
 | `scripts/ci-policy.mjs` | 哪些 job 要跑（`ciRouting`）、要不要完整測試與部署（`ciPolicy`） |
-| `scripts/ci-validate.mjs` | Validate 的內容比對、維護 PR 檢查、發布前快轉檢查，輸出 `full_tests`、`deploy`、`game_changed` |
+| `scripts/ci-validate.mjs` | Validate 的內容比對、維護 PR 檢查、發布前的快轉與資料庫檢查，輸出 `full_tests`、`deploy`、`game_changed` |
+| `scripts/database-schema.mjs` | 比對正式帳號資料庫與兩個 SQL 檔的版本，也用來更新檔案內的版本 |
 | `scripts/stage-pages.mjs` | 把遊戲資料夾（`GAME_DIRECTORY`）複製到 Pages 暫存區，並填入 `sw.js` 的快取版本 |
 | `scripts/custom-assets.mjs` | 部署時把 fork 的 `custom-assets/` 套用到暫存區，並修正引用舊素材的圖包。主專案只在這個資料夾保留 `README.md`，之後也不要修改或加入檔案，避免下游合併衝突。[使用說明](custom-assets.md) |
 | `scripts/precache.py` | 依實際檔案計算 `sw.js` 的 `SHELL`、`ASSETS`、`PRECACHE`；本機伺服器與部署共用，改它也會觸發重新發布 |

@@ -5,7 +5,7 @@ import {createTownArea} from '../ro-survivors-frontend-2026-12-02/standalone-tow
 import {townCaptainPosition} from '../ro-survivors-frontend-2026-12-02/standalone-town-captain.js';
 import {TOWN_GATE_DX,TOWN_PLAZA_LAYOUT,TOWN_SERVICE_LAYOUT,TOWN_ARRIVAL,TOWN_TALK_RANGE,townArrivalPoint,townServicePosition,mountTownServices,requestSoloLaunch,soloLaunchBlock} from '../ro-survivors-frontend-2026-12-02/standalone-town-services.js';
 
-const SERVICES=['vendor','armory','smith','jeweler','chronicle','petkeeper','presets','stylist','librarian','postman','festival','xmas','event'];
+const SERVICES=['vendor','armory','smith','jeweler','chronicle','petkeeper','card-gacha','presets','stylist','librarian','postman','festival','new-year','event'];
 
 test('every south-gate service has a slot on reachable ground, apart from the captain and each other',()=>{
   assert.deepEqual(Object.keys(TOWN_SERVICE_LAYOUT).sort(),[...SERVICES].sort());
@@ -32,18 +32,21 @@ test('every south-gate service has a slot on reachable ground, apart from the ca
 
 test('the plaza mirrors the fountain plaza: two arcs around the gate path, each side with its Prontera company',()=>{
   const east=['captain','smith','jeweler','vendor','armory'],west=['chronicle','petkeeper','stylist','presets','librarian'];
-  // The battle NPCs stand east of the gate path; Santa to the festival host's right.
-  assert.deepEqual(Object.keys(TOWN_PLAZA_LAYOUT).sort(),[...east,...west,'event','festival','xmas','postman'].sort());
+  // The battle NPCs stand east of the gate path; the shrine maiden to the festival host's right.
+  assert.deepEqual(Object.keys(TOWN_PLAZA_LAYOUT).sort(),[...east,...west,'event','festival','new-year','postman','card-gacha'].sort());
   const {postman,armory}=TOWN_PLAZA_LAYOUT;
   assert.ok(postman.x>armory.x && postman.y>=armory.y,'the postman stands southeast of the weapon merchant');
   assert.ok(TOWN_PLAZA_LAYOUT.event.x>0 && TOWN_PLAZA_LAYOUT.festival.x>0);
-  assert.ok(TOWN_PLAZA_LAYOUT.xmas.x>TOWN_PLAZA_LAYOUT.festival.x && TOWN_PLAZA_LAYOUT.xmas.y===TOWN_PLAZA_LAYOUT.festival.y);
+  assert.ok(TOWN_PLAZA_LAYOUT['new-year'].x>TOWN_PLAZA_LAYOUT.festival.x && TOWN_PLAZA_LAYOUT['new-year'].y===TOWN_PLAZA_LAYOUT.festival.y);
   const arcTop=Math.min(...[...east,...west].map(id=>TOWN_PLAZA_LAYOUT[id].y));
-  for(const id of ['event','festival','xmas'])assert.ok(TOWN_PLAZA_LAYOUT[id].y<=arcTop,id);
+  for(const id of ['event','festival','new-year'])assert.ok(TOWN_PLAZA_LAYOUT[id].y<=arcTop,id);
   for(const id of east)assert.ok(TOWN_PLAZA_LAYOUT[id].x>0,id);
   for(const id of west)assert.ok(TOWN_PLAZA_LAYOUT[id].x<0,id);
   const slots=id=>`${Math.abs(TOWN_PLAZA_LAYOUT[id].x)},${TOWN_PLAZA_LAYOUT[id].y}`;
   assert.deepEqual(east.map(slots).sort(),west.map(slots).sort(),'every east slot has a mirrored west slot');
+  const {petkeeper,stylist,'card-gacha':machine}=TOWN_PLAZA_LAYOUT;
+  assert.ok(petkeeper.y<machine.y && machine.y<stylist.y);
+  assert.ok(machine.x<Math.min(petkeeper.x,stylist.x),'the machine sits outside the west arc');
   // Players arrive between the arcs, below the top pair and above the bottom pair.
   const top=Math.min(...Object.values(TOWN_PLAZA_LAYOUT).map(slot=>slot.y)),bottom=Math.max(...Object.values(TOWN_PLAZA_LAYOUT).map(slot=>slot.y));
   assert.equal(TOWN_ARRIVAL.x,0);assert.ok(TOWN_ARRIVAL.y-TOWN_ARRIVAL.spreadY/2>top+2&&TOWN_ARRIVAL.y+TOWN_ARRIVAL.spreadY/2<bottom-2);

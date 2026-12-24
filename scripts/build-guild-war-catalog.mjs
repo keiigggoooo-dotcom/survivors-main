@@ -1,7 +1,8 @@
 // Produce data only. The battle service must not execute the browser bundle.
 import {writeFile, readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
-import {advancedSkillsFor,registerAdvancedTalents} from "../ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js";
+import {advancedSkillsFor,registerAdvancedTalents,advancedDamageScale,
+  skillRankDamageMultiplier,SKILL_CARD_DAMAGE_LIMIT} from "../ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js";
 import {glastAdvancement} from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim-story.js";
 const root = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const target = new URL("standalone-guild-war-catalog.js",root);
@@ -11,7 +12,7 @@ globalThis.localStorage={getItem(){},setItem(){}};
 globalThis.location=new URL("http://localhost/");
 const {c5:stages, cH:tile, bG:cards, bw:monsters, J:first,c:second, g:skills, d:talents, f2:pool, eI:slots,eJ:xpNext,
   bg:items, bS:costumes, bM:cartJobs, bV:itemJobs, bf:twoHanded, eM:basic, ct:starter, cy:caps, talentRowRequirement,
-  equipmentBaseStats,offhandTypes} =
+  equipmentBaseStats,offhandTypes,bK:startStats,bX:finishStats} =
   await import(new URL("build/soul_linker-JI7_ZzFw.js",root));
 
 const jobs={}, actions={}, sockets={}, mobs={}, nodes={};
@@ -19,14 +20,15 @@ const neutral = data => new Proxy(data,{get:(o,k)=>Object.hasOwn(o,k)?o[k]:0});
 // Keep existing wire indices. For each class use the first legal representative
 // of a weapon type, including non-starter items with broader class permissions.
 const issued=new Set();
+// The optional third field sets ATK for guild war only.
 const weapons=[
   [1101,"長劍"],[1701,"弩弓"],[1601,"法杖"],[1201,"短劍"],[1501,"戰鎚"],
   [1301,"戰斧"],[1803,"拳套"],[13101,"手槍"],[13301,"風魔手裏劍"],
-  [1402,"長槍"],[1117,"雙手劍"],[1452,"雙手長槍"],[1351,"雙手斧"],
+  [1402,"長槍"],[1117,"雙手劍",70],[1452,"雙手長槍",74],[1351,"雙手斧",78],
   [1252,"拳刃"],[1550,"魔法書"],[1901,"樂器"],[1950,"長鞭"],
   [1110,"單手劍"],[1202,"短劍"],[1302,"戰斧"],[1502,"戰鎚"],
   [1104,"單手劍"],[13150,"步槍"],[13156,"霰彈槍"],
-].map(([id,name])=>{
+].map(([id,name,siegeAtk])=>{
   const item=items[id], attack=basic(item.wtype);
   if(!skills[attack]||attack==="atk_fist")throw Error("Unknown attack for "+id);
   const jobs=itemJobs(item).filter(job=>{
@@ -39,7 +41,7 @@ const weapons=[
   const offhand=jobs.filter(job=>offhandTypes[job]?.includes(item.wtype));
   const {atk,matk}=equipmentBaseStats(item,1,0);
   return {id,name,attack,jobs,gender:item.gender,twoHanded:twoHanded(item)||undefined,
-    offhand:offhand.length?offhand:undefined,atk:Math.round(atk),matk:Math.round(matk)};
+    offhand:offhand.length?offhand:undefined,atk:siegeAtk??Math.round(atk),matk:Math.round(matk)};
 });
 const defense=Object.fromEntries(["headgear","shield","armor","garment","shoes"].map(slot=>
   [slot,equipmentBaseStats({slot:slot==="headgear"?"head_top":slot},1,0).def]));
@@ -110,6 +112,21 @@ if(process.argv.includes("--check")){
   const {warXpNext}=await import(new URL("standalone-guild-war-rules.js",root));
   for(let level=1;level<=200;level++)if(warXpNext(level)!==xpNext(level))throw Error("Update the guild war XP curve");
 }
+// The battle service cannot load the engine, so compare its max HP with the native one.
+if(process.argv.includes("--check")){
+  const {expeditionMaxHp}=await import(new URL("standalone-guild-war-rules.js",root));
+  for(const job of [...first,...second])for(const advanced of glastAdvancement({job:job.id,look:{gender:"m"}})?[false,true]:[false]){
+    for(const vit of [1,30,99,130])for(const flat of [0,260])for(const pct of [0,.25])for(const alarm of [0,.05]){
+      const native=startStats(job);
+      native.vit=vit;native.maxHp+=flat;native.maxHpPct=pct;
+      if(advanced)native.ext.advancedJob=true;
+      if(alarm)native.ext.alarmHp=alarm;
+      finishStats(native,job.rank,job.id);
+      const war=expeditionMaxHp({jobHp:job.hp,advancedHp:advanced,vit:vit-30,maxHp:flat,maxHpPct:pct,alarmHp:alarm});
+      if(Math.abs(war-native.maxHp)>1e-6)throw Error("Update the guild war HP formula: "+job.id);
+    }
+  }
+}
 if(tile!==64)throw Error("Update the throne-room walk grid for the new tile size.");
 for(const job of [...first,...second]) {
   const learned=[...unlock].filter(([,id])=>nodes[id].job===job.id).map(([skill])=>skill);
@@ -117,7 +134,7 @@ for(const job of [...first,...second]) {
   if(!ids.includes(job.start)) throw Error(job.id);
   const weapon=preferred[job.id]??(starter[job.id]??starter[job.base]).find(id=>items[id].slot==="weapon");
   if(!weapons.some(w=>w.id===weapon&&w.jobs.includes(job.id)))throw Error("Missing weapon for "+job.id);
-  jobs[job.id]={base:job.base,points:caps[job.rank??1],weapon,start:job.start,limit:slots(job.rank),skills:ids};
+  jobs[job.id]={base:job.base,hp:job.hp,points:caps[job.rank??1],weapon,start:job.start,limit:slots(job.rank),skills:ids};
   const route=gender=>glastAdvancement({job:job.id,look:{gender}})?.id;
   if(route("m"))Object.assign(jobs[job.id],{advancedPoints:caps[3],advancements:{m:route("m"),f:route("f")}});
   for(const id of ids){
@@ -170,9 +187,15 @@ console.log(Object.keys(jobs).length,"jobs,",Object.keys(actions).length,"skills
 const {combatData}=await import("./guild-war-combat-data.mjs");
 const registry=await import(new URL("build/soul_linker-JI7_ZzFw.js",root));
 const combat=combatData({skills,actions,advanced,weapons,talents,items,neutral,first,second,registry});
+// PK shares the raw profiles. Only siege casts apply these extra factors.
+const scale=value=>Number(value.toFixed(6));
+const ranks=promoted=>Array.from({length:SKILL_CARD_DAMAGE_LIMIT+1},(_,cards)=>scale(skillRankDamageMultiplier(promoted,cards+1)));
+const attackScales=Object.fromEntries([...advanced.keys()].filter(id=>combat.profiles[id].damage>0)
+  .map(id=>[id,scale(advancedDamageScale(id))]));
 const header="// Generated by scripts/build-guild-war-catalog.mjs.\n";
 for(const [path,source] of [
-  ["../server/guild-war-data.mjs",table("profiles",combat.profiles)+table("modifiers",combat.modifiers)+table("classes",combat.jobs)],
+  ["../server/guild-war-data.mjs",table("profiles",combat.profiles)+table("modifiers",combat.modifiers)+table("classes",combat.jobs)+
+    table("siegeRankScale",{second:ranks(false),advanced:ranks(true)})+table("siegeAdvancedScale",attackScales)],
   ["standalone-guild-war-rewards.js",Object.entries(combat.loot).map(([name,data])=>Array.isArray(data)?
     "export const "+name+" = "+JSON.stringify(data)+";\n":table(name,data)).join("")],
 ]){

@@ -97,12 +97,13 @@ try{
   await openPartyUI(member);
   if(!await member.page.locator('.party-more').evaluate(node=>node.open))await member.page.locator('.party-more summary').click();
   await member.page.locator("#party-room-code").fill(code);await member.page.locator('[data-party-action="join"]').click();await member.page.locator(".party-members").waitFor();
+  const previous=await member.page.locator('.party-trip-text').textContent();
   await leader.page.locator('[data-party-action="trip"]').click();
-  for(const person of [leader,member]){
-    await person.page.waitForFunction(()=>!!document.querySelector('.standalone-party .party-trip-text'),null,{timeout:15000});
-    if(!await person.page.locator('[data-party-action="ready"]').isVisible())await openPartyUI(person);
-    await person.page.locator('[data-party-action="ready"]').click();
-  }
+  await member.page.waitForFunction(before=>{
+    const current=document.querySelector('.party-trip-text')?.textContent;
+    return current&&current!==before;
+  },previous);
+  await member.page.locator('[data-party-action="ready"]').click();
   await leader.page.waitForFunction(()=>!document.querySelector('[data-party-action="start"]').disabled);
   await leader.page.locator('[data-party-action="start"]').click();
   for(const person of [leader,member])await person.page.waitForFunction(()=>{const w=window.__castleTest.world();return w?.coop?.started&&w.stageId==="prt_castle"&&w.story;},null,{timeout:60000});

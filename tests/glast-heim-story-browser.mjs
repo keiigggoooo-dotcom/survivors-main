@@ -85,6 +85,17 @@ try {
         return We.findIndex(stage => stage.id === "glast_heim");
       },
       saved: id => st(id),
+      awakenedStats(hero) {
+        const plain = K5({ ...hero, advancedJob: undefined }), awakened = K5(hero);
+        return { hp: awakened.maxHp / plain.maxHp, atk: awakened.atk / plain.atk };
+      },
+      rescueWithoutAwakening(id) {
+        const rows = Lw(xa(Cw));
+        const row = rows.find(entry => entry.id === id);
+        row.glastRescued = true;
+        delete row.advancedJob;
+        ds.setItem(xa(Cw), JSON.stringify(rows));
+      },
       setupSpecialization() {
         const character = st("glast-browser");
         const nodes = [0, 1, 2].map(branch => Object.values(It).find(talent =>
@@ -177,8 +188,8 @@ try {
         W.spawnJewelPickup(x + 900, y, jewel, "dark_lord");
         return { item, card, egg, jewel };
       },
-      async launch(stage, saved) {
-        const hero = st("glast-browser");
+      async launch(stage, saved, id = "glast-browser") {
+        const hero = st(id);
         cl();
         Gt.hide();
         await Zi(st(hero.id), saved, An, stage);
@@ -826,6 +837,91 @@ try {
     const hero = window.glastTest.saved("glast-browser-skip");
     return { advanced: hero.advancedJob, jobLevel: hero.jobLevel, jobExp: hero.jobExp, exp: hero.exp, clear: hero.stagesCleared.includes("glast_heim") };
   }), { advanced: "high_wizard", jobLevel: 50, jobExp: 0, exp: 0, clear: true });
+  // The Taekwon line has no advanced job. It awakens at the same point instead.
+  await page.evaluate(() => window.glastTest.make("glast-browser-star", "star_gladiator", true, 2));
+  assert.equal(await page.evaluate(() => window.glastTest.max(window.glastTest.saved("glast-browser-star"))), 50);
+  await openGlast("glast-browser-star");
+  await skipButton.click();
+  await page.locator("#npc-options button.primary").click();
+  await promotion.waitFor({ state: "visible" });
+  await page.waitForTimeout(700);
+  const awakening = await page.locator("#picker").textContent();
+  assert.match(awakening, /覺醒拳聖|Awakened Star Gladiator/);
+  assert.match(awakening, /Job Lv 100/);
+  assert.doesNotMatch(awakening, /進階二轉|Advanced second job|undefined|false|共六招|Six skills/);
+  await page.screenshot({ path: fileURLToPath(new URL("star-gladiator-awakening.png", results)) });
+  await page.keyboard.press("1");
+  await page.waitForFunction(() => window.glastTest.saved("glast-browser-star")?.glastRescued);
+  const star = await page.evaluate(() => {
+    const { saved, max, jobName, awakenedStats } = window.glastTest;
+    const hero = saved("glast-browser-star");
+    return { advanced: hero.advancedJob, max: max(hero), name: jobName(hero), level: hero.jobLevel, ...awakenedStats(hero) };
+  });
+  assert.equal(star.advanced, "awakened_star_gladiator");
+  assert.equal(star.max, 100);
+  assert.equal(star.level, 50);
+  assert.match(star.name, /覺醒拳聖|Awakened Star Gladiator/);
+  assert.ok(star.hp > 1.2 && star.hp <= 1.26, `base HP bonus: ${star.hp}`);
+  assert.ok(star.atk > 1 && star.atk <= 1.15 + 1e-9, `attribute ATK bonus: ${star.atk}`);
+
+  // Both specializations open, and the first is kept.
+  await page.evaluate(() => window.glastTest.openTalents("glast-browser-star"));
+  await page.locator('#charpanel [data-tab="talents"]').click();
+  for (const branch of [0, 1]) {
+    await page.locator(`#cp-trees .tree-col.t${branch} .spec-btn`).click();
+    await page.locator("#npc-options button.primary").click();
+  }
+  assert.equal(await page.locator("#cp-trees .spec-btn").count(), 0);
+  assert.equal(await page.locator("#cp-trees .tree-col.t2.off-spec").count(), 1);
+  assert.deepEqual(await page.evaluate(() => {
+    const { spec, secondarySpec } = window.glastTest.saved("glast-browser-star");
+    return [spec, secondarySpec];
+  }), [0, 1]);
+  await page.screenshot({ path: fileURLToPath(new URL("star-gladiator-specializations.png", results)) });
+  await page.locator("#cp-back").click();
+
+  // A regular expedition now runs with the awakened cap and the class's own outfit.
+  await page.evaluate(() => window.glastTest.tryEnterGlast("glast-browser-star"));
+  assert.deepEqual(await page.evaluate(() => {
+    const game = window.glastTest.world();
+    return { story: !!game.glastStory, cap: game.charExp.jobCap, max: game.charExp.jobMax };
+  }), { story: false, cap: 100, max: 100 });
+
+  // Playing the ending awakens a Soul Linker through the same scene.
+  await page.evaluate(async snapshot => {
+    const { make, launch, spoken } = window.glastTest;
+    spoken.length = 0;
+    make("glast-browser-linker", "soul_linker", true, 3);
+    await launch("glast_heim", snapshot, "glast-browser-linker");
+    clearInterval(window.glastDrive);
+    window.glastDrive = setInterval(() => window.glastTest.world()?.glastStory?.advance(), 140);
+  }, victory);
+  await page.waitForFunction(() => !document.querySelector("#picker").classList.contains("hidden"), null, { timeout: 45000 });
+  await page.waitForTimeout(700);
+  assert.match(await page.locator("#picker").textContent(), /覺醒悟靈士|Awakened Soul Linker/);
+  await page.keyboard.press("1");
+  await page.locator("#gameover:not(.hidden)").waitFor({ timeout: 30000 });
+  await page.evaluate(() => clearInterval(window.glastDrive));
+  assert.deepEqual(await page.evaluate(() => {
+    const { saved, spoken, world } = window.glastTest;
+    const hero = saved("glast-browser-linker");
+    return { advanced: hero.advancedJob, rescued: hero.glastRescued, bonus: world().stats.ext.advancedJob,
+      last: spoken.at(-1).line };
+  }), { advanced: "awakened_soul_linker", rescued: true, bonus: true, last: "起身吧，覺醒悟靈士。" });
+  if (await nextChapter.isVisible()) await nextChapter.click();
+  await page.locator("#btn-restart").click();
+  await page.locator("#loading").waitFor({ state: "hidden" });
+
+  // A character that rescued the princess before this update awakens on loading.
+  assert.deepEqual(await page.evaluate(() => {
+    const { rescueWithoutAwakening, saved, max } = window.glastTest;
+    rescueWithoutAwakening("glast-browser-linker");
+    const hero = saved("glast-browser-linker");
+    return { advanced: hero.advancedJob, max: max(hero), level: hero.jobLevel };
+  }), { advanced: "awakened_soul_linker", max: 100, level: 50 });
+  await openGlast("glast-browser-linker");
+  assert.equal(await skipButton.isVisible(), false, "the finished story does not reopen");
+  assert.equal(await departButton.isEnabled(), true);
   assert.deepEqual(errors, []);
   console.log("Glast Heim: three-minute north-to-south escort, departure before the solo duel, Dark Lord spells, save continuity, advancement and dual specializations passed");
 } catch (error) {

@@ -1,4 +1,4 @@
-// The shared world boss map: the packets, Maya's server-side behaviour, her
+// The shared world boss map: the packets, Phreeoni's server-side behaviour, her
 // bar and bonus, and the socket in the battle service.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import { createPartyServer } from "../server/party-server.mjs";
 
 const NOON = Date.UTC(2026, 11, 22, 4, 5);
 const look = { job: "knight", gender: "m", hair: 1, hairColor: 0, cloth: 0, equip: {} };
-const HOME = { x: P.ARENA_HOME[0] * P.ARENA_CELL, y: P.ARENA_HOME[1] * P.ARENA_CELL };
+const HOME = { x: (P.ARENA_HOME[0] + .5) * P.ARENA_CELL, y: (P.ARENA_HOME[1] + .5) * P.ARENA_CELL };
 
 function setup({ cap = 100, maxMaps = 10, firstPool = 90000, random = Math.random } = {}) {
   const clock = { at: NOON };
@@ -49,13 +49,24 @@ test("packets survive a round trip and reject malformed data", () => {
   for (const bad of [["<b>", 1, 0], ["bash", 0, 0], ["bash", 1, [1, 2]], ["bash", 1, "x"], "bash", ["bash", 1, [-1, 0, 0]]]) assert.equal(P.validArenaAct(bad), null);
 });
 
-test("the arena's skill table matches Maya's skills in the game", () => {
-  const main = readFileSync(new URL("../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url), "utf8");
-  const line = main.split("\n").find(text => /^  maya:\[K\(/.test(text));
-  const skills = [...line.matchAll(/K\("[^"]+",(\d+),(\d+),/g)].map(([, cd, range]) => [Number(cd), Number(range)]);
-  assert.deepEqual(P.ARENA_SKILLS.map(({ cd, range }) => [cd, range]), skills);
-  const gates = [...line.matchAll(/antQueenFrom\((\d)/g)].map(match => Number(match[1]));
-  assert.deepEqual(P.ARENA_SKILLS.map(skill => skill.phase).filter(phase => phase > 1), gates);
+test("the shared arena uses Phreeoni's map, spawn, phases and native skills", async () => {
+  const {createPhreeoniSkills,SOGRAT_WORLD_LAYOUT,SOGRAT_SCRIPT} = await import("../ro-survivors-frontend-2026-12-02/standalone-phreeoni.js");
+  const {skills}=createPhreeoniSkills({skill:(name,cd,range)=>({name,cd,range}),solo:f=>f});
+  assert.deepEqual(P.ARENA_SKILLS.map(({cd,range})=>[cd,range]),skills.filter(s=>!s.followUp).map(({cd,range})=>[cd,range]));
+  assert.deepEqual(P.ARENA_SKILLS.map(s=>s.phase),[1,1,1,1,2,3]);
+  assert.deepEqual(P.ARENA_HOME,SOGRAT_WORLD_LAYOUT.mvpAt);
+  assert.equal(P.ARENA_MAP.name,SOGRAT_SCRIPT.map);
+  const {collision}=JSON.parse(readFileSync(new URL(`../ro-survivors-frontend-2026-12-02/assets/maps/${P.ARENA_MAP.name}/map.json`,import.meta.url)));
+  assert.deepEqual([P.ARENA_MAP.w,P.ARENA_MAP.h],[collision.w,collision.h]);
+});
+
+test("the first shared frame puts Phreeoni at the dungeon cell centre on the minimap", () => {
+  const { enter, run } = setup();
+  const client = enter("anon:spawn");
+  run(1);
+  const { x, y } = client.frames[0];
+  assert.deepEqual({ x, y }, HOME);
+  assert.deepEqual([Math.floor(x / P.ARENA_CELL), Math.floor(P.ARENA_MAP.h - y / P.ARENA_CELL)], [98, 90]);
 });
 
 test("a hundred players share one map and the next one opens another", () => {
@@ -95,7 +106,7 @@ test("the roster stays right when a seat is reused within one tick", () => {
   assert.ok(!JSON.stringify(e.texts).includes('"key"'), "player keys are never shared");
 });
 
-test("Maya chases inside her chamber, casts for everyone, and ignores the dead", () => {
+test("Phreeoni chases inside her chamber, casts for everyone, and ignores the dead", () => {
   const { enter, run, arena } = setup();
   const a = enter("anon:a"), b = enter("anon:b");
   const spot = { x: HOME.x - 500, y: HOME.y + 60 };
@@ -107,13 +118,13 @@ test("Maya chases inside her chamber, casts for everyone, and ignores the dead",
   const casts = a.of("cast");
   assert.ok(casts.length >= 3);
   assert.deepEqual(casts, b.of("cast"), "everyone sees the same casts");
-  assert.ok(casts.every(c => c.i < 4 && c.to[0] === a.player.slot), "no eggs or charge in phase one");
-  assert.ok(arenaWalkable(108 * 32, 156 * 32));
-  // Far down a tunnel nobody can pull her out.
-  run(100, () => { a.at(108 * 32, 156 * 32); b.at(108 * 32, 156 * 32, { state: P.ARENA_DEAD }); });
-  const { maya } = arena.maps.get(1);
+  assert.ok(casts.every(c => c.i < 4 && c.to[0] === a.player.slot), "no swallow or whirlwind in phase one");
+  // Unwalkable coordinates cannot drag him off the desert. He returns home once everyone is down.
+  assert.equal(arenaWalkable(0,0),false);
+  run(100, () => { a.at(0, 0, {state:P.ARENA_DEAD}); b.at(spot.x,spot.y,{state:P.ARENA_DEAD}); });
+  const { boss } = arena.maps.get(1);
   assert.equal(a.frames.at(-1).target, P.ARENA_NO_TARGET);
-  assert.ok(Math.hypot(maya.x - HOME.x, maya.y - HOME.y) < 40, "she went home");
+  assert.ok(Math.hypot(boss.x - HOME.x, boss.y - HOME.y) < 40, "she went home");
 });
 
 test("a crowd draws several tremors at once", () => {
@@ -143,7 +154,8 @@ test("the dashboard sets how often she casts, how many she aims at, and her bar"
     run(1);
     assert.ok(Math.abs(before - one.frames.at(-1).bar - .1) < .001, `${before} ${one.frames.at(-1).bar}`);
   }
-  assert.ok(casts[200] > casts[50] * 2, JSON.stringify(casts));
+  // Sand Assault locks the caster for the full animation at either setting.
+  assert.ok(casts[200] > casts[50] * 1.75, JSON.stringify(casts));
 });
 
 test("her bar takes no more from one fighter than the dashboard's highest rate", () => {
@@ -177,9 +189,9 @@ test("her bar scales with the fighters and pays each one a fifth of their part",
   run(12, step);
   assert.equal(a.frames.at(-1).hidden, false);
   // Impossible damage cannot empty the bar in one packet.
-  const before = arena.maps.get(1).maya.bar;
+  const before = arena.maps.get(1).boss.bar;
   a.at(HOME.x, HOME.y + 60, { points: 1e6 });
-  assert.ok(before - arena.maps.get(1).maya.bar <= .31);
+  assert.ok(before - arena.maps.get(1).boss.bar <= .31);
 });
 
 test("phases follow the shared pool, and the end reaches everyone once", () => {
@@ -422,4 +434,45 @@ test("a burst after a network stall keeps the seat, a flood does not", async t =
   for (let i = 0; i < 1000; i++) ws.send(input);
   assert.equal(await closed, "rate");
   assert.equal(await players(), 0);
+});
+
+test("a shared swallow locks the same aim for all players and stops movement through the bite",()=>{
+  const {clock,enter,worldBoss,run}=setup({firstPool:3000,random:()=>0});
+  const a=enter("anon:a"),b=enter("anon:b");
+  let seq=0;
+  while(worldBoss.view().event.share>.66 && seq<20){
+    clock.at+=2000;
+    worldBoss.report({key:"anon:a",name:"a",job:"knight",run:"run-fight",seq:++seq,points:400});
+  }
+  assert.equal(worldBoss.view().event.phase,2);
+  const spot={x:HOME.x+150,y:HOME.y};
+  for(let i=0;i<25&&!a.of("cast").length;i++)run(1,()=>{a.at(spot.x,spot.y);b.at(spot.x+20,spot.y)});
+  const cast=a.of("cast")[0];
+  assert.ok(P.ARENA_SKILLS[cast.i].swallow);
+  assert.deepEqual(cast.aims,[spot]);
+  assert.deepEqual(cast,b.of("cast")[0]);
+  run(19,()=>{a.at(HOME.x-300,HOME.y);b.at(HOME.x,HOME.y+160)});
+  assert.equal(a.of("cast").length,1);
+  assert.deepEqual(a.frames.slice(-19).map(f=>[f.x,f.y]),Array(19).fill([cast.x,cast.y]));
+});
+
+test("the shared map opens a tuned swallow at full health and keeps its original duration",()=>{
+  const {enter,worldBoss,run}=setup({random:()=>0});
+  const change=patch=>{
+    const {rules,version}=worldBoss.manage("operator",{mode:"read"});
+    assert.ok(worldBoss.manage("operator",{mode:"now",version,rules:{...rules,...patch}}).open);
+  };
+  change({phreeoniPhase2:100,swallowSecs:8,swallowDamage:4.5,swallowCd:22,swallowPull:75});
+  const a=enter("anon:a"),b=enter("anon:b");
+  const fight=()=>{a.at(HOME.x+90,HOME.y);b.at(HOME.x+190,HOME.y);};
+  for(let i=0;i<25&&!a.of("cast").length;i++)run(1,fight);
+  const cast=a.of("cast")[0];
+  assert.equal(cast.i,4);
+  assert.deepEqual(cast.move,{cd:22,secs:8,pull:.75,damage:4.5});
+  assert.deepEqual(cast,b.of("cast")[0]);
+  change({swallowSecs:1});
+  run(36,fight);
+  assert.equal(a.of("cast").length,1);
+  run(12,fight);
+  assert.ok(a.of("cast").length>1);
 });

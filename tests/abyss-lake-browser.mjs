@@ -38,24 +38,24 @@ try {
       .replace("abyssCardCounter(this,t,ge)", "abyssCardCounter(this,t,()=>window.abyss.luck??ge())")
       .replace("abyssMagicWard(this,ge)", "abyssMagicWard(this,()=>window.abyss.luck??ge())") + `
       window.abyss = {
-        jt, sK, Ca, An, Zt, wn, Wl, vb, Lh, ig, yg, jr, we, close: ve,
+        pm, jt, sK, Ca, An, Zt, wn, Wl, vb, Lh, ig, yg, jr, we, close: ve,
         Sh, itemName: kt, extraSkills: S1,
         openSpecialDungeons, K1, ry, expeditionStageRequirements, kI, Ah, td, We, Ff, EG, st, io, II, OI, YG, PARTY_STAGES, qi, Ae, d, cl, Ec, hide: () => Gt.hide(), world: () => W,
         async enter(raidTank = true) {
-          await Zi(st("lake"), undefined, { ...An, raidTank, hp: 3 }, ABYSS_ID);
+          await Zi(st("lake"), undefined, { ...raidTrip(ABYSS_ID, { bank: 1 }).diff, raidTank }, ABYSS_ID);
           await W.world3d.whenReady();
           W.god = true;
-          W.difficulty.bank = 1;
           W.events.onDrop = () => { W.state = "playing"; };
           W.walk.updateFlow(W.player.x, W.player.y);
           return W;
         },
-        // Departs like the panel's button, with the level and speed picked there.
+        // Use the actual solo launch path with the options confirmed in the panel.
         async depart() {
           await new Promise((resolve, reject) => K1(st("lake"), ABYSS_ID, (...args) => Zi(...args).then(resolve, reject)));
           await W.world3d.whenReady();
           W.god = true;
           W.events.onDrop = () => { W.state = "playing"; };
+          W.walk.updateFlow(W.player.x, W.player.y);
           return W;
         },
       };
@@ -104,21 +104,47 @@ try {
   // The tooltip lists the HP of each level. The runs below must agree.
   await page.locator('#sd-detail [data-mob="detale"]').hover();
   const listed = (await page.locator(".st-boss-hp span").allTextContents()).slice(1);
-  assert.deepEqual(listed.map(text => text.slice(0, 2)), ["簡單", "標準", "困難"]);
+  assert.deepEqual(listed.map(text => text.slice(0, 2)), ["簡單", "標準", "困難", "噩夢"]);
   const levelHp = listed.map(text => Number(text.replace(/\D/g, ""))), listedHp = levelHp[1];
   const picked = () => page.locator("#sd-detail .diff-bank .active").allTextContents();
-  assert.deepEqual(await picked(), ["標準", "x1"]);
+  assert.deepEqual(await picked(), ["標準", "x1", "立即"]);
+  await page.locator('#sd-detail [data-bank="1"]').click();
+  assert.deepEqual(await picked(), ["標準", "x1", "累積"]);
+  assert.match(await page.locator('#sd-detail [data-out="bank"]').textContent(), /升級.*B/);
+  await page.locator("#sd-detail [data-raid-tank]").check();
   await page.locator("#sd-go").click();
   assert.deepEqual(await page.evaluate(() => window.abyss.launched), ["abyss_03"]);
 
   const start = await page.evaluate(async () => {
-    const w = await window.abyss.enter();
-    return [w.map.name, w.itemTier(), w.itemLevel(), w.charExp.jobCap, w.spawnable(w.player.x, w.player.y), w.difficulty.hp, w.raid.tank];
+    const w = await window.abyss.depart();
+    return [w.map.name, w.itemTier(), w.itemLevel(), w.charExp.jobCap, w.spawnable(w.player.x, w.player.y), w.difficulty.hp, w.raid.tank, w.banking];
   });
-  assert.deepEqual(start, ["abyss_lake", 4, 80, 100, true, 1, true]);
+  assert.deepEqual(start, ["abyss_lake", 4, 80, 100, true, 1, true, true]);
   await page.waitForFunction(() => window.abyss.world().time > .4);
   assert.equal(await page.locator("#minimap-name").textContent(), "深淵湖地下洞穴 1 樓");
   await page.screenshot({ path: output + "lake.png" });
+  const earnedAt = await page.evaluate(() => {
+    const w = window.abyss.world();
+    w.gainExp((w.expNext - w.exp + .1) / w.stats.expMult);
+    w.zeny = w.chestCost();
+    w.tryOpenChest({});
+    return w.time;
+  });
+  await page.waitForFunction(t => window.abyss.world().time > t + .2, earnedAt);
+  assert.equal(await page.locator("#bank-n").textContent(), "2");
+  assert.equal(await page.locator("#picker").isVisible(), false);
+  await page.keyboard.press("b");
+  await page.waitForFunction(() => window.abyss.world().hand?.chest);
+  // Card animations keep the buttons moving. Wait for the input lock, then use the number shortcut.
+  const choose = async () => {
+    await page.waitForTimeout(1100);
+    await page.keyboard.press("1");
+  };
+  await choose();
+  await page.waitForFunction(() => window.abyss.world().hand?.level);
+  await choose();
+  await page.waitForFunction(() => window.abyss.world().state === "playing" && !window.abyss.world().bankOpen);
+  assert.equal(await page.evaluate(() => window.abyss.world().bankCount), 0);
   if (process.env.ABYSS_PREVIEW) {
     // A scenery view of the yard and its north cells, without the HUD or the hero.
     await page.evaluate(() => {
@@ -287,7 +313,40 @@ try {
       reachable: w.walk.reachable(player.x, player.y), slow: w.buffValue("slow") };
     result.fearFar = cast("龍之恐懼", { distance: 430 });
 
-    // Four eggs hatch where they lie unless the hero breaks them first.
+    // Warnings follow the ground, wherever the boss casts. Damage ignores height, so
+    // a rise that hides part of a warning kills heroes who never saw it.
+    const cover = zone => {
+      const { geometry, position } = zone.mesh, points = geometry.attributes.position;
+      const { widthSegments: cols, heightSegments: rows } = geometry.parameters;
+      const width = zone.w + 16, depth = zone.h + 16, cos = Math.cos(zone.rotation), sin = Math.sin(zone.rotation);
+      const height = (col, row) => points.getY(row * (cols + 1) + col);
+      let seen = 0, buried = 0, floating = 0, low = Infinity, high = -Infinity;
+      for (let a = .02; a < 1; a += .02) for (let b = .05; b < 1; b += .05) {
+        const along = (a - .5) * width, across = (b - .5) * depth;
+        const x = zone.x + cos * along - sin * across, y = zone.y + sin * along + cos * across;
+        if (!w.walk.walkable(x, y)) continue;
+        const col = Math.floor(a * cols), row = Math.floor(b * rows), u = a * cols - col, v = b * rows - row;
+        const mesh = position.y + (height(col, row) * (1 - u) + height(col + 1, row) * u) * (1 - v)
+          + (height(col, row + 1) * (1 - u) + height(col + 1, row + 1) * u) * v;
+        const ground = w.world3d.heightAt(x, y);
+        seen++; low = Math.min(low, ground); high = Math.max(high, ground);
+        if (ground - mesh > 24) buried++;
+        if (mesh - ground > 24) floating++;
+      }
+      return { seen, buried: buried / seen, floating: floating / seen, spread: high - low };
+    };
+    result.warnings = [];
+    for (const name of ["火焰吐息", "暗黑吐息", "龍之恐懼"]) for (const [x, y, angle] of [[23277, 3838, 3.69], [23888, 6544, -1.2], [23000, 3300, .6]]) {
+      const old = new Set(w.world3d.groundSprites);
+      boss.x = x; boss.y = y;
+      table.find(skill => t.d(skill.name) === name).run(w, boss, { aim: () => ({ x: x + Math.cos(angle) * 200, y: y + Math.sin(angle) * 200 }), rnd: Math.random });
+      for (let i = 0; i < 16; i++) { [player.x, player.y] = [post.x + 300, post.y]; w.tick(.05); }
+      w.renderWorld();
+      result.warnings.push({ name, ...cover(w.world3d.groundSprites.find(zone => !old.has(zone) && zone.progress > .2 && zone.progress < 1)) });
+      for (let i = 0; i < 40; i++) w.tick(.05);
+    }
+
+    // Four eggs hatch into three Novus each unless the hero breaks them first.
     w.spawnEnemy = spawnEnemy;
     const spawn = w.spawn;
     w.spawn = () => {};
@@ -296,8 +355,15 @@ try {
     cast("召喚龍蛋", { distance: 300 });
     result.eggs = count("dragon_egg");
     w.forceKill(w.enemies.find(mob => !mob.dead && mob.def.id === "dragon_egg"));
+    const born = [];
+    w.spawnEnemy = (id, scale, elite, at, ...rest) => {
+      if (id === "novus") born.push([Math.round(at.x), Math.round(at.y), w.walk.walkable(at.x, at.y)]);
+      return spawnEnemy.call(w, id, scale, elite, at, ...rest);
+    };
     for (let i = 0; i < 180; i++) w.tick(.05);
+    w.spawnEnemy = spawnEnemy;
     result.hatched = [count("dragon_egg"), count("novus")];
+    result.born = { spots: new Set(born.map(String)).size, open: born.every(at => at[2]) };
     for (const mob of [...w.enemies]) if (mob !== boss) w.forceKill(mob);
     w.spawn = spawn;
     t.restore = () => { w.hurtPlayer = hurt; };
@@ -319,8 +385,11 @@ try {
   assert.ok(skills.fear.pushed > 330 && skills.fear.pushed < 400, "pushed to " + skills.fear.pushed);
   assert.equal(skills.fear.reachable, true);
   assert.deepEqual(skills.fearFar, []);
+  assert.ok(Math.max(...skills.warnings.map(zone => zone.spread)) > 100, "a cast across uneven ground");
+  for (const zone of skills.warnings) assert.ok(zone.seen > 100 && zone.buried < .01 && zone.floating < .01, JSON.stringify(zone));
   assert.equal(skills.eggs, 4);
-  assert.deepEqual(skills.hatched, [0, 3]);
+  assert.deepEqual(skills.hatched, [0, 9]);
+  assert.deepEqual(skills.born, { spots: 9, open: true });
   for (const [file, name, options] of [
     ["fire-warning", "火焰吐息", { stop: .9 }], ["fire", "火焰吐息", { stop: 1.5 }],
     ["dark-warning", "暗黑吐息", { stop: 1.1 }], ["dark", "暗黑吐息", { stop: 1.6 }],
@@ -407,7 +476,7 @@ try {
 
   // Each level and speed picked in the panel reaches the battle.
   const levels = [];
-  for (const [raid, name, pace] of [[0, "簡單", 3], [1, "標準", 1], [2, "困難", 2]]) {
+  for (const [raid, name, pace] of [[0, "簡單", 3], [1, "標準", 1], [2, "困難", 2], [3, "噩夢", 2]]) {
     await page.evaluate(() => {
       window.abyss.cl();
       for (const id of ["gameover", "npc-dialog"]) window.abyss.close(id);
@@ -416,11 +485,11 @@ try {
     });
     await page.locator(`#sd-detail [data-raid-raid="${raid}"]`).click();
     await page.locator(`#sd-detail [data-raid-pace="${pace}"]`).click();
-    assert.deepEqual(await picked(), [name, "x" + pace]);
-    if (raid === 2) await page.screenshot({ path: output + "levels.png", animations: "disabled" });
+    assert.deepEqual(await picked(), [name, "x" + pace, "累積"]);
+    if (raid === 3) await page.screenshot({ path: output + "levels.png", animations: "disabled" });
+    await page.locator("#sd-go").click();
     levels.push(await page.evaluate(async () => {
       const w = await window.abyss.depart(), { raid } = w, enemy = id => w.spawnEnemy(id, 1, false, { x: w.player.x + 200, y: w.player.y });
-      window.abyss.close("special-dungeons");
       const mob = enemy("ferus"), boss = w.spawnBoss("detale", w.player.x + 200, w.player.y);
       const weights = window.abyss.qi.detale.map(({ id, rate }) => window.abyss.ry(id, rate, true) * raid.loot);
       let rolls = 0;
@@ -435,15 +504,79 @@ try {
     }));
   }
   console.log(levels);
-  assert.deepEqual(levels.map(l => [l.pace, l.loot, l.rolls]), [[3, 1, 4], [1, 2, 4], [2, 3, 5]]);
+  assert.deepEqual(levels.map(l => [l.pace, l.loot, l.rolls]), [[3, 1, 4], [1, 2, 4], [2, 3, 5], [2, 5, 6]]);
   for (const [i, l] of levels.entries()) assert.ok(Math.abs(l.bossHp / levelHp[i] - 1) < 1e-4, `${l.bossHp} HP, listed as ${levelHp[i]}`);
-  // Hits grow by a quarter on standard and by 60% on hard.
+  // Hits grow by a quarter on standard, by 60% on hard and by 110% on nightmare.
   for (const key of ["hit", "bossHit"]) {
-    const [easy, standard, hard] = levels.map(l => l[key]);
-    assert.ok(Math.abs(standard / easy - 1.25) < .03 && Math.abs(hard / easy - 1.6) < .03, key + " " + [easy, standard, hard]);
+    const [easy, standard, hard, nightmare] = levels.map(l => l[key]);
+    assert.ok(Math.abs(standard / easy - 1.25) < .03 && Math.abs(hard / easy - 1.6) < .03 && Math.abs(nightmare / easy - 2.1) < .04, key + " " + [easy, standard, hard, nightmare]);
   }
   assert.ok(levels[0].mob < levels[1].mob && levels[1].mob < levels[2].mob);
   assert.ok(levels[0].speed > levels[1].speed * 1.8 && levels[2].speed > levels[1].speed * 1.3, "battle speeds " + levels.map(l => l.speed));
+  // Every boss teleports on nightmare: it lands beside a hero who kept away and strikes
+  // the circle around itself, which running straight out of it avoids.
+  const blinks = await page.evaluate(() => {
+    const t = window.abyss, w = t.world(), { player } = w, { cell } = w.raid.effects, out = [];
+    w.spawn = () => {};
+    w.spawnEnemy = () => null;
+    // Let whoever is still climbing out of the ground finish first.
+    for (let i = 0; i < 20; i++) w.tick(.05);
+    for (const mob of [...w.enemies]) w.vanishEnemy(mob);
+    w.bosses.length = 0;
+    w.weapons.length = 0;
+    const speed = w.classDef.speed * t.pm * w.stats.speedMult;
+    const hits = [];
+    w.hurtPlayer = (amount, enemy) => enemy === w.bosses[0] && hits.push(+(amount / enemy.damage).toFixed(2));
+    for (const [floor, id] of ["acidus", "hydrolancer", "detale"].entries()) for (const [run, fury] of [[false, false], [true, false], [true, true]]) {
+      const [x, y] = [[150, 140], [385, 265], [746, 204]][floor].map(at => (at + .5) * cell);
+      [player.x, player.y] = [x, y];
+      w.walk.updateFlow(x, y);
+      // Somewhere on this floor, out of reach of every other skill.
+      let far;
+      for (let r = 700; r < 1300 && !far; r += 50) for (let a = 0; a < 6.28 && !far; a += .1) {
+        const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+        if (w.walk.walkable(px, py) && w.walk.reachable(px, py)) far = [px, py];
+      }
+      const spawnEnemy = w.spawnEnemy;
+      delete w.spawnEnemy;
+      const boss = w.spawnBoss(id, ...far);
+      w.spawnEnemy = spawnEnemy;
+      [boss.x, boss.y] = far;
+      const brain = w.bossBrains.get(boss), own = t.Ec[id].length, from = Math.hypot(boss.x - x, boss.y - y);
+      const names = brain.skills.map(skill => t.d(skill.name));
+      w.raid.state.barrier = Infinity;
+      brain.gcd = Infinity;
+      boss.tierFury = fury;
+      hits.length = 0;
+      brain.cast(w, own, { pos: () => ({ x: player.x, y: player.y }), mid: 1 });
+      let landed, away;
+      for (let at = 0; at < 2.6; at += .05) {
+        if (!landed && Math.hypot(boss.x - player.x, boss.y - player.y) < 130) landed = [boss.x, boss.y, at];
+        if (landed && run) {
+          // Straight out, at the hero's own speed, half a second after seeing the circle.
+          away ??= [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2, 2.6, -2.6, 3.1].map(turn => Math.atan2(y - landed[1], x - landed[0]) + turn)
+            .find(a => [80, 160, 240, 320].every(r => w.walk.walkable(x + Math.cos(a) * r, y + Math.sin(a) * r)));
+          const gone = Math.max(0, at - landed[2] - .5) * speed;
+          [player.x, player.y] = [x + Math.cos(away) * gone, y + Math.sin(away) * gone];
+        } else [player.x, player.y] = [x, y];
+        w.arrivedAt = w.time;
+        // Level-ups from the kills above must not pause the clock.
+        w.state = "playing";
+        w.tick(.05);
+      }
+      out.push({ id, run, fury, from, own, names, landed: landed && Math.hypot(landed[0] - x, landed[1] - y), hits: [...hits], speed });
+      w.vanishEnemy(boss);
+      w.bosses.length = 0;
+    }
+    return out;
+  });
+  console.log(blinks);
+  for (const { id, run, fury, from, own, names, landed, hits } of blinks) {
+    assert.equal(names.length, own + 1, id + " learns one more skill");
+    assert.equal(names[own], "瞬間移動");
+    assert.ok(from >= 690 && landed < 130, id + " crossed " + from + " to " + landed);
+    assert.deepEqual(hits, run ? [] : [4], id + (run ? " dodged" : " hit") + (fury ? " in fury" : ""));
+  }
   // The panel also fits a phone.
   await page.evaluate(() => window.abyss.cl());
   await page.setViewportSize({ width: 390, height: 844 });
@@ -461,7 +594,17 @@ try {
     const box = await button.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= 390, "button inside the phone screen");
   }
-  await page.evaluate(() => window.abyss.close("special-dungeons"));
+  await page.locator('#sd-detail [data-bank="0"]').click();
+  await page.locator("#sd-go").click();
+  assert.equal(await page.evaluate(async () => {
+    const w = await window.abyss.depart();
+    w.gainExp((w.expNext - w.exp + .1) / w.stats.expMult);
+    return w.banking;
+  }), false);
+  await page.waitForFunction(() => window.abyss.world().hand?.level);
+  assert.equal(await page.locator("#bank-btn").isVisible(), false);
+  await choose();
+  await page.waitForFunction(() => window.abyss.world().state === "playing");
   await page.setViewportSize({ width: 1280, height: 900 });
   await verifyAbyssCards(page);
   assert.deepEqual(errors, []);

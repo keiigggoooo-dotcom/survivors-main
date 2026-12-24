@@ -53,6 +53,7 @@ const accountKey = (base, key) => accountSlot(authKey(base), owner) + key;
 async function startDevice(base, viewport, seed, enabled = true, protection = null) {
   const context = await browser.newContext({viewport, locale: "zh-TW", reducedMotion: "reduce", serviceWorkers: "block"});
   const page = await context.newPage();
+  if (protection?.clock) await page.clock.install();
   page.on("pageerror", error => {
     errors.push(error);
     console.error(error);
@@ -99,6 +100,8 @@ async function startDevice(base, viewport, seed, enabled = true, protection = nu
     saveProtection: Boolean(protection),
     confirmedImports: Boolean(protection),
     liveHandoff: Boolean(protection?.socket),
+    accountDeletion: Boolean(protection?.sharedService),
+    sharedAccountService: protection?.sharedService,
   } : {supabaseUrl: "", publishableKey: ""}}));
   if (protection?.socket) {
     await page.routeWebSocket("**/realtime/v1/websocket*", ws => protection.socket(ws));
@@ -171,7 +174,10 @@ async function startDevice(base, viewport, seed, enabled = true, protection = nu
       }
       if (protection && url.pathname.endsWith("/ro_cloud_history")) {
         const revision = url.searchParams.get("revision")?.slice(3);
+        const uploadId = url.searchParams.get("save->>uploadId")?.slice(3);
         assert.equal(url.searchParams.get("owner_id"), "eq." + owner);
+        if (uploadId) return route.fulfill({json: protection.history.filter(entry => entry.save.uploadId === uploadId)
+          .map(({revision}) => ({revision}))});
         if (revision) return route.fulfill({json: protection.history.filter(entry => entry.revision === revision)});
         assert.equal(url.searchParams.get("select"), "revision,updated_at");
         return route.fulfill({json: protection.history.map(({revision, updated_at}) => ({revision, updated_at}))});
@@ -195,6 +201,20 @@ async function startDevice(base, viewport, seed, enabled = true, protection = nu
       if (url.pathname.endsWith("/logout")) {
         assert.equal(url.searchParams.get("scope"), "local");
         return route.fulfill({status: 204});
+      }
+      if (url.pathname.endsWith("/rest/v1/ro_cloud_warehouse_parts")) {
+        assert.equal(method,"GET");
+        assert.equal(url.searchParams.get("owner_id"),"eq." + owner);
+        assert.equal(url.searchParams.get("select"),"parts");
+        const items = protection.versions.get(url.searchParams.get("digest").slice(3));
+        protection.partReads++;
+        return route.fulfill({json:items ? [{parts:[items.slice(0,128),[],items.slice(128)]}] : []});
+      }
+      if (url.pathname.endsWith("/rest/v1/ro_cloud_warehouses")) {
+        assert.equal(method,"GET");
+        assert.equal(url.searchParams.get("owner_id"),"eq." + owner);
+        const items = protection.versions.get(url.searchParams.get("digest").slice(3));
+        return route.fulfill({json:items ? [{items}] : []});
       }
       assert.ok(url.pathname.endsWith("/rest/v1/ro_cloud_saves"));
       if (protection) assert.equal(method, "GET", "Protected writes must use a lease");
@@ -415,11 +435,15 @@ async function verifyLoginOptions(base) {
   const secret = login.locator('input[name="password"]');
   const readEmail = () => page.evaluate(() => Object.entries(localStorage)
     .find(([key]) => key.endsWith(":remembered-email"))?.[1]);
+  // What a service of the game gets as proof of sign-in.
+  const session = () => page.evaluate(async () => (await import("./cloud-save.js")).playerSession()?.token() ?? null);
   await checkPasswordLogin(login);
+  assert.equal(await session(), null);
   assert.ok(!await remember.isChecked());
   assert.equal(await readEmail(), undefined);
   await remember.check();
   const account = await passwordLogin(page, resetPassword, true);
+  assert.equal(await session(), testToken);
   assert.equal(await readEmail(), email);
   assert.ok(await page.evaluate(value => !Object.values(localStorage).some(item => item.includes(value)), resetPassword));
   await account.locator("#cloud-save-close").click();
@@ -441,6 +465,7 @@ async function verifyLoginOptions(base) {
   await page.locator("#sp-login-tab").click();
   await login.getByRole("button", {name: "登出"}).click();
   await checkPasswordLogin(login);
+  assert.equal(await session(), null);
   assert.equal(await address.inputValue(), email);
   assert.equal(await secret.inputValue(), "");
   assert.ok(await remember.isChecked());
@@ -606,13 +631,31 @@ async function verifyManualImport(base) {
   await page.context().close();
 }
 
+// The server expands patches atomically before exposing a save or recording
+// history. Keep the actual request untouched so tests can check its size.
+function withResolvedBag(save) {
+  const result = structuredClone(save);
+  const key = "ro-survivors.account.v1";
+  const patch = result.data[key]?.inventory;
+  if (!patch || Array.isArray(patch)) return result;
+  assert.equal(patch.base, row.revision);
+  const previous = row.save.data[key].inventory;
+  const items = patch.parts?.flatMap(part => Array.isArray(part)
+    ? previous.slice(part[0], part[0]+part[1]) : [part]) ?? previous;
+  assert.equal(items.length,patch.count);
+  result.data[key].inventory = items;
+  return result;
+}
+
 async function verifyImportantActions(base) {
   const lease = randomUUID();
   const stashKey = "ro-survivors.account.v1";
   const runKey = "ro-survivors.run.v1." + oldCharacter.id;
-  const writes = [];
+  const writes = [], checkpoints = [];
+  let requireFull = false;
   row = null;
   const page = await startDevice(base, {width: 1280, height: 900}, oldCharacter, true, {
+    clock: true,
     gameHook: `
       window.shopTest = {
         ore: Ut.phracon,
@@ -639,12 +682,20 @@ async function verifyImportantActions(base) {
         },
       };`,
     rpc(name, args) {
-      if (name === "ro_cloud_claim") return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      if (name === "ro_cloud_claim") return {lease_id: lease, run_sync: 1, head: row && {revision: row.revision, updated_at: row.updated_at}};
       assert.equal(name, "ro_cloud_commit");
       assert.equal(args.p_lease, lease);
       assert.equal(args.p_revision, row?.revision ?? null);
       const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
-      row = {...head, save: args.p_save};
+      let save = args.p_save;
+      if (save.format === "ro-survivors-run-v1") {
+        assert.equal(save.data, undefined, "a checkpoint cannot pass for a full save");
+        assert.ok(!Object.hasOwn(save.body.data, stashKey));
+        checkpoints.push(save.body);
+        if (requireFull) return {full: true};
+        save = {...save.body, data: {...save.body.data, [stashKey]: row.save.data[stashKey]}};
+      }
+      row = {...head, save};
       writes.push(row.save.data);
       return head;
     },
@@ -665,11 +716,15 @@ async function verifyImportantActions(base) {
   const dialog = await passwordLogin(page, resetPassword);
   await dialog.getByText(synced).waitFor();
   await dialog.locator("#cloud-save-close").click();
+  const body = response => {
+    const save = response.request().postDataJSON().p_save;
+    return save.body ?? save;
+  };
   const commit = async (action, matches = () => true) => {
     const saved = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
-      matches(r.request().postDataJSON().p_save.data), {timeout: 1800});
+      matches(body(r).data), {timeout: 1800});
     await action();
-    return (await saved).request().postDataJSON().p_save.data;
+    return body(await saved).data;
   };
   await page.locator("#btn-vendor").click();
   await page.locator('#shop-items [data-uid="sell"]').click();
@@ -710,10 +765,61 @@ async function verifyImportantActions(base) {
   assert.equal(resumed[runKey], undefined);
   assert.equal(resumed[stashKey].kafra, writes[beforePractice-1][stashKey].kafra + 1);
   await page.evaluate(id => window.shopTest.start(id), oldCharacter.id);
-  const loot = await commit(() => page.evaluate(() => window.shopTest.collect()), data => data[runKey]?.runLoot.length);
+  // Put the next 25 s lease renewal inside the 10 s run upload window.
+  // Renewing must not flush queued loot before its own deadline.
+  const renewal = () => page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_claim"));
+  const renewed = renewal();
+  await page.clock.fastForward(27000);
+  await renewed;
+  await page.clock.fastForward(19500);
+  const spend = () => page.evaluate(async key => {
+    const {progressStorage} = await import("./save-storage.js");
+    const stash = JSON.parse(progressStorage.getItem(key));
+    stash.kafra++;
+    progressStorage.setItem(key, JSON.stringify(stash));
+    window.dispatchEvent(new Event("ro-save-important"));
+  }, accountKey(base, stashKey));
+  const drop = () => page.evaluate(() => window.shopTest.collect());
+  const found = data => data?.[runKey]?.runLoot.length ?? 0;
+  const localLoot = () => page.evaluate(async key =>
+    JSON.parse((await import("./save-storage.js")).progressStorage.getItem(key))?.runLoot.length ?? 0, accountKey(base, runKey));
+
+  // A drop is on the device at once and joins the next upload within 10 s.
+  await commit(spend);
+  const sentAt = Date.now(), beforeDrop = writes.length;
+  const duringDrops = renewal();
+  const paced = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
+    found(body(r).data) === 3, {timeout: 12000});
+  for (let i = 1; i <= 3; i++) {
+    await drop();
+    await page.waitForFunction(() => new Promise(done => setTimeout(() => done(true), 700)));
+    assert.equal(await localLoot(), i);
+  }
+  assert.equal(writes.length, beforeDrop, "drops wait for the run interval");
+  await duringDrops;
+  const loot = body(await paced).data;
+  assert.equal(checkpoints.length, 1, "only drops use the compact path");
+  assert.equal(loot[stashKey], undefined);
+  assert.deepEqual(row.save.data[stashKey], writes[beforeDrop - 1][stashKey]);
+  assert.ok(Date.now() - sentAt > 9000 && Date.now() - sentAt < 11500, `paced upload after ${Date.now() - sentAt} ms`);
+  assert.equal(writes.length, beforeDrop + 1, "one upload carries every waiting drop");
+
+  // Settlement, sales and refinement do not wait, and take the drop along.
+  await drop();
+  assert.equal(found(await commit(spend)), 4);
+  assert.equal(checkpoints.length, 1, "a currency change stays atomic with the latest loot");
+  // A disabled server can decline without writing. Retry the same receipt in full.
+  requireFull = true;
+  // Neither does leaving the page.
+  await drop();
+  const fallback = await commit(() => page.evaluate(() => window.dispatchEvent(new Event("pagehide"))),
+    data => !!data[stashKey] && found(data) === 5);
+  assert.equal(checkpoints.length, 2);
+  assert.equal(row.save.uploadId, checkpoints.at(-1).uploadId);
+  assert.deepEqual(row.save.data, fallback);
   assert.equal(loot[runKey].runLoot.at(-1).id, 2311);
-  assert.deepEqual(loot[runKey].runCards, [4115]);
-  assert.deepEqual(loot[runKey].runEggs, [9001]);
+  assert.deepEqual(loot[runKey].runCards, [4115, 4115, 4115]);
+  assert.deepEqual(loot[runKey].runEggs, [9001, 9001, 9001]);
   assert.ok(await page.evaluate(() => window.saveRequests.length > 0 && window.saveRequests.every(Boolean)));
   await commit(() => page.evaluate(async key => {
     const {progressStorage} = await import("./save-storage.js");
@@ -723,6 +829,194 @@ async function verifyImportantActions(base) {
     window.dispatchEvent(new Event("ro-save-important"));
   }, accountKey(base, stashKey)));
   assert.equal(await page.evaluate(() => window.saveRequests.at(-1)), false, "large UTF-8 saves still upload normally");
+  await page.context().close();
+}
+
+async function verifyWarehouse(base) {
+  row = null;
+  const lease = randomUUID(), stash = "ro-survivors.account.v1", vault = "ro-survivors.warehouse.v1";
+  const versions = new Map(), writes = [];
+  let deferGear = true;
+  const protection = {history: [], versions, partReads:0, gameHook: "window.gearQueue = {pending:()=>deferGearMigration(), roster:js};", rpc(name, args) {
+    if (name === "ro_cloud_claim") return {lease_id: lease, warehouse:true, warehouseParts:true, warehouseRemoval:true, bagDelta:true, gearDeltaLimit:1200, defer_gear:deferGear, head:row && {revision:row.revision,updated_at:row.updated_at}};
+    assert.equal(name,"ro_cloud_commit");
+    assert.equal(args.p_revision,row?.revision ?? null);
+    writes.push(args.p_save);
+    const save = withResolvedBag(args.p_save);
+    const ref = save.data[vault];
+    if (ref?.items) {
+      versions.set(ref.digest,ref.items);
+      delete ref.items;
+    }
+    if (ref?.append || ref?.remove) {
+      assert.equal(ref.base,row.save.data[vault].digest);
+      const removed = new Set(ref.remove);
+      const retained = versions.get(ref.base).filter((_,i) => !removed.has(i));
+      versions.set(ref.digest,retained.concat(ref.append ?? []));
+      delete ref.base;
+      delete ref.remove;
+      delete ref.append;
+    }
+    if (ref) assert.equal(versions.get(ref.digest).length,ref.count);
+    const head = {revision:randomUUID(),updated_at:new Date().toISOString()};
+    row = {...head, save};
+    return head;
+  }};
+  const page = await startDevice(base,{width:1280,height:900},{...oldCharacter,starterGiven:true},true,protection);
+  await page.evaluate(async key => {
+    const {progressStorage} = await import("./save-storage.js");
+    const inventory = Array.from({length:2000},(_,i) => ({
+      uid:"item-"+i, itemId:1105, tier:1, quality:2, cards:[null], affixes:[],
+    }));
+    progressStorage.setItem(key,JSON.stringify({inventory,kafra:125}));
+  },accountKey(base,stash));
+  const dialog = await passwordLogin(page, resetPassword);
+  await dialog.getByText(synced).waitFor();
+  await dialog.locator("#cloud-save-close").click();
+  // A closed gate delays migration, not access or ordinary saves. A
+  // normal renewal admits the existing player without an extra polling API.
+  assert.equal(await page.evaluate(() => window.gearQueue.pending()), true);
+  assert.equal(row.save.data[stash].inventory.length, 2000);
+  assert.ok(!row.save.data[vault]);
+  deferGear = false;
+  const migrated = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
+    r.request().postDataJSON().p_save.data[vault]?.count === 1000, {timeout: 10000});
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.waitForFunction(() => !window.gearQueue.pending());
+  await page.evaluate(() => { window.gearQueue.roster(); });
+  await migrated;
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await page.locator("#charselect .cloud-sync-status").filter({hasText:synced}).waitFor();
+  assert.equal(row.save.data[stash].inventory.length,1000);
+  assert.equal(row.save.data[vault].count,1000);
+  const baseRevision = row.revision;
+  const saved = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
+      r.request().postDataJSON().p_save.data[charactersKey][0].name === "ChangedHero", {timeout:8000});
+  await setName(page,"ChangedHero");
+  await page.evaluate(() => window.dispatchEvent(new Event("ro-save-important")));
+  await saved;
+  assert.deepEqual(writes.at(-1).data[stash].inventory,{base:baseRevision,count:1000});
+  assert.equal(writes.filter(s => s.data[vault]?.items).length,1);
+  assert.deepEqual(writes.at(-1).data[vault],row.save.data[vault]);
+  assert.ok(JSON.stringify(writes.at(-1)).length < JSON.stringify(versions.get(row.save.data[vault].digest)).length / 4);
+  const append = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
+      r.request().postDataJSON().p_save.data[vault]?.count === 1001, {timeout:8000});
+  await page.evaluate(async prefix => {
+    const {progressStorage} = await import("./save-storage.js");
+    const {BAG,storeExcess} = await import("./kafra-storage.js");
+    const current = JSON.parse(progressStorage.getItem(prefix+BAG));
+    current.inventory.push({...current.inventory[0],uid:"new-drop"});
+    storeExcess(progressStorage,key => prefix + key,current,new Set());
+    window.dispatchEvent(new Event("ro-save-important"));
+  },accountKey(base,""));
+  await append;
+  assert.deepEqual(writes.at(-1).data[vault].append.map(item => item.uid),["new-drop"]);
+  assert.equal(writes.at(-1).data[vault].items,undefined);
+  const before = row.save.data[vault].digest;
+  const withdraw = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
+      r.request().postDataJSON().p_save.data[vault]?.count === 998, {timeout:8000});
+  const moved = await page.evaluate(async prefix => {
+    const {progressStorage} = await import("./save-storage.js");
+    const {BAG} = await import("./kafra-storage.js");
+    const {openStorage} = await import("./kafra-warehouse.js");
+    const bag = JSON.parse(progressStorage.getItem(prefix+BAG));
+    bag.inventory.splice(-3);
+    progressStorage.setItem(prefix+BAG,JSON.stringify(bag));
+    const panel = openStorage(progressStorage,key => prefix+key,new Set());
+    const success = panel.move(1,new Set([1000,34,0]));
+    window.dispatchEvent(new Event("ro-save-important"));
+    return success;
+  },accountKey(base,""));
+  assert.ok(moved);
+  await withdraw;
+  const change = writes.at(-1).data[vault];
+  assert.equal(change.base,before);
+  assert.deepEqual(change.remove,[0,34,1000]);
+  assert.equal(change.items,undefined);
+  assert.ok(Buffer.byteLength(JSON.stringify(change)) < 250);
+  const taken = ["item-1000","item-1034","new-drop"];
+  const bagParts = writes.at(-1).data[stash].inventory.parts;
+  assert.deepEqual(bagParts[0],[0,997]);
+  assert.deepEqual(bagParts.slice(1).map(piece => piece.uid),taken);
+  assert.deepEqual(row.save.data[stash].inventory.slice(-3).map(piece => piece.uid),taken);
+  await page.context().close();
+  const second = await startDevice(base,{width:390,height:740},null,true,protection);
+  await passwordLogin(second,resetPassword);
+  const items = await second.evaluate(async key => JSON.parse((await import("./save-storage.js"))
+    .progressStorage.getItem(key)),accountKey(base,vault));
+  assert.deepEqual(items,versions.get(row.save.data[vault].digest));
+  assert.equal(protection.partReads,1);
+  assert.equal(items[0].uid,"item-1001");
+  assert.ok(!items.some(item => taken.includes(item.uid)));
+  const bag = await second.evaluate(async key => JSON.parse((await import("./save-storage.js"))
+    .progressStorage.getItem(key)),accountKey(base,stash));
+  assert.deepEqual(bag.inventory.slice(-3).map(piece => piece.uid),taken);
+  assert.equal(await storedName(second),"ChangedHero");
+  await second.context().close();
+}
+
+async function verifyLargeInventory(base) {
+  row = null;
+  const lease = randomUUID(), stashKey = "ro-survivors.account.v1";
+  const writes = [];
+  let claims = 0;
+  const page = await startDevice(base, {width: 1280, height: 900}, oldCharacter, true, {
+    clock: true,
+    rpc(name, args) {
+      if (name === "ro_cloud_claim") {
+        claims++;
+        return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      }
+      assert.equal(name, "ro_cloud_commit");
+      assert.equal(args.p_lease, lease);
+      assert.equal(args.p_revision, row?.revision ?? null);
+      const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
+      row = {...head, save: args.p_save};
+      writes.push(row.save.data[charactersKey][0].name);
+      return head;
+    },
+  });
+  await page.evaluate(async key => {
+    const {progressStorage} = await import("./save-storage.js");
+    const inventory = Array.from({length: 8000}, (_, i) => ({
+      uid: "inventory_" + i, itemId: 1105, tier: 1, ilvl: 37, quality: 2, refine: 1,
+      cards: [4001, null], jewels: [], affixes: [{stat: "atk", value: 5}],
+    }));
+    progressStorage.setItem(key, JSON.stringify({kafra: 125, inventory}));
+  }, accountKey(base, stashKey));
+  const dialog = await passwordLogin(page, resetPassword);
+  await dialog.getByText(synced).waitFor();
+  await dialog.locator("#cloud-save-close").click();
+  assert.ok(Buffer.byteLength(JSON.stringify(row.save.data)) >= 1024 * 1024);
+  // Login may add starter gear. Count only writes after the account panel's refresh.
+  writes.length = 0;
+  const original = row.save.data[stashKey];
+  const status = page.locator("#charselect .cloud-sync-status");
+  const checkpoint = async name => {
+    await setName(page, name);
+    await page.evaluate(() => window.dispatchEvent(new Event("ro-save-important")));
+  };
+  await checkpoint("FirstDrop");
+  await status.filter({hasText: "同步中"}).waitFor();
+  await page.clock.fastForward(13000);
+  await checkpoint("SecondDrop");
+  const beforeRenewal = claims;
+  const renewed = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_claim"));
+  await page.clock.fastForward(13000);
+  await renewed;
+  assert.ok(claims > beforeRenewal);
+  assert.deepEqual(writes, [], "neither polling nor renewal bypasses the pending upload");
+  await checkpoint("LatestDrop");
+  await page.clock.fastForward(4500);
+  await status.filter({hasText: synced}).waitFor();
+  assert.deepEqual(writes, ["LatestDrop"]);
+  assert.deepEqual(row.save.data[stashKey], original);
+  await checkpoint("Leaving");
+  await status.filter({hasText: "同步中"}).waitFor();
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await status.filter({hasText: synced}).waitFor({timeout: 3000});
+  assert.deepEqual(writes, ["LatestDrop", "Leaving"]);
+  assert.deepEqual(row.save.data[stashKey], original);
   await page.context().close();
 }
 
@@ -883,14 +1177,157 @@ async function verifyCloudRefining(base) {
   await page.context().close();
 }
 
-async function verifyProtectedSync(base) {
+// Returning to the title only helps if the cloud save really loads there. A
+// second open tab prevents that, so play must stay paused with the reason shown.
+async function verifyBlockedCloudLoad(base) {
   row = null;
+  password = resetPassword;
   const lease = randomUUID();
-  const writes = [];
   const protection = {
     rpc(name, args) {
       if (name === "ro_cloud_claim") {
         return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      }
+      assert.equal(name, "ro_cloud_commit");
+      if (args.p_revision !== (row?.revision ?? null)) return {conflict: true};
+      const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
+      row = {...head, save: args.p_save};
+      return head;
+    },
+  };
+  const page = await startDevice(base, {width: 390, height: 740}, oldCharacter, true, protection);
+  const panel = await passwordLogin(page, resetPassword);
+  await panel.locator("#cloud-save-close").click();
+  const other = await page.context().newPage();
+  await other.goto(new URL("legal.html", base).href);
+  await other.evaluate(name => {
+    void navigator.locks.request(name, {mode: "shared"}, () => new Promise(() => {}));
+  }, accountSlot(authKey(base), owner) + "progress:tab");
+  const data = structuredClone(row.save.data);
+  data[charactersKey][0].name = "OtherDevice";
+  row = {revision: randomUUID(), updated_at: new Date().toISOString(), save: {...row.save, data}};
+  await page.reload({waitUntil: "domcontentloaded"});
+  const blocker = page.locator("#cloud-device[open]");
+  await blocker.getByText(/關閉其他遊戲分頁/).waitFor({timeout: 15000});
+  assert.equal(await storedName(page), oldCharacter.name);
+  await other.close();
+  await blocker.locator("#cloud-device-retry").click();
+  await blocker.waitFor({state: "detached", timeout: 8000});
+  assert.equal(await storedName(page), "OtherDevice");
+  await page.context().close();
+}
+
+// The server can hold an upload whose acknowledgement never matches it: the
+// browser resends the request after a dropped connection, or a slow upload lands
+// after the next one was prepared. Both answer "conflict", and both are still
+// this device's own progress, so the run on screen must go on.
+async function verifyOwnConflicts(base) {
+  row = null;
+  password = resetPassword;
+  const lease = randomUUID();
+  const commit = args => {
+    if (args.p_revision !== (row?.revision ?? null)) return {conflict: true};
+    const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
+    row = {...head, save: args.p_save};
+    return head;
+  };
+  const protection = {
+    history: [],
+    rpc(name, args) {
+      if (name === "ro_cloud_claim") {
+        return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      }
+      assert.equal(name, "ro_cloud_commit");
+      return commit(args);
+    },
+  };
+  const page = await startDevice(base, {width: 1024, height: 768}, oldCharacter, true, protection);
+  const panel = await passwordLogin(page, resetPassword);
+  await panel.locator("#cloud-save-close").click();
+  await page.locator("#slots").getByText(oldCharacter.name, {exact: true}).first().click();
+  await page.locator("#btn-play").click();
+  await page.locator("#charselect.hidden").waitFor({state: "attached"});
+  const checkpoint = async name => {
+    await setName(page, name);
+    await page.evaluate(() => window.dispatchEvent(new Event("ro-save-important")));
+  };
+  const blocker = page.locator("#cloud-device[open]");
+  const cloudName = () => row.save.data[charactersKey][0].name;
+  const expectUploaded = async name => {
+    const until = Date.now() + 20000;
+    const status = page.locator("#charselect .cloud-sync-status");
+    while (Date.now() < until && !await blocker.count() &&
+        (cloudName() !== name || await status.textContent() !== "進度已同步。")) await page.waitForTimeout(100);
+    if (await blocker.count()) assert.fail("the player's own upload interrupted play: " + await blocker.innerText());
+    assert.equal(cloudName(), name);
+    assert.equal(await storedName(page), name);
+  };
+  const intercept = handler => page.route("**/rpc/ro_cloud_commit", handler, {times: 1});
+
+  // The first copy was saved, its answer was lost, and the browser sent it again.
+  await intercept(route => {
+    const args = route.request().postDataJSON();
+    commit(args);
+    return route.fulfill({json: commit(args)});
+  });
+  await checkpoint("SentTwice");
+  await expectUploaded("SentTwice");
+  await checkpoint("AfterResend");
+  await expectUploaded("AfterResend");
+
+  // A write is already on the server when a newer local change lands.
+  // Delivering the older response cannot label the newer change as synced.
+  await intercept(async route => {
+    const head = commit(route.request().postDataJSON());
+    await setName(page, "LocalAhead");
+    assert.equal(await page.evaluate(async () => (await import("./save-storage.js")).progressSaved()), true);
+    return route.fulfill({json: head});
+  });
+  await checkpoint("EarlyReply");
+  await page.waitForFunction(() =>
+    document.querySelector("#charselect .cloud-sync-status").textContent === "本機已保存。", null, {timeout: 8000});
+  assert.equal(cloudName(), "EarlyReply");
+  assert.equal(await storedName(page), "LocalAhead");
+  await page.evaluate(() => window.dispatchEvent(new Event("ro-save-important")));
+  await expectUploaded("LocalAhead");
+  assert.equal(await page.locator("#charselect .cloud-sync-status").textContent(), "進度已同步。");
+
+  // The first upload timed out here but reaches the server just before the second.
+  let late;
+  await intercept(route => {
+    late = route.request().postDataJSON();
+    return route.abort("timedout");
+  });
+  await checkpoint("ArrivesLate");
+  while (!late) await page.waitForTimeout(50);
+  await intercept(route => {
+    commit(late);
+    return route.fulfill({json: commit(route.request().postDataJSON())});
+  });
+  await checkpoint("AfterLate");
+  await expectUploaded("AfterLate");
+
+  // A different device's save in the same position still stops this one.
+  await intercept(route => {
+    row = {...row, revision: randomUUID(), save: structuredClone(row.save)};
+    row.save.data[charactersKey][0].name = "OtherDevice";
+    return route.fulfill({json: commit(route.request().postDataJSON())});
+  });
+  await checkpoint("LocalOnly");
+  await blocker.getByText(/回到首頁後會自動載入雲端存檔/).waitFor({timeout: 8000});
+  assert.equal(cloudName(), "OtherDevice");
+  await page.context().close();
+}
+
+async function verifyProtectedSync(base) {
+  row = null;
+  let lease = randomUUID();
+  const writes = [];
+  const protection = {
+    history: [],
+    rpc(name, args) {
+      if (name === "ro_cloud_claim") {
+        return {lease_id: lease, full_text: 1, head: row && {revision: row.revision, updated_at: row.updated_at}};
       }
       assert.equal(name, "ro_cloud_commit");
       assert.equal(args.p_lease, lease);
@@ -922,10 +1359,15 @@ async function verifyProtectedSync(base) {
     await setName(page, name);
     await page.evaluate(() => window.dispatchEvent(new Event("ro-save-important")));
   };
-  const dropResponse = async name => {
+  const dropResponse = async (name, {leaseExpires = false} = {}) => {
     // The server commits normally. Only the response is lost.
     await page.route("**/rpc/ro_cloud_commit", route => {
+      if (name === "CheckpointOne") {
+        assert.equal(route.request().headers()["content-type"], "text/plain");
+        assert.equal(route.request().postDataJSON().p_save.data[charactersKey][0].future.length, 270000);
+      }
       protection.rpc("ro_cloud_commit", route.request().postDataJSON());
+      if (leaseExpires) lease = randomUUID();
       return route.abort("connectionreset");
     }, {times: 1});
     const failed = page.waitForEvent("requestfailed", {
@@ -944,8 +1386,27 @@ async function verifyProtectedSync(base) {
     assert.equal(await blocker.count(), 0, "a lost acknowledgement must not interrupt play");
   };
   await enterGame();
+  // Exercise the real SDK and the ordinary lost-response receipt over both transports.
+  await page.evaluate(async key => {
+    const {progressStorage} = await import("./save-storage.js");
+    const slot = (await import("./save-slots.js")).saveKey(key);
+    const chars = JSON.parse(progressStorage.getItem(slot));
+    chars[0].future = "x".repeat(270000);
+    progressStorage.setItem(slot, JSON.stringify(chars));
+  }, charactersKey);
   await dropResponse("CheckpointOne");
+  // Recover the large text upload, then send the next change over JSON.
+  // The 270 kB request consumes the 10 s budget even when its reply is lost.
+  await page.evaluate(async key => {
+    const {progressStorage} = await import("./save-storage.js");
+    const slot = (await import("./save-slots.js")).saveKey(key);
+    const chars = JSON.parse(progressStorage.getItem(slot));
+    delete chars[0].future;
+    progressStorage.setItem(slot, JSON.stringify(chars));
+  }, charactersKey);
+  const nextWrite = page.waitForRequest(r => r.url().endsWith("/rpc/ro_cloud_commit"), {timeout: 14000});
   await checkpoint("CheckpointTwo");
+  assert.match((await nextWrite).headers()["content-type"], /^application\/json/);
   await expectSynced();
   assert.equal(await storedName(page), "CheckpointTwo");
   assert.deepEqual(writes, ["CheckpointOne", "CheckpointTwo"]);
@@ -965,6 +1426,28 @@ async function verifyProtectedSync(base) {
   assert.equal(row.save.data[charactersKey][0].name, "AfterReload");
   assert.equal(await blocker.count(), 0);
 
+  // The same phone, away past its lease, still recognises its own upload.
+  await enterGame();
+  await dropResponse("BeforeSleep", {leaseExpires: true});
+  await checkpoint("AfterSleep");
+  await expectSynced();
+  assert.equal(row.save.data[charactersKey][0].name, "AfterSleep");
+  await page.reload({waitUntil: "domcontentloaded"});
+  await page.locator("#charselect:not(.hidden)").waitFor();
+
+  // Restoring that upload from history elsewhere is a rollback, not a lost response.
+  await enterGame();
+  await dropResponse("RolledBackTo", {leaseExpires: true});
+  protection.history = [row];
+  row = {...row, revision: randomUUID()};
+  await checkpoint("NotUploaded");
+  await blocker.getByText(/回到首頁後會自動載入雲端存檔/).waitFor({timeout: 8000});
+  assert.equal(row.save.data[charactersKey][0].name, "RolledBackTo");
+  await blocker.getByRole("button", {name: "回到首頁"}).click();
+  await page.locator("#slots").getByText("RolledBackTo").waitFor();
+  assert.equal(await lastRestoreBackup(page), "NotUploaded");
+  protection.history = [];
+
   // A new cloud revision must not replace a running character mid-game.
   await enterGame();
   await dropResponse("CheckpointFour");
@@ -978,7 +1461,8 @@ async function verifyProtectedSync(base) {
   await page.locator("#slots").getByText("OtherDevice").waitFor();
   assert.equal(await storedName(page), "OtherDevice");
   assert.equal(await lastRestoreBackup(page), "LocalOnly");
-  assert.deepEqual(writes.slice(3), ["CheckpointThree", "BeforeReload", "AfterReload", "CheckpointFour"]);
+  assert.deepEqual(writes.slice(3),
+    ["CheckpointThree", "BeforeReload", "AfterReload", "BeforeSleep", "AfterSleep", "RolledBackTo", "CheckpointFour"]);
 
   console.log("Keeping uploaded progress that the device itself could not store");
   await page.evaluate(() => {
@@ -988,6 +1472,8 @@ async function verifyProtectedSync(base) {
   await checkpoint("OnlyInCloud");
   await uploaded;
   await expectSynced();
+  await page.locator('#save-indicator[data-state="failed"]:visible').waitFor({timeout: 8000});
+  assert.equal(await page.evaluate(() => !window.dispatchEvent(new Event("beforeunload", {cancelable:true}))), true);
   await page.reload({waitUntil: "domcontentloaded"});
   await page.locator("#slots").getByText("OnlyInCloud").waitFor({timeout: 12000});
   await expectSynced();
@@ -1088,7 +1574,7 @@ async function verifyProtectedSaves(base) {
           return "waiting";
         }
         assert.equal(p_request, transfer.id);
-        if (p_action === "status") return "waiting";
+        if (p_action === "status") return device === p_device ? "available" : "waiting";
         if (p_action === "check" || p_action === "finish") {
           assert.equal(data.p_lease, lease);
           if (p_action === "check") return "ready";
@@ -1136,21 +1622,27 @@ async function verifyProtectedSaves(base) {
   assert.equal(protection.history.length, 1);
   await second.locator("#sp-login-tab").click();
   const login = second.locator("#sp-login-panel");
+  const watchDialog = page => page.evaluate(() => {
+    window.sawDeviceDialog = false;
+    const dialog = document.getElementById("cloud-device");
+    const look = () => {
+      if (dialog.open && !dialog.classList.contains("quiet")) window.sawDeviceDialog = true;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await watchDialog(second);
   await login.locator('input[name="email"]').fill(email);
   await login.locator('input[name="password"]').fill(resetPassword);
   await login.locator('input[name="password"]').press("Enter");
   const blocker = second.locator("#cloud-device[open]");
-  await blocker.getByText(/其他裝置或分頁/).waitFor();
-  await second.keyboard.press("Escape");
-  assert.ok(await blocker.isVisible());
-  assert.ok(await second.locator("#options").isHidden());
-  assert.equal(await storedName(second), undefined);
-  assert.ok(await second.locator("#charselect").isHidden());
-  await first.locator("#save-cloud").click();
-  await cloud.getByRole("button", {name: "登出"}).click();
-  await checkPasswordLogin(cloud);
-  await blocker.getByRole("button", {name: "重試"}).click();
+  const movedAway = page => page.locator("#cloud-device").getByText(/已由另一台裝置接管/);
+  await movedAway(first).waitFor({timeout: 8000});
+  await second.locator("#charselect:not(.hidden)").waitFor({timeout: 8000});
   await blocker.waitFor({state: "hidden"});
+  assert.equal(await second.evaluate(() => window.sawDeviceDialog), false, "signing in takes over without asking");
+  await first.locator("#cloud-device").getByRole("button", {name: "登出"}).click();
+  await first.locator("#cloud-device").waitFor({state: "hidden"});
   assert.equal(await storedName(second), "CheckpointHero");
   const history = await openCloudAccount(second);
   await history.getByRole("button", {name: "雲端歷史備份"}).click();
@@ -1169,21 +1661,212 @@ async function verifyProtectedSaves(base) {
   await first.locator("#sp-login-tab").click();
   await first.locator('#sp-login-panel input[name="email"]').fill(email);
   await first.locator('#sp-login-panel input[name="password"]').fill(resetPassword);
-  await first.locator('#sp-login-panel input[name="password"]').press("Enter");
-  await first.locator("#cloud-device-takeover").waitFor();
   await setName(second, "FinalCheckpoint");
-  await first.locator("#cloud-device-takeover").click();
-  await second.locator("#cloud-device").getByText(/已由另一台裝置接管/).waitFor({timeout: 8000});
-  await first.locator("#cloud-device").waitFor({state: "hidden"});
+  await watchDialog(first);
+  await first.locator('#sp-login-panel input[name="password"]').press("Enter");
+  await movedAway(second).waitFor({timeout: 8000});
+  await first.locator("#charselect:not(.hidden)").waitFor({timeout: 8000});
+  await blocker.waitFor({state: "visible"});
+  await first.waitForTimeout(4500); // a full sync cycle: the paused device must not take play back
+  assert.ok(await movedAway(second).isVisible());
+  assert.equal(await first.evaluate(() => window.sawDeviceDialog), false);
   assert.equal(await storedName(first), "FinalCheckpoint");
   assert.equal(row.save.data[charactersKey][0].name, "FinalCheckpoint");
   await first.context().close();
   await second.locator("#cloud-device-takeover").click();
-  await second.getByRole("button", {name: "從雲端接管"}).waitFor({timeout: 9000});
+  await second.keyboard.press("Escape");
   assert.ok(await blocker.isVisible());
-  await second.locator("#cloud-device-takeover").click();
-  await blocker.waitFor({state: "hidden"});
+  await blocker.waitFor({state: "hidden", timeout: 9000}); // the closed device never answers
   assert.equal(await storedName(second), "FinalCheckpoint");
+
+  console.log("Returning from the background without a device dialog");
+  const playDialog = second.locator("#cloud-device");
+  const setHidden = hidden => second.evaluate(value => {
+    Object.defineProperty(document, "visibilityState", {configurable: true, get: () => value ? "hidden" : "visible"});
+    Object.defineProperty(document, "hidden", {configurable: true, get: () => value});
+    if (!value) {
+      const now = Date.now.bind(Date), away = 5 * 60000;
+      Date.now = () => now() + away;
+    }
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await setHidden(true);
+  let answer;
+  const held = new Promise(resolve => { answer = resolve; });
+  await second.route("**/rpc/ro_cloud_claim", async route => { await held; await route.fallback(); });
+  await setHidden(false);
+  assert.ok(await playDialog.evaluate(dialog => dialog.matches(":modal")), "the page stays locked until confirmed");
+  assert.ok(await playDialog.isHidden(), "the player sees no dialog");
+  assert.equal(await playDialog.evaluate(dialog => getComputedStyle(dialog, "::backdrop").visibility), "hidden");
+  assert.equal(await second.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest("button, #cloud-device") ?? null), null);
+  answer();
+  await second.waitForFunction(() => !document.getElementById("cloud-device").open, null, {timeout: 3500});
+  await second.unroute("**/rpc/ro_cloud_claim");
+  // With no answer at all, the dialog has to explain the pause.
+  await setHidden(true);
+  await second.route("**/rpc/ro_cloud_claim", route => route.abort());
+  await setHidden(false);
+  assert.ok(await playDialog.isHidden());
+  await playDialog.getByText("同步中…").waitFor({timeout: 3000});
+  assert.equal(await playDialog.locator("button:visible, .ro-title:visible").count(), 0, "only a line of text");
+  await blocker.getByText(/請重新連線/).waitFor({timeout: 13000});
+  await second.unroute("**/rpc/ro_cloud_claim");
+  await blocker.getByRole("button", {name: "重試"}).click();
+  await blocker.waitFor({state: "hidden"});
+
+  console.log("Going from the phone to the computer and back during a run");
+  await second.locator("#slots").getByText(original).first().click(); // setName does not redraw the slot
+  await second.locator("#btn-play").click();
+  await second.locator("#charselect.hidden").waitFor({state: "attached"});
+  await watchDialog(second);
+  await second.evaluate(() => addEventListener("pagehide", () => {
+    sessionStorage.setItem("saw-device-dialog", String(window.sawDeviceDialog));
+  }));
+  await setHidden(true);
+  device = randomUUID();
+  lease = randomUUID();
+  row = {...row, revision: randomUUID(), save: structuredClone(row.save)};
+  row.save.data[charactersKey][0].name = "PlayedOnComputer";
+  notify("moved", randomUUID());
+  await setHidden(false);
+  await second.locator("#charselect:not(.hidden) #slots").getByText("PlayedOnComputer").waitFor({timeout: 30000});
+  assert.equal(await storedName(second), "PlayedOnComputer");
+  assert.equal(await second.evaluate(() => sessionStorage.getItem("saw-device-dialog")), "false");
+  await blocker.waitFor({state: "hidden"});
+  await second.context().close();
+}
+
+async function verifyAccountDeletion(base) {
+  const lease = randomUUID();
+  const data = {[charactersKey]: [oldCharacter]};
+  row = {revision: randomUUID(), updated_at: new Date().toISOString(), save: {
+    format: "ro-survivors-save", version: 1, exportedAt: new Date().toISOString(), data,
+  }};
+  claimedId = "fixture_player";
+  password = resetPassword;
+  const protection = {
+    history: [],
+    sharedService: "Example App",
+    rpc(name, args) {
+      if (name === "ro_cloud_release") return true;
+      if (name === "ro_cloud_claim") return {lease_id: lease, head: row && {revision: row.revision, updated_at: row.updated_at}};
+      assert.equal(name, "ro_cloud_commit");
+      const head = {revision: randomUUID(), updated_at: new Date().toISOString()};
+      row = {...head, save: args.p_save};
+      return head;
+    },
+  };
+  const page = await startDevice(base, {width: 390, height: 640}, null, true, protection);
+  let reply;
+  let requests = 0;
+  await page.route("**/rpc/ro_account_delete", route => {
+    requests++;
+    assert.equal(route.request().headers().authorization, "Bearer " + testToken);
+    if (reply.status === 200) row = claimedId = undefined;
+    return route.fulfill(reply);
+  });
+  const stored = () => page.evaluate(async owner => {
+    const {progressStorage} = await import("./save-storage.js");
+    const {saveHistory} = await import("./save-history.js");
+    const names = await new Promise((resolve, reject) => {
+      const open = indexedDB.open("ro-survivors.save-history.v1");
+      open.onerror = reject;
+      open.onsuccess = () => {
+        const all = open.result.transaction("snapshots").objectStore("snapshots").getAllKeys();
+        all.onsuccess = () => { open.result.close(); resolve(all.result); };
+      };
+    });
+    return {
+      progress: [...progressStorage.keys()].filter(key => key.includes(owner)),
+      others: [...progressStorage.keys()].filter(key => !key.includes(owner)).sort(),
+      history: names.filter(key => key.includes(owner)),
+      backups: (await saveHistory()).length,
+      session: Object.keys(localStorage).filter(key => key.includes("cloud-auth") && /"access_token"/.test(localStorage.getItem(key))),
+      email: Object.entries(localStorage).filter(([, value]) => value === "player@example.test").length,
+      base: Object.keys(localStorage).filter(key => key.includes(owner) && key.endsWith("progress")).length,
+    };
+  }, owner);
+  const other = accountSlot(authKey(base), randomUUID()) + charactersKey;
+  await page.evaluate(async ({other, guest, hero}) => {
+    const {progressStorage} = await import("./save-storage.js");
+    progressStorage.setItem(other, JSON.stringify([hero]));
+    progressStorage.setItem(guest, JSON.stringify([{...hero, name: "GuestHero"}]));
+    await progressStorage.flush();
+  }, {other, guest: charactersKey, hero: oldCharacter});
+
+  await page.locator("#sp-login-tab").click();
+  await page.locator("#sp-login-panel").getByLabel("記住帳號").check();
+  const dialog = await passwordLogin(page, resetPassword);
+  await dialog.getByText(synced).waitFor();
+  await page.evaluate(async () => (await import("./save-history.js")).saveHistory({content: "{}", reason: "manual"}));
+  const before = await stored();
+  assert.ok(before.progress.length && before.history.length && before.session.length && before.base);
+  assert.equal(before.email, 1);
+
+  const open = dialog.getByRole("button", {name: "刪除帳號", exact: true});
+  const confirm = dialog.getByRole("button", {name: "永久刪除帳號", exact: true});
+  const capture = async name => {
+    if (process.env.SHOTS) await page.screenshot({path: `${process.env.SHOTS}/${name}.png`});
+  };
+  await capture("account");
+  // Password sign-in alone never reaches the confirmation.
+  await open.click();
+  assert.equal(await dialog.locator("h2").innerText(), "刪除帳號");
+  for (const text of [/刪除後無法復原/, /你在 Example App 的帳號和資料會一併永久刪除/, /先取消，到選角畫面匯出存檔/, new RegExp("請先驗證 " + email)]) {
+    await dialog.getByText(text).waitFor();
+  }
+  assert.equal(await confirm.count(), 0);
+  await capture("warning");
+  await dialog.getByRole("button", {name: "取消", exact: true}).click();
+  await open.click();
+  await page.clock.setFixedTime(new Date());
+  await dialog.getByRole("button", {name: "寄送驗證碼"}).click();
+  const code = dialog.locator('input[autocomplete="one-time-code"]');
+  await code.fill("000000");
+  await code.press("Enter");
+  await dialog.locator("#cloud-save-status[data-error]").waitFor();
+  assert.equal(await confirm.count(), 0);
+  await code.fill("083912");
+  await dialog.getByRole("button", {name: "確認驗證碼"}).click();
+  await confirm.waitFor();
+  await dialog.getByText(/刪除後無法復原/).waitFor();
+  await capture("confirm");
+  assert.ok(await confirm.evaluate(button => button.getBoundingClientRect().bottom <= innerHeight));
+  // Backing out, a failure and an expired code all leave everything in place.
+  await dialog.getByRole("button", {name: "取消", exact: true}).click();
+  await open.click();
+  assert.equal(requests, 0);
+  reply = {status: 500, json: {code: "57014", message: "canceling statement due to statement timeout"}};
+  await confirm.click();
+  await dialog.getByText("無法刪除帳號，請再試一次。").waitFor();
+  reply = {status: 403, json: {code: "PT403", message: "Email verification required"}};
+  await confirm.click();
+  await dialog.getByText("請重新驗證信箱。").waitFor();
+  assert.equal(await confirm.count(), 0);
+  assert.deepEqual((await stored()).progress, before.progress);
+  assert.equal(await page.locator("#pb-name").textContent(), "fixture_player");
+  assert.equal(requests, 2);
+
+  await advanceTime(page, 61);
+  await dialog.getByRole("button", {name: "寄送驗證碼"}).click();
+  await code.fill("083912");
+  await dialog.getByRole("button", {name: "確認驗證碼"}).click();
+  reply = {status: 200, json: true};
+  await confirm.click();
+  await dialog.getByText("帳號已刪除。").waitFor();
+  await capture("deleted");
+  await checkPasswordLogin(dialog);
+  assert.equal(await dialog.locator('input[name="email"]').inputValue(), "");
+  assert.equal(await page.locator("#pb-name").textContent(), "訪客");
+  const after = await stored();
+  assert.deepEqual([after.progress, after.history, after.session, after.email, after.base], [[], [], [], 0, 0]);
+  assert.deepEqual(after.others, before.others, "other identities keep their saves");
+  assert.equal(await storedName(page), "GuestHero");
+  await page.reload({waitUntil: "domcontentloaded"});
+  await page.locator("#sp-login-tab").click();
+  await checkPasswordLogin(page.locator("#sp-login-panel"));
+  assert.deepEqual((await stored()).progress, []);
+  await page.context().close();
 }
 
 async function checkPasswordLogin(panel) {
@@ -1434,15 +2117,52 @@ try {
     ...(existsSync(chrome) ? {executablePath: chrome} : {}),
     args: ["--enable-unsafe-swiftshader"],
   });
+  console.log("Deleting an account after email verification, and only its own local data");
+  await verifyAccountDeletion(base);
+  password = claimedId = row = undefined;
+  signupRequests = signupResends = otpRequests = 0;
+  if (process.argv.includes("--deletion")) {
+    assert.deepEqual(errors, []);
+    await browser.close();
+    server.kill();
+    process.exit();
+  }
   console.log("Separating guest, multiple accounts and histories, including explicit guest transfer");
   await verifySaveSlots({base,startDevice,authKey,character,storedName});
   console.log("Checking guest mode with cloud saves disabled");
-  const guest = await startDevice(base, {width: 1280, height: 900}, null, false);
+  const guest = await startDevice(base, {width: 1280, height: 900}, null, false, {
+    legacySave: [[charactersKey, [oldCharacter]]],
+    gameHook: `
+      window.collectGuestLoot = async id => {
+        cl(); Gt.hide(); Es.ticker.stop();
+        await Zi(st(id), undefined, {...An, pace:1}, "prontera");
+        await W.world3d.whenReady();
+        window.cloudRequests = 0;
+        window.addEventListener("ro-save-important", () => window.cloudRequests++);
+        W.collect({kind:"loot", ref:2311, quality:2}, undefined, true);
+        W.collect({kind:"card", ref:4115, quality:1}, undefined, true);
+        W.collect({kind:"egg", ref:9001, quality:1}, undefined, true);
+      };`,
+  });
   assert.equal(await guest.locator("#sp-cloud").isHidden(), true);
   assert.equal(await guest.locator("#sp-account-tabs").isHidden(), true);
   await guest.locator("#sp-play").click();
   await guest.locator("#save-export").waitFor();
   assert.equal(await guest.locator("#save-cloud").isHidden(), true);
+  const runKey = "ro-survivors.run.v1." + oldCharacter.id;
+  await guest.evaluate(id => window.collectGuestLoot(id), oldCharacter.id);
+  const loot = await guest.evaluate(async key => {
+    const {progressStorage, progressSaved} = await import("./save-storage.js");
+    if (!await progressSaved()) throw Error("Guest checkpoint failed");
+    return JSON.parse(progressStorage.getItem(key));
+  }, runKey);
+  assert.equal(loot.runLoot.at(-1).id, 2311);
+  assert.deepEqual(loot.runCards, [4115]);
+  assert.deepEqual(loot.runEggs, [9001]);
+  assert.equal(await guest.evaluate(() => window.cloudRequests), 0);
+  await guest.reload({waitUntil: "domcontentloaded"});
+  assert.deepEqual(await guest.evaluate(async key =>
+    JSON.parse((await import("./save-storage.js")).progressStorage.getItem(key)), runKey), loot);
   await guest.context().close();
 
   console.log("Checking inline guest, login and registration tabs on a narrow screen");
@@ -1682,12 +2402,21 @@ try {
   await verifyProtectedSaves(base);
   console.log("Checking immediate sales, consecutive refinements, run loot and large saves");
   await verifyImportantActions(base);
+  console.log("Checking large inventory upload pacing, lease renewal and exit flush");
+  await verifyLargeInventory(base);
+  console.log("Checking joint bag and warehouse patches, compact checkpoints and cross-device restore");
+  await verifyWarehouse(base);
+
   console.log("Checking auto-refinement, guest isolation, disconnection and loss of play rights");
   await verifyCloudRefining(base);
   console.log("Checking private player mail and account-bound attachments");
   await verifyPlayerMail(base);
   console.log("Checking lost save responses and a subsequent cross-device conflict during play");
   await verifyProtectedSync(base);
+  console.log("Continuing play when a conflict comes from this device's own upload");
+  await verifyOwnConflicts(base);
+  console.log("Keeping play paused while another tab prevents the cloud save from loading");
+  await verifyBlockedCloudLoad(base);
   console.log("Preserving unsynced changes from a linked legacy save at upgrade");
   await verifyLegacySlots(base);
   console.log("Testing whole-save import, cancel, reload, preview changes and explicit cloud replacement");

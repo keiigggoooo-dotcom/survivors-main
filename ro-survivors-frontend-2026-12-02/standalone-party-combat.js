@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 import {captureBossFury} from "./standalone-boss-fury.js";
 import {summonPowerRow} from "./standalone-boss-summons.js";
 import {FESTIVAL_BALLS, validPartyJewels} from "./standalone-party-protocol.js";
@@ -220,7 +221,7 @@ export function syncPartyBossRewards(game, packet) {
 // keep their original "the leader left" wording.
 export function partyAwayHostText(why, role, name = "?") {
   if (why !== "away") return null;
-  if (role === "took") return "隊友切到背景，改由你負責戰鬥運算。";
-  if (role === "gave") return `你切到背景，戰鬥運算已交給 ${name}。`;
-  return `負責運算的隊友切到背景，改由 ${name} 接手。`;
+  if (role === "took") return uiText("隊友切到背景，改由你負責戰鬥運算。");
+  if (role === "gave") return uiText("你切到背景，戰鬥運算已交給 {0}。",name);
+  return uiText("負責運算的隊友切到背景，改由 {0} 接手。",name);
 }

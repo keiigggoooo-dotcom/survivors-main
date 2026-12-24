@@ -29,7 +29,7 @@ export function createBattlePace({ enabled = true, isTouch = () => true, storage
   } catch { /* Storage may be blocked. Start from the player's settings. */ }
 
   // Shared and replayed battles keep the original update order.
-  const supports = world => enabled && !(world.coop || world.standaloneParty || world.guildWar ||
+  const supports = world => enabled && !(world.coop || world.standaloneParty || world.guildWar || world.modScene ||
     world.wbRun || world.pvp || world.deterministic);
 
   function restart() {

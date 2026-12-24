@@ -177,6 +177,16 @@ def read_world(data):
     return models, fires, dict(longitude=longitude, latitude=latitude, diffuse=diffuse, ambient=ambient)
 
 
+def read_water(data):
+    """The water plane of an RSW 2.1 world. Heights grow downwards, as in the terrain."""
+    r = Reader(data)
+    if r.take(4) != b"GRSW" or r.unpack("BB") != (2, 1):
+        raise ValueError("Expected RSW 2.1")
+    r.take(160)
+    level, kind, height, speed, pitch, frames = r.unpack("fi3fi")
+    return {"level": level, "type": kind, "waveHeight": height, "waveSpeed": speed, "wavePitch": pitch, "animSpeed": frames}
+
+
 def read_sprite(data, truecolor=False):
     """Return indexed frames; with truecolor, also the RGBA frames (ACT layer kind 1)."""
     r = Reader(data)

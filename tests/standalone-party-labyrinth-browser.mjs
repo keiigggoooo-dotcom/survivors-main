@@ -1,7 +1,7 @@
 // Labyrinth Forest in a party: the battle host makes Baphomet cast every skill,
 // including the "Stronger bosses" one, at the teammate. The teammate's client
 // must replay each cast and take its hits on its own player: the dark trail of
-// the charge at 1.5x attack, the purple Abyss Bolts as a share of max HP, and
+// the charge at 0.35x attack per tick, the purple Abyss Bolts as a share of max HP, and
 // the three Baphomet Jr. it calls up at three times wave strength.
 //
 //   node tests/standalone-party-labyrinth-browser.mjs [--bundle path/to/main.js]
@@ -79,12 +79,13 @@ try{
   await openPartyUI(member);
   if(!await member.page.locator('.party-more').evaluate(node=>node.open))await member.page.locator('.party-more summary').click();
   await member.page.locator("#party-room-code").fill(code);await member.page.locator('[data-party-action="join"]').click();await member.page.locator(".party-members").waitFor();
+  const previous=await member.page.locator('.party-trip-text').textContent();
   await leader.page.locator('[data-party-action="trip"]').click();
-  for(const person of [leader,member]){
-    await person.page.waitForFunction(()=>!!document.querySelector('.standalone-party .party-trip-text'),null,{timeout:15000});
-    if(!await person.page.locator('[data-party-action="ready"]').isVisible())await openPartyUI(person);
-    await person.page.locator('[data-party-action="ready"]').click();
-  }
+  await member.page.waitForFunction(before=>{
+    const current=document.querySelector('.party-trip-text')?.textContent;
+    return current&&current!==before;
+  },previous);
+  await member.page.locator('[data-party-action="ready"]').click();
   await leader.page.waitForFunction(()=>!document.querySelector('[data-party-action="start"]').disabled);
   await leader.page.locator('[data-party-action="start"]').click();
   for(const person of [leader,member]){
@@ -151,7 +152,7 @@ try{
   const hits=await world(mate,()=>window.__labTest.hits.filter(h=>h.src==="baphomet"));
   const ratio=h=>Math.round(h.amount/h.attack*100)/100;
   report.mateHits={count:hits.length,ratios:hits.filter(h=>!h.share).map(ratio),share:hits.filter(h=>h.share).map(h=>h.amount)};
-  assert.ok(hits.filter(h=>!h.share&&ratio(h)===1.5).length>=2,"the dark trail hurts the teammate at 1.5x attack: "+JSON.stringify(report.mateHits));
+  assert.ok(hits.filter(h=>!h.share&&ratio(h)===0.35).length>=2,"the dark trail hurts the teammate at 0.35x attack per tick: "+JSON.stringify(report.mateHits));
   assert.ok(hits.some(h=>h.share),"the Abyss Bolts hit the teammate as a share of max HP: "+JSON.stringify(report.mateHits));
 
   // Every stage mixes all its wave monsters from the start, so ordinary Baphomet Jr.

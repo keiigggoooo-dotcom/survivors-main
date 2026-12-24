@@ -62,6 +62,10 @@
   margin: 0;
 }
 
+/* Set effects stand apart from a card's own effects. */
+.card-set, .cand-info small.card-set, #guild-war .war-choice small.card-set { display:block; color:#c2410c; font-weight:700 }
+.cand-info small.card-set { white-space:normal }
+
 /* Keep the merchant beside Play, even with the south gate shortcut. */
 @media (min-width: 721px) {
   .select-window .btn-row:has(#btn-vendor:not(.hidden)) .ro-btn {
@@ -321,6 +325,11 @@ body:has(:is(#shop, #smith, #charpanel):not(.hidden)) .sp-top {
   display: none;
 }
 
+/* Keep the ice arch and the bend in the path visible in the wide banner. */
+#stg-detail .stg-banner:has([data-mvp="ktullanux"]) {
+  background-position: center, center 35%, center;
+}
+
 @media (max-width: 720px), (max-height: 500px) {
   #minimap[data-map="gef_dun01"] .ro-title {
     padding-inline: 3px;
@@ -394,6 +403,24 @@ body:has(:is(#shop, #smith, #charpanel):not(.hidden)) .sp-top {
 }
 #minimap-toggle .mm-map { width: 26px; height: 26px; stroke-width: 1.7; }
 #minimap:has(#minimap-body[hidden]) #dps-toggle { left: -32px; bottom: 10px; }
+/* Leave room for the battle controls beside the minimap and the centered timer. */
+#hud.has-battle-controls #dps {
+  right: calc(var(--col-r, 12px) + var(--col-w, 160px) + 72px);
+}
+#dps:has(.dps-copy) { width: 268px; }
+@media (max-width: 1180px) {
+  #hud #dps { top: 94px; }
+}
+/* Keep both skill names visible when the damage figures need their own line. */
+.dps-list .dps-row.dps-copy {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 19px;
+  row-gap: 0;
+  padding-block: 2px;
+}
+.dps-copy .dps-val { margin-left: auto; }
+.go-dps .dps-row.dps-copy { min-height: 24px; }
 html:not(.phone-ui) #minimap .ro-title {
   display: flex;
   flex-direction: column;
@@ -413,10 +440,18 @@ html:not(.phone-ui) #minimap .ro-title {
   html.touch:not(.phone-ui) body:has(#hud:not(.hidden)) .tc-pause { right: 180px; }
 }
 @media (max-width: 720px), (max-height: 500px) {
-  html:not(.phone-ui) #hud { --mm-height: calc(var(--col-w) + 32px); }
+  html:not(.phone-ui) #hud {
+    --mm-height: calc(var(--col-w) + 32px);
+    --timer-top: calc(var(--col-t) + var(--mm-height) + 5px);
+  }
   html.touch:not(.phone-ui) #hud { --mm-height: calc(var(--col-w) + 42px); }
   html:not(.phone-ui) #hud:has(#minimap-body[hidden]) { --mm-height: 44px; }
-  html:not(.phone-ui) #hud #timer-box { top: calc(var(--col-t) + var(--mm-height) + 5px); }
+  html:not(.phone-ui) #hud #timer-box { top: var(--timer-top); }
+}
+
+/* Wrap the four quality buttons together below the hint on narrow screens. */
+@media (max-width: 480px) {
+  #opt-body .opt-row:has([data-level="fxQuality"]) > span:first-child { flex-basis: 100%; }
 }
 
 /* A narrow tool strip beside the minimap, using the native HUD chrome. */
@@ -547,7 +582,7 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
   display: flex; flex-wrap: nowrap; justify-content: center; align-items: center;
   gap: 1px; max-width: 100%;
 }
-#battle-controls .battle-control[data-battle-control="autoSell"].open:not(.active) { background: #dae4f7; }
+#battle-controls .battle-control.open:not(.active) { background: #dae4f7; }
 .battle-sell-quality {
   flex: 0 1 auto;
   min-width: 0;
@@ -556,23 +591,23 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
   white-space: nowrap;
   padding: 0 1px;
   font-size: 10px;
-  color: var(--sell-q, #5b6478);
+  color: var(--option-color, #5b6478);
   background: #fff;
   border-radius: 3px;
 }
 /* Quality text colours, as the battle toasts write item names. */
-:is(.battle-sell-quality, .battle-sell-option).q0 { --sell-q: #5b6478; }
-:is(.battle-sell-quality, .battle-sell-option).q1 { --sell-q: #1f9a43; }
-:is(.battle-sell-quality, .battle-sell-option).q2 { --sell-q: #2f62c8; }
-:is(.battle-sell-quality, .battle-sell-option).q3 { --sell-q: #8a3fd0; }
-:is(.battle-sell-quality, .battle-sell-option).q4 { --sell-q: #e06f08; }
-:is(.battle-sell-quality, .battle-sell-option).q5 { --sell-q: #c42a40; }
-/* The 賣出 menu opens beside the strip, in the HUD so the strip's scrolling can't clip it. */
-.battle-sell-menu {
+:is(.battle-sell-quality, .battle-sell-option).q0 { --option-color: #5b6478; }
+:is(.battle-sell-quality, .battle-sell-option).q1 { --option-color: #1f9a43; }
+:is(.battle-sell-quality, .battle-sell-option).q2 { --option-color: #2f62c8; }
+:is(.battle-sell-quality, .battle-sell-option).q3 { --option-color: #8a3fd0; }
+:is(.battle-sell-quality, .battle-sell-option).q4 { --option-color: #e06f08; }
+:is(.battle-sell-quality, .battle-sell-option).q5 { --option-color: #c42a40; }
+/* Battle menus open beside the strip, in the HUD so the strip's scrolling can't clip it. */
+.battle-menu {
   position: absolute;
   z-index: 20;
   box-sizing: border-box;
-  /* As wide as the longest quality name plus its check: no wider. */
+  /* As wide as the longest option plus its check: no wider. */
   width: max-content;
   max-width: 168px;
   padding: 4px;
@@ -589,8 +624,8 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.battle-sell-menu[hidden] { display: none; }
-.battle-sell-option {
+.battle-menu[hidden] { display: none; }
+.battle-menu-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -602,21 +637,31 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
   font-size: 12px;
   font-weight: 800;
   text-align: left;
-  color: var(--sell-q, #5b6478);
+  color: var(--option-color, #5b6478);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 5px;
   cursor: pointer;
   touch-action: manipulation;
 }
-.battle-sell-option:hover, .battle-sell-option.preview { background: #dae4f7; }
-.battle-sell-option:focus-visible { outline: 2px solid var(--ro-blue-3); outline-offset: -1px; }
-.battle-sell-option[aria-checked="true"] { background: #fff; border-color: color-mix(in srgb, var(--sell-q, #5b6478) 55%, #fff); }
-.battle-sell-check { display: none; width: 12px; height: 12px; flex: none; }
-.battle-sell-check svg { display: block; width: 100%; height: 100%; stroke-width: 3; }
-.battle-sell-option[aria-checked="true"] .battle-sell-check { display: block; }
-@media (pointer: coarse) { .battle-sell-option { min-height: 40px; font-size: 13px; } }
-@media (pointer: coarse) and (max-height: 430px) { .battle-sell-option { min-height: 34px; } }
+.battle-menu-option:hover, .battle-menu-option.preview { background: #dae4f7; }
+.battle-menu-option:focus-visible { outline: 2px solid var(--ro-blue-3); outline-offset: -1px; }
+.battle-menu-option[aria-checked="true"] { background: #fff; border-color: color-mix(in srgb, var(--option-color, #5b6478) 55%, #fff); }
+.battle-menu-check { display: none; width: 12px; height: 12px; flex: none; }
+.battle-menu-check svg { display: block; width: 100%; height: 100%; stroke-width: 3; }
+.battle-menu-option[aria-checked="true"] .battle-menu-check { display: block; }
+@media (pointer: coarse) { .battle-menu-option { min-height: 40px; font-size: 13px; } }
+@media (pointer: coarse) and (max-height: 430px) { .battle-menu-option { min-height: 34px; } }
+#battle-drop-menu { --option-color: var(--ro-blue-3); }
+#battle-drop-menu .battle-menu-check { display: block; visibility: hidden; }
+#battle-drop-menu [aria-checked="true"] .battle-menu-check { visibility: visible; }
+#toasts .battle-drop-line {
+  box-sizing: border-box;
+  max-width: min(100%, calc((100vw - 24px) / var(--ui, 1)));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 @media (pointer: coarse) {
   #battle-controls {
     --battle-target: 44px;
@@ -626,13 +671,15 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
   }
 }
 @media (max-width: 720px) and (orientation: portrait) {
-  #battle-controls {
+  /* Use the minimap column. Buffs and teammates can change on the left
+     without moving the controls. Leave the item and skill rows clear. */
+  html:not(.phone-ui) #hud #battle-controls {
     --battle-target: 44px;
     --battle-row: 32px;
-    --battle-controls-y: max(108px, var(--battle-controls-top, 0px));
+    --battle-controls-y: calc(var(--timer-top) + var(--battle-timer-height, 104px) + 8px);
     top: var(--battle-controls-y);
-    left: max(8px, env(safe-area-inset-left));
-    right: auto;
+    right: var(--col-r);
+    max-height: max(76px, 100dvh - var(--battle-controls-y) - 112px);
   }
 }
 
@@ -654,7 +701,15 @@ body:not(.in-standalone-party-battle) #hud.has-battle-controls #speed-btn { disp
 #sd-list .stg-card.open .stg-state { color: #8f4b4f; border-color: #ebbfc1; }
 #sd-list .stg-card.cleared .stg-state { background: #9e5f62; border-color: #7d3d41; }
 #sd-detail .stg-banner-lv { background: #9e5f62; text-shadow: 1px 1px 0 #461e20; }
-
+/* Keep the hunt status visible alongside both notices, including on narrow screens. */
+#sd-list .stg-card:has(.sd-hunt-tags) { flex-shrink: 0; }
+#sd-list .sd-hunt-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; }
+#sd-list .sd-hunt-tags em { margin-left: auto; }
+#sd-detail .sd-hunt-tags { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; justify-items: end; gap: 4px; }
+.special-dungeons-window .sd-hunt-tags em { font-style: normal; font-size: var(--fs-xs); font-weight: 900; line-height: 1.5; padding: 0 8px; border-radius: 8px; background: #c0392b; color: #fff; text-shadow: none; white-space: nowrap; }
+@media (max-width: 479px), (max-width: 720px) and (min-height: 451px) {
+  #sd-list .stg-card:has(.sd-hunt-tags em) { width: min(248px, 90%); }
+}
 .special-dungeons-window .sd-rules { margin: 0; padding-left: 18px; font-size: var(--fs-md); line-height: 1.5; }
 .special-dungeons-window .sd-rules li { margin: 2px 0; }
 .special-dungeons-window .sd-prize { display: flex; align-items: center; gap: 10px; font-size: var(--fs-md); }
@@ -777,6 +832,16 @@ body.pad-nav #sd-close { display: none; }
 @container (max-width: 460px) {
   .wb-prizes dl { gap: 4px 8px; grid-template-columns: minmax(0, 4em) 1fr; }
 }
+/* Leave the space above the player clear for the MVP badge. */
+#announce.below-mvp { top: 61%; }
+#hud:has(#announce.below-mvp.show, #timer.loot:not(.mvp)) #toasts {
+  top: 42%; left: 22%; width: 40%;
+}
+@media (orientation: portrait) {
+  #hud:has(#announce.below-mvp.show, #timer.loot:not(.mvp)) #toasts {
+    top: 21%; left: 50%; width: 94%;
+  }
+}
 /* On direct entry the announcement and the world health panel appear together. */
 body:has(#wb-hud) #announce { top: auto; bottom: 24%; font-size: var(--fs-xl); }
 .wb-bar { position: relative; height: 10px; border-radius: 5px; background: rgba(40, 26, 20, .35); overflow: hidden; }
@@ -839,6 +904,17 @@ body.in-shared-hunt #hud.has-battle-controls #speed-btn { display: none; }
 #wb-result .wb-result-grid small { grid-column: 1 / -1; justify-self: end; color: var(--ro-muted, #6c7896); }
 #wb-result .wb-off { margin: 6px 0 0; color: #b3541e; }
 @media (max-width: 700px) { #wb-hud { top: 150px; font-size: 11px; } }
+/* Keep the victory notice clear of the MVP above the player's head. */
+#wb-hud.wb-defeated .wb-bar, #wb-hud.wb-defeated .wb-run { display: none; }
+@media (orientation: landscape) {
+  #wb-hud.wb-defeated { left: 12px; width: min(32vw, 420px); transform: none; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #wb-hud.wb-defeated { top: 158px; width: 28vw; font-size: 11px; }
+}
+@media (orientation: portrait) {
+  #wb-hud.wb-defeated { top: 55%; }
+}
 
 /* Keep the selected job, skill and effect readable on hover and touch. */
 #jw-content .inv-chip.active {
@@ -891,9 +967,13 @@ body.in-shared-hunt #hud.has-battle-controls #speed-btn { display: none; }
 .festival-window.xmas .fe-splash {
   background: url(assets/stages/xmas.jpg) 50% 40% / cover no-repeat, #5d7ea8;
 }
+/* The shrine maiden's panel (New Year Festival). */
+.festival-window[data-festival="new-year"] .fe-splash {
+  background: url(assets/stages/newyear.jpg) 50% 40% / cover no-repeat, #1c2348;
+}
 
 .raid-tank-option {
-  display:flex; align-items:center; flex-wrap:wrap; gap:3px 8px;
+  display:flex; flex:none; align-items:center; flex-wrap:wrap; gap:3px 8px;
   min-height:42px; padding:5px 10px; box-sizing:border-box; cursor:pointer;
   border:1px solid #b8c6dd; border-radius:5px; background:#f8faff; color:#263b56;
   text-shadow:none; font-size:14px;
@@ -935,3 +1015,32 @@ body.in-shared-hunt #hud.has-battle-controls #speed-btn { display: none; }
   #dark-lord-raid > div { gap:2px 6px }
 }
 #dark-lord-raid progress[hidden] { display:none }
+
+/* Threat runs clockwise around each member. Red is whom the boss follows, yellow
+   is about to pull it. The outer half of each stroke is clipped. */
+.raid-threat {
+  --threat:#7cc4ff; position:absolute; z-index:1; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px);
+  border-radius:50%; overflow:hidden; pointer-events:none;
+}
+.raid-threat rect { width:100%; height:100%; rx:50%; ry:50%; fill:none; stroke:#101a30; stroke-width:8px }
+.raid-threat rect + rect { stroke:var(--threat); transition:stroke-dasharray .25s }
+.raid-threat[data-threat=target] { --threat:#ff4b3e }
+.raid-threat[data-threat=near] { --threat:#ffc83d }
+.raid-threat ~ .hud-lv { z-index:2 }
+#run-party.raid-compact .raid-threat { inset:0; width:100%; height:100%; border-radius:4px }
+#run-party.raid-compact .raid-threat rect { rx:4px; ry:4px; stroke-width:5px }
+
+/* Movement skills whose auto-cast the player can switch off (standalone-skill-toggle.js). */
+#skillbar .skill-slot.can-toggle { pointer-events: auto; cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#skillbar .skill-slot.toggle-off { box-shadow: inset 0 0 0 2px #c62828; }
+#skillbar .skill-slot.toggle-off img { filter: grayscale(1) brightness(.6); }
+#skillbar .skill-slot.toggle-off :is(.cd, .cdt) { display: none; }
+#skillbar .skill-slot.toggle-off::after { content: "OFF"; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%) rotate(-12deg); padding: 2px 0; font: 900 11px/1 system-ui, sans-serif; text-align: center; color: #fff; background: #c62828e6; pointer-events: none; }
+.st-toggle { display: flex; flex-direction: column; padding: 6px 10px; color: #1f7a3a; font-size: var(--fs-sm); border-top: 1px solid var(--ro-border); }
+.st-toggle.off { color: #b3261e; }
+.st-toggle span { color: var(--ro-text); }
+
+/* The Festival Host's list has two actions: keep both on one row on a phone. */
+@media (max-width: 480px) {
+  #stg-festival:not(.hidden), #stg-festival:not(.hidden) ~ .stg-go { min-width: 0; padding-inline: 14px; }
+}

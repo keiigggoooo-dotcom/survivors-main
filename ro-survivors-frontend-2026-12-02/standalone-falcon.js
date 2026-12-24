@@ -3,6 +3,14 @@
 // is also what puts the bird on the Hunter's shoulder, as Riding does for the Peco.
 export const FALCON_TALENT = "hunter.0.blitz";
 export const FALCON_JOBS = Object.freeze(["hunter"]);
+
+// Free Falcon rolls once per basic hit, using the Hunter's current LUK.
+export const AUTO_BLITZ_LUK_STEP = 3;
+export function autoBlitzChance(luk = 0) {
+  const bonus = Math.floor(Math.max(0, luk) / AUTO_BLITZ_LUK_STEP);
+  return Math.min(100, 15 + bonus) / 100;
+}
+
 // RO directions in which the left shoulder faces away from the camera (NE, E, SE):
 // the perched bird is drawn behind the body there.
 export const FALCON_BEHIND = Object.freeze([5, 6, 7]);

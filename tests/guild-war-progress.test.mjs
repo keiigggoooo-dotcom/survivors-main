@@ -131,6 +131,14 @@ test("a party joining at level five gets separate chest choices even after swapp
   assert.deepEqual(againB.rollKit,b.rollKit);
   assert.equal(sim.arena.pickChest(againB.id,0,1),2);
   assert.equal(sim.arena.pickChest(againC.id,0,1),0);
+  sim.arena.leave(b.id);
+  sim.arena.leave(c.id);
+  const mage={...entry("b"),profile:{name:"魔法師",look:{job:"mage",gender:"f"}},build:freshBuild("mage")};
+  const [switched]=sim.arena.joinParty([mage,entry("c")],sim.arena.start).joined;
+  assert.equal(switched.id,b.id);
+  assert.equal(switched.profile.name,mage.profile.name);
+  assert.deepEqual(switched.rollKit,b.rollKit);
+  assert.deepEqual(switched.picks,[2]);
 });
 
 test("paid chest proof, replay protection, vacant seat catch-up, restart and hourly reset",t=>{

@@ -1,0 +1,47 @@
+# Production: only Caddy and this service join the dedicated proxy network.
+# No host port is exposed; Caddy owns the existing /game-guide/ HTTPS path.
+services:
+  guide:
+    image: ro-game-guide:${GUIDE_VERSION:?Set the release version}
+    build:
+      context: ..
+      dockerfile: server/Dockerfile.guide
+    restart: unless-stopped
+    init: true
+    environment:
+      GUIDE_RELEASE: ${GUIDE_VERSION:?Set the release version}
+      GUIDE_ALLOWED_ORIGINS: ${GUIDE_ALLOWED_ORIGINS:?Set the allowed game origins}
+      GUIDE_TRUST_PROXY: '1'
+      GUIDE_REQUIRE_MODEL: '1'
+      GUIDE_MODEL_ENDPOINT: ${GUIDE_MODEL_ENDPOINT:?Set the dedicated model endpoint}
+      GUIDE_MODEL: ${GUIDE_MODEL:?Set the dedicated AI model}
+      GUIDE_MODEL_API_KEY_FILE: /run/secrets/guide-model-key
+      GUIDE_MODEL_REASONING_EFFORT: ${GUIDE_MODEL_REASONING_EFFORT:-}
+      GUIDE_DAILY_MODEL_LIMIT: ${GUIDE_DAILY_MODEL_LIMIT:-1000}
+      GUIDE_ACCOUNT_DAILY_LIMIT: ${GUIDE_ACCOUNT_DAILY_LIMIT:-15}
+      GUIDE_ACCOUNT_URL: ${GUIDE_ACCOUNT_URL:?Set the account service of the game}
+      GUIDE_ACCOUNT_KEY: ${GUIDE_ACCOUNT_KEY:?Set the publishable key of the game}
+      NODE_OPTIONS: --max-old-space-size=128
+    volumes:
+      - ${GUIDE_MODEL_KEY_PATH:?Set the dedicated model key file}:/run/secrets/guide-model-key:ro
+    networks:
+      proxy:
+        aliases:
+          - ro-game-guide
+    read_only: true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '2'
+networks:
+  proxy:
+    external: true
+    name: ${GUIDE_PROXY_NETWORK:?Set the dedicated proxy network}

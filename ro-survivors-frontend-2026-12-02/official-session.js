@@ -4,6 +4,7 @@
 export function siteSessions(site) {
   const prefix = "ro-fork.v1:" + encodeURIComponent(site) + ":";
   const pointer = prefix + "active";
+  const notice = prefix + "warehouse-notice-v1";
   const read = key => {
     try { return localStorage.getItem(key); } catch { return null; }
   };
@@ -15,11 +16,16 @@ export function siteSessions(site) {
     const active = () => read(pointer) === id;
     return {
       id, key, active,
-      forget() { if (active()) remove(pointer); },
+      sawWarehouseNotice() { return read(notice) === id; },
+      forget() {
+        if (active()) remove(pointer);
+        if (read(notice) === id) remove(notice);
+      },
       clearSession() { remove(key); },
-      activate() {
+      activate(sawWarehouseNotice) {
         if (!read(key)) return false;
         try {
+          if (sawWarehouseNotice) localStorage.setItem(notice, id);
           localStorage.setItem(pointer, id);
           return active();
         } catch { return false; }
@@ -52,6 +58,7 @@ export function siteSessions(site) {
       const id = read(pointer);
       if (!id) return;
       remove(pointer);
+      remove(notice);
       remove(prefix + id);
     },
   };

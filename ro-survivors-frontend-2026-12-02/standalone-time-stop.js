@@ -1,3 +1,5 @@
+import { controlTime } from "./standalone-nameless-abbey.js";
+
 // Fury speeds up the dial and recharge. Only the player is stopped on hit.
 export const TIME_STOP = Object.freeze({
   name: "Detener el tiempo", cooldown: 10, range: 680, radius: 128,
@@ -23,17 +25,26 @@ export function startTimeStop(game, boss, target, rate) {
   return TIME_STOP.warning;
 }
 
-function petrify(game, remaining) {
+export function petrify(game, remaining, ice = false) {
   const player = game.player;
   game.timeStopUntil = game.time + remaining;
   game.movePath = null;
   player.moving = false;
-  player.sprite.timeStopped = true;
+  // Ice keeps its colors under a blue tint; releaseTimeStop clears both looks.
+  if (ice) player.sprite.tint = 0x8fd4ff;
+  else player.sprite.timeStopped = true;
   // Also cancel the basic attack, queued echoes and in-progress spells.
   for (const weapon of game.weapons) {
     weapon.echo = null;
     if (weapon.casting) weapon.endCast(game, false);
   }
+}
+
+// Frozen heroes can neither move nor act, exactly like petrified ones.
+export function freezeHero(game, seconds) {
+  if (game.player.dead || game.buffValue("immune") > 0 || game.pickShieldUntil > game.time || game.timeStopUntil > game.time) return false;
+  petrify(game, seconds, true);
+  return true;
 }
 
 // Resolve after movement, using the position at the last tick of the dial.
@@ -48,7 +59,8 @@ export function updateClockCast(game, hit) {
   game.clockCast = null;
   if (cancelled || game.buffValue("immune") > 0 || game.pickShieldUntil > game.time) return;
   if (Math.hypot(game.player.x - dial.x, game.player.y - dial.y) > TIME_STOP.radius) return;
-  petrify(game, TIME_STOP.duration);
+  // Only fresh hits are shortened: the time left in a save already was.
+  petrify(game, controlTime(game.stats?.ext ?? {}, TIME_STOP.duration));
   hit(game);
 }
 

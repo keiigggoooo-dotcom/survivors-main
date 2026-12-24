@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 export const PVP_BUILD_LEVEL = 99;
 export const PVP_BUILD_KEY = "ro-survivors.pvp-builds.v1";
 export const PVP_BUILD_SLOTS = 3;
@@ -23,7 +24,7 @@ export function createPvpBuilds({adapter,storage=globalThis.localStorage,now=Dat
     return {v:1,job,stats,talents,spec:value.spec,weapon:weapon.id,shield:value.shield};
   }
   function blank(job){
-    if(!adapter.jobs().includes(job))throw Error("不支援這個 PVP 職業。");
+    if(!adapter.jobs().includes(job))throw Error(uiText("不支援這個 PVP 職業。"));
     const weapon=adapter.weapons(job)[0];
     return {v:1,job,stats:Object.fromEntries(PVP_ATTRIBUTES.map(key=>[key,1])),talents:{},spec:null,weapon:weapon.id,shield:!weapon.twoHanded&&adapter.defaultShield(job)};
   }
@@ -43,17 +44,17 @@ export function createPvpBuilds({adapter,storage=globalThis.localStorage,now=Dat
   }
   function write(job,change){
     const data=read(),previous=memory(job);
-    if(readError)throw Error("無法讀取 PVP 配置，請檢查瀏覽器的儲存權限。");
+    if(readError)throw Error(uiText("無法讀取 PVP 配置，請檢查瀏覽器的儲存權限。"));
     const value={last:previous.last,slots:previous.slots,draft:previous.draft};change(value);
     data.jobs[job]=value;
     try{storage.setItem(PVP_BUILD_KEY,JSON.stringify(data));}
-    catch{throw Error("PVP 配置儲存失敗，請檢查瀏覽器空間或儲存權限。");}
+    catch{throw Error(uiText("PVP 配置儲存失敗，請檢查瀏覽器空間或儲存權限。"));}
   }
-  const requireBuild=build=>{const valid=normalize(build);if(!valid)throw Error("配點無效：請檢查剩餘點數、技能前置與專精分支。");return valid;};
+  const requireBuild=build=>{const valid=normalize(build);if(!valid)throw Error(uiText("配點無效：請檢查剩餘點數、技能前置與專精分支。"));return valid;};
   return Object.freeze({adapter,blank,normalize,memory,
     current(job){const m=memory(job);return copy(m.draft??m.last?.build??blank(job));},
     apply(build){const valid=requireBuild(build);write(valid.job,m=>{m.draft=valid;});return copy(valid);},
-    save(slot,build){if(!Number.isInteger(slot)||slot<0||slot>=PVP_BUILD_SLOTS)throw Error("無效的配置格。");const valid=requireBuild(build);write(valid.job,m=>{m.slots[slot]={build:valid,at:now()};});},
+    save(slot,build){if(!Number.isInteger(slot)||slot<0||slot>=PVP_BUILD_SLOTS)throw Error(uiText("無效的配置格。"));const valid=requireBuild(build);write(valid.job,m=>{m.slots[slot]={build:valid,at:now()};});},
     remember(build){const valid=requireBuild(build);write(valid.job,m=>{m.last={build:valid,at:now()};});},
     character(character,build){return adapter.character(character,requireBuild(build));},
   });

@@ -9,6 +9,10 @@ services:
       MAX_ROOMS: ${MAX_ROOMS:-32}
       # Host Caddy, one hop to this loopback-published port.
       PARTY_TRUSTED_PROXIES: "${PARTY_TRUSTED_PROXIES-127.0.0.1,::1,docker-gateway}"
+      BATTLE_ENTRY: ${BATTLE_ENTRY:-on}
+      BATTLE_DEVICE_KEY_FILE: /data/battle-device.key
+      BATTLE_TURNSTILE_SITE_KEY: ${BATTLE_TURNSTILE_SITE_KEY:-}
+      BATTLE_TURNSTILE_SECRET: ${BATTLE_TURNSTILE_SECRET:-}
       # World boss, everyone on one map (server/world-boss-arena.mjs): SHARED_BOSS=off disables it.
       SHARED_BOSS: ${SHARED_BOSS:-on}
       SHARED_BOSS_TIMES: ${SHARED_BOSS_TIMES:-always}
@@ -19,6 +23,12 @@ services:
       WORLD_BOSS: ${WORLD_BOSS:-on}
       WORLD_BOSS_TIMES: ${WORLD_BOSS_TIMES:-always}
       WORLD_BOSS_MINUTES: ${WORLD_BOSS_MINUTES:-30}
+      # Prizes until the dashboard changes them: off while Phreeoni is being tested.
+      WORLD_BOSS_PRIZES: ${WORLD_BOSS_PRIZES:-off}
+      # PK arena (server/pk-arena.mjs): PK_ARENA=off disables it, CAP is players per room, 4-16.
+      PK_ARENA: ${PK_ARENA:-on}
+      PK_ARENA_CAP: ${PK_ARENA_CAP:-16}
+      PK_ARENA_FILE: /data/pk-arena
       GUILD_WAR: ${GUILD_WAR:-off}
       GUILD_WAR_CARDS_URL: ${GUILD_WAR_CARDS_URL:-}
       GUILD_WAR_SUPABASE_URL: ${GUILD_WAR_SUPABASE_URL:-}

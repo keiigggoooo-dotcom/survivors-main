@@ -2,11 +2,9 @@
 // remains available to the save loader for runs started before this change.
 // Design: docs/world-boss-design.md.
 
-import { BOSS_MODES, WORLD_BOSS_RUN_SECS, MAYA_WORLD_LOOT, mayaWorldGear } from "./standalone-world-boss-protocol.js";
+import { BOSS_MODES, BOSSES, WORLD_BOSS_RUN_SECS } from "./standalone-world-boss-protocol.js";
 
-export { MAYA_WORLD_LOOT, mayaWorldGear };
-
-export const ANT_NEST_STAGE = "ant_nest";
+export const ANT_NEST_STAGE = BOSSES.maya.stage;
 
 // The enraged queen of the last phase uses the client's darker Illusion Maya
 // (ill_maya). Naming it in Maya's definition also makes the stage preload it.
@@ -103,26 +101,13 @@ export const ANT_NEST_WORLD_LAYOUT = Object.freeze({
   waves: ANT_NEST_WORLD_WAVES, mobHp: .35, fullStart: true, keepWaves: true, eliteEvery: 15, worldRun: true,
 });
 
-// Every burrow drops a chest for the run, and one item from this
-// table, by weight, with WORLD_BOSS_BURROW_LOOT_CHANCE. There is no sure drop.
+// Every burrow drops a chest for the run, and one item from the queen's gear
+// (BOSSES in standalone-world-boss-protocol.js), by weight, with WORLD_BOSS_BURROW_LOOT_CHANCE. There is no sure drop.
 // Tiara and Safety Ring are the queen's original drops (no monster dropped either
 // before); Crown comes from other royal MVPs. Tiara keeps its fixed bonuses; Crown
 // (★ INT and Haste) and Safety Ring (★ Armor and damage taken) grow with the tier.
 // Participation and rank prizes also use this table. The card is last-hit only.
 export const WORLD_BOSS_BURROW_LOOT_CHANCE = BOSS_MODES.dungeon.rewards.burrowLoot;
-// Her world loot is top-tier gear whatever stage tier the nest has (it is not on
-// the stage list, so it would count as tier 1, item level 10): tier 4 at the level
-// of the T4 stage (Geffen Dungeon, Lv 56–60). Burrow and participation gear use the
-// usual tier 3+ MVP roll. Contribution and last-hit gear are always Relic.
-export const MAYA_WORLD_LOOT_TIER = 4;
-export const MAYA_WORLD_LOOT_LEVEL = 60;
-export const MAYA_RELIC_QUALITY = 5;
-
-// The item one burrow drops, or null.
-export function mayaBurrowItem(chance = WORLD_BOSS_BURROW_LOOT_CHANCE, random = Math.random) {
-  if (!(random() < chance)) return null;
-  return mayaWorldGear(random);
-}
 
 // The queen's phases, by the share of HP she has left. In the world boss they
 // will follow the server-wide pool; in practice they follow her own HP.

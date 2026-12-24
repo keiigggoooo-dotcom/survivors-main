@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import {
-  createStandaloneTowerStore, STANDALONE_TOWER_RESUME_WINDOW,
+  compactTowerSession, createStandaloneTowerStore, STANDALONE_TOWER_RESUME_WINDOW,
   STANDALONE_TOWER_MAX_REPLAY_TICKS,
 } from "../ro-survivors-frontend-2026-12-02/standalone-tower.js";
 
@@ -78,6 +78,62 @@ test("new score sessions freeze the initial build without recursively embedding 
   assert.deepEqual(second.char.endless.skills, ["magnum"]);
   first.char.inventory[0].itemId = 999;
   assert.equal(f.read().inventory[0].itemId, 1101);
+});
+
+const bag = () => [
+  { uid: "existing", itemId: 1101, cards: [4001] },
+  ...Array.from({ length: 500 }, (_, i) => ({ uid: `spare-${i}`, itemId: 1201, cards: [] })),
+];
+
+test("a tower run stores the worn gear once, never the shared bag, and drops it when finished", () => {
+  const f = fixture();
+  f.replace({ ...f.read(), inventory: bag() });
+  const { run, char } = f.store.start("hero");
+  assert.deepEqual(char.inventory, [bag()[0]]);
+  // The game builds its checkpoints from the running character as well.
+  f.store.saveCheckpoint("hero", run, { ...replay(), char: { inventory: bag() } });
+  f.store.suspend("hero", run);
+  assert.equal(JSON.stringify(f.read().standaloneTower).includes("spare-"), false);
+  assert.equal("char" in f.read().standaloneTower.session.checkpoint, false);
+  const { started, restore } = f.store.resume("hero", run);
+  assert.deepEqual(started.char.inventory, [bag()[0]]);
+  assert.deepEqual(restore.char, started.char);
+  f.store.finish("hero", run, 900);
+  assert.equal("char" in f.read().standaloneTower.session, false);
+  assert.equal(f.store.finish("hero", run, 900).status, "empty", "finishing twice still works");
+  assert.deepEqual(f.read().inventory, bag(), "the bag itself is untouched");
+  assert.equal(f.store.info("hero").bestScore, 0);
+});
+
+test("bags stored by older versions are cleaned without losing a resumable run", () => {
+  const f = fixture();
+  const { run } = f.store.start("hero");
+  f.store.saveCheckpoint("hero", run, replay());
+  f.store.suspend("hero", run);
+  const old = structuredClone(f.read()), session = old.standaloneTower.session;
+  session.char.inventory = bag();
+  session.checkpoint.char = structuredClone(session.char);
+  const finished = { ...structuredClone(session), status: "finished", checkpoint: null };
+
+  // Opening the tower without the load-time clean-up works as well.
+  f.replace(structuredClone(old));
+  assert.deepEqual(f.store.resumeCharacter("hero", run).inventory, [bag()[0]]);
+
+  assert.equal(compactTowerSession(session), true);
+  assert.equal(compactTowerSession(session), false, "a clean run is not saved again on every load");
+  f.replace(old);
+  const { restore } = f.store.resume("hero", run);
+  assert.deepEqual(restore.char.inventory, [bag()[0]]);
+  assert.deepEqual(restore.runs, replay().runs);
+  assert.deepEqual(restore.picks, replay().picks);
+
+  assert.equal(compactTowerSession(finished), true);
+  assert.equal("char" in finished, false);
+  assert.equal(finished.run, run);
+  assert.equal(compactTowerSession(finished), false);
+  for (const value of [undefined, null, "broken", {}, { char: null }, { char: { inventory: [null], equipped: null } }]) {
+    assert.doesNotThrow(() => compactTowerSession(value));
+  }
 });
 
 test("preloading a frozen tower character is read-only and the actual resume revalidates the run", () => {

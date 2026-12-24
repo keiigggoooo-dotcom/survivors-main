@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import { cleanText, validPeerId } from './standalone-town-protocol.js';
 
 export const ROOM_ERRORS = Object.freeze({

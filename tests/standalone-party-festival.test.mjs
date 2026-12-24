@@ -12,13 +12,14 @@ function extract(start,end){
   assert.ok(to>from);return main.slice(from,to);
 }
 const native=vm.createContext({
-  H:{play(){},music(){}},ns:{kill:[]},
+  er:false,Be:{},H:{play(){},music(){}},ns:{kill:[]},
   checkpointImportantRun(game){game.checkpoint=Array.from(game.runBalls);},
   jr:{zombie_prisoner:{race:"undead"},rybio:{race:"demon"}},
   sR:{dancing_dragon:0,rice_cake_boy:0,spring_rabbit:0,bacsojin:1,dark_snake_lord:2},
 });
 vm.runInContext(`class FestivalWorld {
   ${extract("netKill(e){","netZenyDrop(")}
+  ${extract("bossDown(e) {","rareBossDown(e){")}
   ${extract("monsterCardExp(enemy) {","reflectHighOrcHit(")}
   ${extract("payKill(e){","replicaDeath(")}
   ${extract("replicaDeath(e){","damageMultiplier(")}
@@ -86,6 +87,76 @@ test("host death echoes and repeated packets cannot duplicate a festival ball",(
   }
 });
 
+test("an MVP defeat cues one badge and sound even when the party echoes the killing blow",t=>{
+  const play=t.mock.method(native.H,"play");
+  for(const local of [false,true]){
+    play.mock.resetCalls();
+    const {game,enemy}=fixture(),boss=enemy();
+    const restart=t.mock.fn();
+    game.mvpBadge={restart,update(){return false;}};
+    game.shake=()=>{};
+    if(local)game.killEnemy(boss);
+    else game.netKill(boss);
+    assert.equal(game.mvpPending,true);
+    game.state="reveal";
+    game.renderMvp(.05);
+    assert.equal(play.mock.callCount(),0);
+    assert.equal(restart.mock.callCount(),0);
+    game.state="playing";
+    game.renderMvp(.05);
+    game.netKill(boss);
+    game.renderMvp(.05);
+    assert.deepEqual(play.mock.calls.map(call=>call.arguments[0]),["mvp"]);
+    assert.equal(restart.mock.callCount(),1);
+    assert.equal(game.mvpPending,false);
+    assert.equal(game.bossKills,1);
+  }
+});
+
+test("a broken MVP effect is dropped instead of stopping every later frame",t=>{
+  const {game,enemy}=fixture(),boss=enemy();
+  native.pE=t.mock.fn();
+  t.after(()=>{delete native.pE;});
+  const update=t.mock.fn(()=>{throw new TypeError("missing clip");});
+  game.shake=()=>{};
+  game.mvpBadge={restart(){throw new TypeError("missing clip");},update};
+  game.killEnemy(boss);
+  game.state="playing";
+  for(let frame=0;frame<3;frame++)game.renderMvp(.05);
+  assert.equal(native.pE.mock.callCount(),1);
+  assert.equal(update.mock.callCount(),0);
+  assert.equal(game.mvpPending,false);
+  assert.equal(game.mvpBadge,null);
+  assert.equal(game.bossKills,1);
+});
+
+test("world and dungeon MVP cues wait for the winning player’s private receipt",t=>{
+  const play=t.mock.method(native.H,"play");
+  for(const mode of ["world","dungeon"])for(const won of [false,true]) {
+    const {game,enemy}=fixture(),boss=enemy(mode==="world"?"maya":"phreeoni");
+    const restart=t.mock.fn(),shake=t.mock.fn();
+    game.mvpBadge={restart,update(){return false;}};
+    game.shake=shake;
+    const hunt=game.wbRun={mode,over:()=>null,landedLastHit:false};
+    game.netKill(boss);
+    play.mock.resetCalls();
+    game.renderMvp(.05);
+    assert.equal(restart.mock.callCount(),0);
+    assert.equal(play.mock.callCount(),0);
+    assert.equal(shake.mock.callCount(),0);
+    hunt.over=()=>"defeated";
+    hunt.landedLastHit=won;
+    game.renderMvp(.05);
+    game.netKill(boss);
+    game.renderMvp(.05);
+    assert.equal(game.bossKills,1);
+    assert.equal(game.mvpPending,false);
+    assert.equal(restart.mock.callCount(),Number(won));
+    assert.equal(shake.mock.callCount(),Number(won));
+    assert.deepEqual(play.mock.calls.map(c=>c.arguments[0]),won?["mvp"]:[]);
+  }
+});
+
 test("the paired festival bosses award one ball only after both deaths",()=>{
   const f=fixture(),a=f.enemy("rice_cake_boy","pair"),b=f.enemy("spring_rabbit","pair");
   f.game.netKill(a);assert.deepEqual(balls(f.game),[]);
@@ -124,7 +195,7 @@ test("festival sync ignores other modes and invalid or legacy snapshots",()=>{
     assert.deepEqual(balls(f.game),[]);
     assert.deepEqual(partyFestivalState(f.game),{});
   }
-  for(const bad of [undefined,null,{},[6],["1"],Array(33).fill(0)]){
+  for(const bad of [undefined,null,{},[9],["1"],Array(33).fill(0)]){
     const f=fixture();syncPartyFestivalBalls(f.game,bad);
     assert.deepEqual(balls(f.game),[]);
     assert.equal(f.game.partyFestivalSynced,undefined);
@@ -135,7 +206,7 @@ test("battle snapshots and both settlement packets validate optional festival le
   for(const packet of [{k:"mobs",n:[],u:[],d:[],g:[]},{k:"win",secs:10},{k:"over",win:true}]){
     assert.equal(validateBattleData(packet),true,"older clients can omit balls");
     assert.equal(validateBattleData({...packet,balls:[0,0,0,0,0,1,2]}),true);
-    for(const balls of [null,{},[6],["1"],Array(33).fill(0)])
+    for(const balls of [null,{},[9],["1"],Array(33).fill(0)])
       assert.equal(validateBattleData({...packet,balls}),false);
   }
 });

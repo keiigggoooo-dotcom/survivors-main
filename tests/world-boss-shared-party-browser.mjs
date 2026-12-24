@@ -24,8 +24,20 @@ const read = path => readFile(new URL("../ro-survivors-frontend-2026-12-02/" + p
 await mkdir(results, { recursive: true });
 const boss = createWorldBoss({ mode: "world", times: "always", minutes: 60, firstPool: 5e6 });
 const arena = createWorldBossArena({ worldBoss: boss, cap: 8 });
-const battle = createPartyServer({ worldBoss: createWorldBoss({ times: "always", minutes: 60 }), sharedBoss: boss, sharedBossArena: arena });
+const battle = createPartyServer({ battleEntry:{}, trustedProxies:["127.0.0.1"], worldBoss: createWorldBoss({ times: "always", minutes: 60 }), sharedBoss: boss, sharedBossArena: arena });
 const battleURL = await battle.listen();
+async function visitors(count, prefix, offset) {
+  const address = i => "192.0.2." + (offset + i);
+  const access = await Promise.all(Array.from({length:count}, async (_,i) => {
+    const post = body => fetch(battleURL+"/battle-entry", {method:"POST",
+      headers:{"content-type":"application/json","x-forwarded-for":address(i)},body:JSON.stringify(body)}).then(r=>r.json());
+    const {device} = await post({action:"device"});
+    const ticket = await post({action:"enter",device,mode:"world",fingerprint:"a".repeat(64)});
+    assert.ok(ticket.entry);
+    return ticket;
+  }));
+  return joinBots(battleURL, count, { prefix, pointsPerSecond:0, address, access });
+}
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0", "--party-server", battleURL + "/"], { cwd: fileURLToPath(root) });
 const url = await new Promise((resolve, reject) => {
   let output = ""; const timer = setTimeout(() => reject(Error("Local game did not start")), 10000);
@@ -95,7 +107,7 @@ try {
   const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
   browser = await chromium.launch({ ...(existsSync(chrome) ? { executablePath: chrome } : {}), headless: true,
     args: ["--enable-unsafe-swiftshader", "--use-angle=metal", "--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets", "--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
-  full = await joinBots(battleURL, 7, { prefix: "Full", pointsPerSecond: 0 });
+  full = await visitors(7, "Full", 1);
   const [leader, member] = await Promise.all([person("王城隊長", "knight", { width: 1280, height: 860 }), person("王城隊員", "wizard", { width: 390, height: 844 }, true)]);
   const both = [leader, member];
   await openParty(leader); await leader.page.locator('[data-party-action="create"]').click(); await leader.page.locator(".party-members").waitFor();
@@ -111,13 +123,13 @@ try {
   await member.page.keyboard.press("Escape");
   if (await member.page.locator("#sd-close").isVisible()) await member.page.locator("#sd-close").click();
   await panel(leader);
-  for (const p of both) await wait(p, () => /世界王：蟻后/.test(document.querySelector(".party-window, #town-party-window, .pw-trip")?.textContent ?? document.body.innerText));
+  for (const p of both) await wait(p, () => /世界王：皮里恩/.test(document.querySelector(".party-window, #town-party-window, .pw-trip")?.textContent ?? document.body.innerText));
   await openParty(member);
   report.trip = await member.page.locator(".standalone-party .party-trip-text").innerText();
-  assert.match(report.trip, /世界王：蟻后[\s\S]*整隊進入同一張多人地圖/);
+  assert.match(report.trip, /世界王：皮里恩[\s\S]*整隊進入同一張多人地圖/);
 
   await depart(both, leader);
-  strangers = await joinBots(battleURL, 3, { prefix: "Near", pointsPerSecond: 0 });
+  strangers = await visitors(3, "Near", 10);
   const [one, two] = await Promise.all(both.map(p => p.state()));
   Object.assign(report, { one, two });
   assert.deepEqual([one.map, two.map], [2, 2], "together, although the busiest map had one seat");

@@ -1,0 +1,34 @@
+#sections:not([hidden]) ~ #pk { padding:22px 0 60px }
+#pk-open { color:#9defd9 }
+#pk-open.idle { color:var(--gold) }
+#pk-levels { margin-left:auto }
+#pk-form { display:grid; grid-template-columns:minmax(0,2fr) minmax(288px,1fr); gap:20px; align-items:start }
+#pk-form section { background:white; border:1px solid var(--line); border-radius:10px; padding:20px 24px; min-width:0 }
+#pk-form section+section { margin-top:16px }
+#pk h2 { font-size:1.13rem }
+#pk .pk-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 22px }
+#pk label { min-width:0; font-size:.9rem; margin-top:14px }
+#pk input { font:inherit; font-weight:450; font-size:1rem; height:43px; margin-top:5px; max-width:100% }
+#pk .hint,#pk-history { color:var(--sub); font-size:.89rem; margin-top:12px }
+#pk #pk-example,#pk #pk-waits,#pk #pk-span { color:var(--ink) }
+#pk-save,#pk-reset,#pk-defaults { margin-top:12px; width:100% }
+#pk-save { min-height:45px; font-size:1rem }
+#pk-status:not(:empty) { padding:11px 15px; margin-bottom:16px; background:var(--tint); color:#005654; border-radius:7px }
+#pk #pk-status[data-error] { color:var(--red); background:#ffefed }
+#pk-history { max-height:420px; overflow:auto }
+#pk-history>div+div { border-top:1px solid var(--line); margin-top:12px; padding-top:12px }
+#pk-history strong { color:var(--ink) }
+#pk-history button { margin-top:7px; font-size:.84rem; min-height:34px; padding:4px 10px }
+#pk-confirm { width:min(480px,94vw) }
+#pk-changes { padding-left:20px; font-size:.93rem; line-height:1.75 }
+@media(max-width:780px){
+  #pk .title { display:grid; grid-template-columns:1fr auto }
+  #pk .tools { display:contents }
+  #pk-refresh { grid-column:2; grid-row:1 }
+  #pk-synced { grid-column:1/-1; font-size:.83rem }
+  #pk-form { display:block }
+  #pk-form section { padding:15px }
+  #pk-form aside { margin-top:16px }
+  #pk .pk-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px }
+  #pk-levels { margin:0 }
+}

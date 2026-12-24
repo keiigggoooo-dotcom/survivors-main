@@ -23,7 +23,8 @@ function cast(id) {
   const ticks = [], impacts = [], queries = [], hits = [];
   const center = { kind: "ground", x: 500, y: 300 };
   skill.mod = () => ({ dmg: 0, area: .2, count: 0, hit: { src: id } });
-  skill.cfg.sound = null;
+  // Observe the direct pulses without rendering the cast or adding deity follow-ups.
+  skill.cfg.sound = skill.cfg.tickSound = skill.cfg.fxStart = skill.cfg.onEnd = null;
   skill.cfg.fxTick = (_, x, y, r) => { impacts.push([x, y, r]); };
   const world = {
     player: { x: 10, y: 20, sprite: {}, cast() {} }, stats: { areaMult: 1.5 },
@@ -42,7 +43,11 @@ function cast(id) {
   return { ticks, impacts, queries, hits, center, edge, outside, area, tr };
 }
 
-for (const [id, count, damage] of [["storm_gust", 10, 12], ["lord_of_vermilion", 12, 18], ["meteor_storm", 4, 34]]) {
+const fullAreaSkills = [
+  ["storm_gust", 10, 12], ["lord_of_vermilion", 12, 18], ["meteor_storm", 4, 34], ["heavens_drive", 5, 24],
+  ["thunderstorm", 7, 61.1296875], ["arrow_rain", 12, 18], ["flaming_petals", 4, 16], ["ore_discovery", 6, 22],
+];
+for (const [id, count, damage] of fullAreaSkills) {
   test(id + " checks the full cast circle on every tick and retains the impact origin", () => {
     const { ticks, impacts, queries, hits, center, edge, outside, area, tr } = cast(id);
     assert.equal(ticks.length, count);
@@ -68,14 +73,14 @@ test("?nomod=fullarea disables only the cast-centered hits", async () => {
     const registry = createRegistry(localExtensions);
     assert.ok(registry.ids.includes("p2p"));
     assert.ok(!registry.ids.includes("fullarea"));
-    assert.equal(registry.groundHitRadius("storm_gust", 150, 70), 0);
+    for (const [id] of fullAreaSkills) assert.equal(registry.groundHitRadius(id, 110, 55), 0, id);
   } finally {
     location.search = "";
   }
 });
 
-test("other ground skills still hit only around the visual impact", () => {
-  const { ticks, impacts, queries } = cast("heavens_drive");
+test("Fire Pillar still checks its fixed impact circle", () => {
+  const { ticks, impacts, queries } = cast("fire_pillar");
   for (const tick of ticks) tick();
   assert.ok(queries.length);
   assert.deepEqual(queries, impacts);

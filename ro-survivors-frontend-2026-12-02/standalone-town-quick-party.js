@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import {PARTY_DEFAULT_TRIP, PARTY_LIMIT, PARTY_STAGES, validatePartyTrip} from "./standalone-party-protocol.js";
 
 // Quick party matches players who are in the south gate at the same time and

@@ -1,18 +1,18 @@
-// The shared world boss maps. Everyone who joins a hunt lands on the same Ant
-// Hell map, up to ARENA_CAP players; the next player opens another map. All maps
+// The shared world boss maps. Everyone who joins a hunt lands on the same
+// map, up to ARENA_CAP players; the next player opens another map. All maps
 // share the event's one pool (world-boss.mjs), which still counts every point:
-// the arena only moves Maya, picks her casts and keeps her visible bar.
+// the arena only moves the boss, picks her casts and keeps her visible bar.
 // A restart loses nothing but her position: browsers reconnect on their own.
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { WebSocket, WebSocketServer } from "ws";
 import {
   ARENA_PROTOCOL, ARENA_CAP, ARENA_TICK_MS, ARENA_NEAR, ARENA_NEAR_RANGE, ARENA_REFRESH_TICKS, ARENA_MAX_ACTS,
-  ARENA_CELL, ARENA_MAP, ARENA_HOME, ARENA_CHAMBER, ARENA_SKILLS,
+  DESERT_ARENA, ARENA_CELL, ARENA_MAP, ARENA_HOME, ARENA_CHAMBER, ARENA_SKILLS,
   ARENA_BONUS_SHARE, ARENA_ALIVE, ARENA_NO_TARGET, encodeArenaFrame, decodeArenaInput, validArenaAct,
   ARENA_MAX_HELP, ARENA_HELP_RANGE, validArenaHelp,
 } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-arena-protocol.js";
-import { WORLD_BOSS_PACE, WORLD_BOSS_POINTS_PER_BAR, WORLD_BOSS_MAX_POINTS_PER_SEC, validWorldBossRequest }
+import { PHREEONI, WORLD_BOSS_PACE, WORLD_BOSS_POINTS_PER_BAR, WORLD_BOSS_MAX_POINTS_PER_SEC, validWorldBossRequest }
   from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import { validatePartyProfile } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
@@ -26,8 +26,8 @@ export const arenaWalkable = (x, y) => {
 const inChamber = (x, y) => { const cx = cell(x), cy = cell(y); return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1 && arenaWalkable(x, y); };
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-// Speed 100 at the game's movement scale, on the hunt's fixed pace.
-const SPEED = 100 * 1.3 * WORLD_BOSS_PACE;
+// Movement at the game's movement scale, on the hunt's fixed pace.
+const SPEED = (DESERT_ARENA ? 90 : 100) * 1.3 * WORLD_BOSS_PACE;
 // A player sends about 13 messages a second. After a network stall they all
 // arrive at once, so half a minute of them may; a steady flood may not.
 const MESSAGE_RATE = 30, MESSAGE_BURST = 400;
@@ -36,7 +36,9 @@ const AWAY_MS = 3000, HIT_MS = 10000, RETARGET_MS = 5000, IDLE_CLOSE_MS = 5 * 60
 const SEAT_HOLD_MS = 120000, SEAT_REJOIN_MS = 60000;
 // The receiver checks the exact range on their own screen, where both have moved on.
 const HELP_REACH = ARENA_HELP_RANGE + 300;
-const HOME = { x: ARENA_HOME[0] * ARENA_CELL, y: ARENA_HOME[1] * ARENA_CELL };
+// Match the client’s mvpAt cell centre in the desert. Keep the original ant nest origin.
+const homeAxis = DESERT_ARENA ? centre : n => n * ARENA_CELL;
+const HOME = { x: homeAxis(ARENA_HOME[0]), y: homeAxis(ARENA_HOME[1]) };
 
 // The last walkable point on a straight line, for her charge.
 function chargeEnd(from, to, length) {
@@ -73,11 +75,11 @@ function lineClear(a, b) {
 function createMap(id, { now, random, cap }) {
   const players = new Map(), left = [];
   // How hard she is, from the dashboard (strengthOf in world-boss-settings.mjs).
-  let strength = null;
+  let strength = null, moves;
   // She stops with her body next to the target, within reach of her jaws.
-  const reach = () => 72 * strength.size + 40;
+  const reach = () => (DESERT_ARENA ? 78 : 72) * strength.size + 40;
   let joined = [], tickCount = 0, eventId = null, lastAt = now(), closed = false;
-  const maya = { x: HOME.x, y: HOME.y, bar: 1, share: 1, phase: 1, active: false, hiddenUntil: 0, busyUntil: 0, gcd: 2.5,
+  const boss = { x: HOME.x, y: HOME.y, bar: 1, share: 1, phase: 1, active: false, hiddenUntil: 0, busyUntil: 0, gcd: 2.5,
     ready: ARENA_SKILLS.map(() => random() * 3), target: null, retargetAt: 0, burst: null, field: null, fieldAt: 0, fieldFor: null };
 
   const say = (player, message) => player.send(typeof message === "string" ? message : JSON.stringify(message));
@@ -107,7 +109,7 @@ function createMap(id, { now, random, cap }) {
     players.delete(player.slot);
     joined = joined.filter(p => p !== player);
     left.push(player.slot);
-    if (maya.target === player) { maya.target = null; maya.retargetAt = 0; }
+    if (boss.target === player) { boss.target = null; boss.retargetAt = 0; }
   }
 
   // Points are only for her visible bar. The pool counts the player's reports.
@@ -127,12 +129,12 @@ function createMap(id, { now, random, cap }) {
     player.allowanceAt = at;
     const dealt = player.total === null ? 0 : Math.max(0, value.points - player.total);
     player.total = value.points;
-    if (!dealt || !maya.active || at < maya.hiddenUntil) return;
+    if (!dealt || !boss.active || at < boss.hiddenUntil) return;
     const points = Math.min(dealt, player.allowance);
     player.allowance -= points; player.hitAt = at; player.barPoints += points;
     const hitters = Math.max(1, [...players.values()].reduce((n, p) => n + (at - p.hitAt < HIT_MS), 0));
-    maya.bar -= points / (WORLD_BOSS_POINTS_PER_BAR * hitters * (strength?.bar ?? 1));
-    if (maya.bar <= 1e-6) burrow(at);
+    boss.bar -= points / (WORLD_BOSS_POINTS_PER_BAR * hitters * (strength?.bar ?? 1));
+    if (boss.bar <= 1e-6) burrow(at);
   }
   function acts(player, list) {
     if (!Array.isArray(list)) return false;
@@ -158,7 +160,7 @@ function createMap(id, { now, random, cap }) {
   }
 
   function burrow(at) {
-    maya.bar = 1; maya.hiddenUntil = at + BURROW_MS; maya.busyUntil = Math.max(maya.busyUntil, maya.hiddenUntil); maya.burst = null;
+    boss.bar = 1; boss.hiddenUntil = at + BURROW_MS; boss.busyUntil = Math.max(boss.busyUntil, boss.hiddenUntil); boss.burst = null; boss.landings = []; boss.spinEnd = 0;
     for (const p of players.values()) {
       say(p, { t: "burrow", bonus: Math.round(p.barPoints * ARENA_BONUS_SHARE * 10) / 10 });
       p.barPoints = 0;
@@ -166,63 +168,84 @@ function createMap(id, { now, random, cap }) {
   }
 
   function chooseTarget(at, crowd) {
-    const near = crowd.filter(reachable).sort((a, b) => distance(a, maya) - distance(b, maya));
+    const near = crowd.filter(reachable).sort((a, b) => distance(a, boss) - distance(b, boss));
     if (!near.length) return null;
     // Nearby players take turns, so one person cannot hold her all hunt.
-    maya.retargetAt = at + RETARGET_MS;
+    boss.retargetAt = at + RETARGET_MS;
     return near[Math.floor(random() ** 2 * Math.min(near.length, 12))];
   }
 
   function cast(index, at, crowd) {
-    const skill = ARENA_SKILLS[index], target = maya.target;
+    const skill = ARENA_SKILLS[index], target = boss.target, move = moves?.[index];
     let targets = [target];
     if (skill?.spread) {
       const count = Math.min(strength.spreadMax, 1 + Math.floor(crowd.length / strength.spread));
-      const others = crowd.filter(p => p !== target && distance(p, maya) <= skill.range);
+      const others = crowd.filter(p => p !== target && distance(p, boss) <= skill.range);
       while (targets.length < count && others.length) targets.push(others.splice(Math.floor(random() * others.length), 1)[0]);
     }
-    broadcast({ t: "cast", i: index, seed: Math.floor(random() * 2 ** 31), x: Math.round(maya.x), y: Math.round(maya.y), to: targets.map(p => p.slot) });
-    maya.busyUntil = at + skill.secs * 1000 / WORLD_BOSS_PACE;
-    if (skill.burst) maya.burst = { aimAt: at + skill.burst.aimAt * 1000 / WORLD_BOSS_PACE, landAt: at + skill.burst.landAt * 1000 / WORLD_BOSS_PACE, target, spot: null };
-    if (skill.charge) maya.burst = { aimAt: 0, landAt: at + 1200 / WORLD_BOSS_PACE, target, spot: chargeEnd(maya, target, skill.charge) };
-    maya.ready[index] = skill.cd / strength.casting;
-    maya.gcd = 2.2 * (maya.phase === 3 ? .7 : 1) / strength.casting;
+    // Freeze the aim before broadcasting. Every screen sees the same cone even
+    // if the target moves, disconnects, or is outside another player's view.
+    const point = p => ({ x: Math.round(p.x), y: Math.round(p.y) });
+    const aims = targets.map(point);
+    const ms = 1000 / WORLD_BOSS_PACE;
+    if (skill.landings) {
+      const others = crowd.filter(p => p !== target && reachable(p) && distance(p, boss) <= skill.range);
+      for (let i = 1; i < skill.landings.length; i++) aims.push(point(others[i-1] ?? target));
+      boss.landings = skill.landings.map((delay, i) => ({ at: at + delay * ms, spot: aims[i] }));
+    }
+    if (skill.slow) boss.guardedUntil = at + skill.slow * ms;
+    if (skill.swallow) boss.hungry = false;
+    if (skill.spin) boss.spinEnd = at + (move ? PHREEONI.whirl.warning + move.secs + PHREEONI.whirl.dizzy : skill.spin) * ms;
+    broadcast({ t: "cast", ...DESERT_ARENA ? { aims, move } : {}, i: index, seed: Math.floor(random() * 2 ** 31), x: Math.round(boss.x), y: Math.round(boss.y), to: targets.map(p => p.slot) });
+    boss.busyUntil = at + (skill.swallow && move ? move.secs + .4 : skill.secs) * ms;
+    if (skill.burst) boss.burst = { aimAt: at + skill.burst.aimAt * 1000 / WORLD_BOSS_PACE, landAt: at + skill.burst.landAt * 1000 / WORLD_BOSS_PACE, target, spot: null };
+    if (skill.charge) boss.burst = { aimAt: 0, landAt: at + 1200 / WORLD_BOSS_PACE, target, spot: chargeEnd(boss, target, skill.charge) };
+    boss.ready[index] = (move?.cd ?? skill.cd) / strength.casting;
+    boss.gcd = 2.2 * (boss.phase === 3 ? .7 : 1) / strength.casting;
   }
 
-  function moveMaya(at, ms) {
+  function moveBoss(at, ms) {
     const crowd = fighting(at), secs = ms / 1000 * WORLD_BOSS_PACE;
-    if (maya.burst) {
-      const { burst } = maya;
-      if (!burst.spot && at >= burst.aimAt) burst.spot = reachable(burst.target) ? { x: burst.target.x, y: burst.target.y } : { x: maya.x, y: maya.y };
-      if (at >= burst.landAt) { maya.x = burst.spot.x; maya.y = burst.spot.y; maya.burst = null; }
+    while (boss.landings?.[0]?.at <= at) Object.assign(boss, boss.landings.shift().spot);
+    if (boss.burst) {
+      const { burst } = boss;
+      if (!burst.spot && at >= burst.aimAt) burst.spot = reachable(burst.target) ? { x: burst.target.x, y: burst.target.y } : { x: boss.x, y: boss.y };
+      if (at >= burst.landAt) { boss.x = burst.spot.x; boss.y = burst.spot.y; boss.burst = null; }
     }
-    if (!maya.target || at >= maya.retargetAt || !crowd.includes(maya.target) || !reachable(maya.target)) maya.target = chooseTarget(at, crowd);
-    maya.gcd -= secs;
-    for (let i = 0; i < maya.ready.length; i++) maya.ready[i] -= secs;
-    if (at < maya.busyUntil) return;
-    const goal = maya.target ?? HOME, far = distance(maya, goal);
-    if (maya.target && maya.gcd <= 0) {
-      const usable = ARENA_SKILLS.flatMap((skill, i) => maya.phase >= skill.phase && maya.ready[i] <= 0 && far <= skill.range ? [i] : []);
+    if (!boss.target || at >= boss.retargetAt || !crowd.includes(boss.target) || !reachable(boss.target)) boss.target = chooseTarget(at, crowd);
+    boss.gcd -= secs;
+    for (let i = 0; i < boss.ready.length; i++) boss.ready[i] -= secs;
+    if (at < boss.busyUntil) return;
+    const goal = boss.target ?? HOME, far = distance(boss, goal);
+    const spinning = at < boss.spinEnd;
+    if (spinning && at >= boss.spinEnd - PHREEONI.whirl.dizzy * 1000 / WORLD_BOSS_PACE) return;
+    if (boss.target && !spinning && boss.gcd <= 0) {
+      const usable = ARENA_SKILLS.flatMap((skill, i) => {
+        if (boss.phase < skill.phase || boss.ready[i] > 0 || far > skill.range) return [];
+        if (boss.hungry && !skill.swallow) return [];
+        if ((skill.swallow || skill.spin) && at < boss.guardedUntil) return [];
+        return [i];
+      });
       if (usable.length) return cast(usable[Math.floor(random() * usable.length)], at, crowd);
     }
-    if (far <= (maya.target ? reach() : 8)) return;
-    let step = SPEED * (maya.phase === 3 ? 1.3 : 1) * ms / 1000, to = goal;
-    if (!lineClear(maya, goal)) {
-      if (!maya.field || maya.fieldFor !== maya.target || at - maya.fieldAt > 500) { maya.field = flowField(goal); maya.fieldAt = at; maya.fieldFor = maya.target; }
-      const cx = cell(maya.x) - x0, cy = cell(maya.y) - y0, here = maya.field[cy * W + cx];
+    if (far <= (boss.target ? reach() : 8)) return;
+    let step = SPEED * (boss.phase === 3 ? 1.3 : 1) * ms / 1000, to = goal;
+    if (!lineClear(boss, goal)) {
+      if (!boss.field || boss.fieldFor !== boss.target || at - boss.fieldAt > 500) { boss.field = flowField(goal); boss.fieldAt = at; boss.fieldFor = boss.target; }
+      const cx = cell(boss.x) - x0, cy = cell(boss.y) - y0, here = boss.field[cy * W + cx];
       let best = here;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = cx + dx, ny = cy + dy, value = nx < 0 || ny < 0 || nx >= W || ny >= H ? -1 : maya.field[ny * W + nx];
+        const nx = cx + dx, ny = cy + dy, value = nx < 0 || ny < 0 || nx >= W || ny >= H ? -1 : boss.field[ny * W + nx];
         if (value >= 0 && value < best) { best = value; to = { x: centre(nx + x0), y: centre(ny + y0) }; }
       }
       if (best === here) return;
     }
-    const d = distance(maya, to);
-    step = Math.min(step, to === goal ? d - (maya.target ? reach() : 0) : d);
+    const d = distance(boss, to);
+    step = Math.min(step, to === goal ? d - (boss.target ? reach() : 0) : d);
     if (step <= 0) return;
-    const nx = maya.x + (to.x - maya.x) / d * step, ny = maya.y + (to.y - maya.y) / d * step;
-    if (inChamber(nx, ny)) { maya.x = nx; maya.y = ny; }
-    else if (to !== goal) { maya.x = to.x; maya.y = to.y; }
+    const nx = boss.x + (to.x - boss.x) / d * step, ny = boss.y + (to.y - boss.y) / d * step;
+    if (inChamber(nx, ny)) { boss.x = nx; boss.y = ny; }
+    else if (to !== goal) { boss.x = to.x; boss.y = to.y; }
   }
 
   // status: {id, active, share, phase, result, strength} of the event.
@@ -231,13 +254,16 @@ function createMap(id, { now, random, cap }) {
     const at = now(), ms = Math.min(500, Math.max(0, at - lastAt));
     lastAt = at; tickCount++;
     strength = status.strength;
+    moves = status.skills?.moves;
     if (status.id !== eventId) {
+      if (eventId !== null) boss.ready = ARENA_SKILLS.map(() => random() * 3);
       eventId = status.id;
-      Object.assign(maya, { x: HOME.x, y: HOME.y, bar: 1, hiddenUntil: 0, busyUntil: 0, gcd: 2.5, target: null, burst: null });
+      Object.assign(boss, { x: HOME.x, y: HOME.y, bar: 1, hiddenUntil: 0, busyUntil: 0, gcd: 2.5, target: null, burst: null, phase: 1, hungry: false, landings: [], spinEnd: 0, guardedUntil: 0 });
       for (const p of players.values()) p.barPoints = 0;
     }
-    if (maya.active && !status.active) broadcast({ t: "event", result: status.result ?? null });
-    maya.active = status.active; maya.share = status.share; maya.phase = status.phase;
+    if (boss.active && !status.active) broadcast({ t: "event", result: status.result ?? null });
+    if (DESERT_ARENA && boss.phase < 2 && status.phase >= 2) boss.hungry = true;
+    boss.active = status.active; boss.share = status.share; boss.phase = status.phase;
 
     sayGoodbyes();
     if (joined.length) {
@@ -250,7 +276,7 @@ function createMap(id, { now, random, cap }) {
         if (unknown.length) say(p, { t: "join", p: unknown.map(o => [o.slot, o.name, o.look]), ...friends.length ? { mates: friends.map(o => o.slot) } : {} });
       }
     }
-    if (status.active && at >= maya.hiddenUntil) moveMaya(at, ms);
+    if (status.active && at >= boss.hiddenUntil) moveBoss(at, ms);
     for (const p of players.values()) { p.moved = p.dirty; p.dirty = false; }
 
     const all = [...players.values()].filter(p => p.seenAt > 0);
@@ -267,14 +293,14 @@ function createMap(id, { now, random, cap }) {
         p.nearSet = new Set([...p.near, ...mates(p)]);
       }
       const rows = all.filter(o => o !== p && (o.moved && p.nearSet.has(o) || (tickCount + o.slot) % ARENA_REFRESH_TICKS === 0));
-      p.send(encodeArenaFrame({ ...maya, hidden: at < maya.hiddenUntil, target: maya.target?.slot ?? ARENA_NO_TARGET, players: players.size, rows }));
+      p.send(encodeArenaFrame({ ...boss, hidden: at < boss.hiddenUntil, target: boss.target?.slot ?? ARENA_NO_TARGET, players: players.size, rows }));
       const list = [];
       for (const o of p.near) for (const act of o.acts) if (list.length < 10) list.push(act);
       if (list.length) p.send(`{"t":"acts","a":[${list.join(",")}]}`);
     }
     for (const p of players.values()) p.acts.length = 0;
   }
-  return { id, players, maya, join, leave, input, acts, help, tick, close() { closed = true; } };
+  return { id, players, boss, join, leave, input, acts, help, tick, close() { closed = true; } };
 }
 
 export function createWorldBossArena({ worldBoss, now = Date.now, random = Math.random, cap = ARENA_CAP, maxMaps = 10 }) {
@@ -290,7 +316,7 @@ export function createWorldBossArena({ worldBoss, now = Date.now, random = Math.
     const at = now();
     if (fresh || !cached || at - cachedAt >= 500) {
       const { active, event: current } = worldBoss.view();
-      cached = { id: current?.id ?? null, active, share: current?.share ?? 1, phase: current?.phase ?? 1, result: current?.result ?? null, strength: worldBoss.strength };
+      cached = { id: current?.id ?? null, active, share: current?.share ?? 1, phase: current?.phase ?? 1, result: current?.result ?? null, strength: worldBoss.strength, skills: current?.skills };
       cachedAt = at;
     }
     return cached;
@@ -367,9 +393,9 @@ export function createWorldBossArena({ worldBoss, now = Date.now, random = Math.
     unused(token) { const ticket = tickets.get(token); return !!ticket && !ticket.used && ticket.until > now(); },
     // token: this member's ticket from reserve(). An unknown one (the service was
     // restarted, or the ticket is from an earlier event) joins like anyone else.
-    join({ key, profile, send, close, token = null }) {
+    join({ key, profile, send, close, token = null, eventId = null }) {
       const { active, id } = event(true);
-      if (!active) return { error: "closed" };
+      if (!active || eventId && id !== eventId) return { error: "closed" };
       seats.get(key)?.close("replaced");
       const known = tickets.get(token), ticket = known?.party.event === id ? known : null;
       ticket?.player?.close("replaced");
@@ -409,7 +435,7 @@ export function createWorldBossArena({ worldBoss, now = Date.now, random = Math.
   };
 }
 
-export function mountWorldBossArena(arena, { identity, allowedOrigin, limited, clientAddress, joinsPerMinute = 240 }) {
+export function mountWorldBossArena(arena, { entry, identity, allowedOrigin, limited, clientAddress, joinsPerMinute = 240 }) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
   const ticker = setInterval(() => arena.tick(), ARENA_TICK_MS);
   ticker.unref();
@@ -461,7 +487,10 @@ export function mountWorldBossArena(arena, { identity, allowedOrigin, limited, c
         if (!key) return dismiss("unauthorized");
         if (ws.readyState !== WebSocket.OPEN) return;
         clearTimeout(timer);
-        const result = arena.join({ key, profile, token: typeof message.party === "string" ? message.party : null,
+        const denied = entry?.attach(ws,message.entry,"world",clientAddress(request),who.id);
+        if (denied) return dismiss(denied);
+        const result = arena.join({ key, profile, eventId:entry?.lookup(message.entry,"world",clientAddress(request))?.eventId,
+          token: typeof message.party === "string" ? message.party : null,
           send(data) {
             if (ws.readyState !== WebSocket.OPEN) return;
             // A stalled connection must not pile up frames. It can rejoin.
@@ -470,6 +499,7 @@ export function mountWorldBossArena(arena, { identity, allowedOrigin, limited, c
           },
           close(reason) { leave(); dismiss(reason); } });
         if (result.error) return dismiss(result.error);
+        entry?.joined(message.entry);
         player = result.player;
       }, () => dismiss("unauthorized"));
     });

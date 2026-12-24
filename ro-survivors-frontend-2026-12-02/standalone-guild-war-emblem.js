@@ -9,6 +9,11 @@ const colors = [
   ["翡翠","#167457","#e3ffcb"], ["紫羅蘭","#7641a1","#ffe4fd"], ["琥珀","#86511f","#ffe479"],
 ];
 
+// The battle service and its public page share this module, so the game supplies
+// the translator instead of this module importing one.
+let translate = label => label;
+export const setEmblemTranslator = run => { translate = run; };
+
 // One static lossless WebP chunk, no paths, metadata, animation or extra frames.
 // The tagged base64 field is shared by the client, battle service and history.
 export function isGuildWebP(value) {
@@ -58,18 +63,18 @@ function pixelArt(value) {
     const hex=Array.from(bytes.slice(3*i-3,3*i),c=>c.charCodeAt(0).toString(16).padStart(2,"0")).join("");
     layers.push(["#"+hex,paths[i]]);
   }
-  return {label:"自訂會徽",custom:true,layers};
+  return {label:translate("自訂會徽"),custom:true,layers};
 }
 
 // The South Gate flags and UI badges use the same approved artwork.
 export function guildEmblemArt(index,pixels) {
   if (!Number.isInteger(index) || index < 0 || index >= colors.length * shapes.length) return null;
-  if (isGuildWebP(pixels)) return {label:"自訂會徽",custom:true,src:"data:image/webp;base64,"+pixels.slice(5)};
+  if (isGuildWebP(pixels)) return {label:translate("自訂會徽"),custom:true,src:"data:image/webp;base64,"+pixels.slice(5)};
   if (legacyPixels(pixels)) return pixelArt(pixels);
   const [shape, path] = shapes[index % shapes.length];
   const [color, base, ink] = colors[Math.floor(index / shapes.length)];
   return {
-    label: color + shape,
+    label: translate(color + shape),
     layers: [
       ["#283756", "M1 2h22v13h-2v3h-3v2h-3v2H9v-2H6v-2H3v-3H1z"],
       [base, "M2 3h20v11h-2v3h-3v2h-3v2h-4v-2H7v-2H4v-3H2z"],

@@ -16,16 +16,22 @@ export const ABYSS_FLOORS = Object.freeze([
 
 // The ordinary party table grows from x1 to x2.75 monsters, x2.25 mob HP and x4
 // boss HP for three players. The same share per head for five is x2.5 monsters,
-// x4.1 mob HP and x6.7 boss HP. The easy level is a fifth above that, standard twice
-// and hard almost three times as strong. The extra strength goes to HP and hits, so
+// x4.1 mob HP and x6.7 boss HP. The easy level is a fifth above that, standard twice,
+// hard almost three times and nightmare four times as strong. The extra strength goes to HP and hits, so
 // the screen never holds more than a trio's horde: every level keeps the same number
 // of monsters. "loot" multiplies the drop rates and "rolls" adds chances at boss
-// gear, which is all but certain from the standard level up.
+// gear, which is all but certain from the standard level up. With "blink" every floor
+// boss also learns RAID_BLINK.
 export const ABYSS_LEVELS = Object.freeze([
-  { name: "簡單", note: "略高於五人強度", count: 2.5, hp: 5, boss: 8, damage: 2, loot: 1 },
-  { name: "標準", note: "約五人強度的 2 倍", count: 2.5, hp: 8.2, boss: 13.4, damage: 2.5, loot: 2 },
-  { name: "困難", note: "約五人強度的 3 倍", count: 2.5, hp: 11.6, boss: 18.8, damage: 3.2, loot: 3, rolls: 1 },
+  { name: "簡單", note: "略高於五人強度", count: 2.5, hp: 5, boss: 8, damage: 2, baseExp: 1.5, loot: 1 },
+  { name: "標準", note: "約五人強度的 2 倍", count: 2.5, hp: 8.2, boss: 13.4, damage: 2.5, baseExp: 2, loot: 2 },
+  { name: "困難", note: "約五人強度的 3 倍", count: 2.5, hp: 11.6, boss: 18.8, damage: 3.2, baseExp: 2.5, loot: 3, rolls: 1 },
+  { name: "噩夢", note: "約五人強度的 4 倍", count: 2.5, hp: 16.5, boss: 26.7, damage: 4.2, baseExp: 3, loot: 5, rolls: 2, blink: true },
 ].map(Object.freeze));
+// The boss fades, comes back beside its target and strikes a circle around itself.
+// The target starts near the middle, so fury never shortens this warning: a hero at
+// 195 a second needs .9 s to get out, which leaves .8 s to react.
+export const RAID_BLINK = Object.freeze({ cooldown: 10, range: 1400, radius: 220, warning: 1700, damage: 4 });
 // Floor bosses hit this much harder than the damage of the level.
 export const ABYSS_BOSS_HIT = 2;
 export const abyssLevel = diff => ABYSS_LEVELS[diff?.raid] ?? ABYSS_LEVELS[1];
@@ -39,7 +45,7 @@ export const ABYSS_MONSTERS = [
     ranged: { range: 340, cd: 4.2, warn: 1.3, windup: .3, radius: 50, fx: "fx_lightningspear" } },
   // As in RO, an egg left alone hatches. Only a few lie around the hero at once.
   { id: "dragon_egg", name: "Dragon Egg", level: 76, hp: 4600, speed: 0, damage: 0, exp: 14, radius: 15,
-    sprout: { min: 200, max: 360, cap: 6 }, hatch: { id: "novus", secs: 8 } },
+    sprout: { min: 200, max: 360, cap: 6 }, hatch: { id: "novus", secs: 8, count: 3 } },
   { id: "acidus", name: "Gold Acidus", level: 78, hp: 3_200_000, speed: 116, damage: 134, exp: 1650, radius: 62, scale: 3.1, boss: "mini", lootRolls: 2 },
   { id: "hydrolancer", name: "Hydrolancer", level: 79, hp: 3_900_000, speed: 112, damage: 154, exp: 2000, radius: 72, scale: 2.6, boss: "mini", lootRolls: 2 },
   { id: "detale", name: "Detardeurus", level: 80, hp: 7_800_000, speed: 122, damage: 181, exp: 5200, radius: 92, scale: 2.6, boss: "mvp", lootRolls: 4 },
@@ -57,7 +63,7 @@ export const ABYSS_STAGE = {
   map: "abyss_lake", bgm: "geffen_dungeon", runLength: 720, mvpTime: 300, jobCap: 100, jobExp: 4, mobExp: 3.65,
   syncWaveStats: true,
   start: ABYSS_FLOORS[0].start,
-  raidLevels: ABYSS_LEVELS,
+  raidLevels: ABYSS_LEVELS, raidFloors: ABYSS_FLOORS, raidBurst: "破盾失敗・深淵爆發",
   areas: ABYSS_FLOORS.map(({ name, x0, y0, x1, y1 }) => ({ name, x0, y0, x1, y1 })),
   // Three minutes of monsters per floor, then its boss.
   waves: [
@@ -209,6 +215,7 @@ const names = {
   Detardeurus: ["Detardeurus", "迪塔勒泰晤勒斯", "Detardeurus", "デタルデウルス"],
   "Bolas de fuego": ["Fireballs", "火球", "Bolas de Fogo", "ファイアーボール"],
   "Pilares de fuego": ["Fire Pillars", "火柱", "Pilares de Fogo", "ファイアーピラー"],
+  "Salto abisal": ["Teleport", "瞬間移動", "Teleporte", "テレポート"],
   "Alas sagradas": ["Holy Wings", "神聖之翼", "Asas Sagradas", "聖なる翼"],
   "Tres alientos": ["Triple Breath", "三首吐息", "Sopro Triplo", "三つ首のブレス"],
   "Dentellada triple": ["Triple Bite", "三連咬擊", "Mordida Tripla", "三連噛み"],

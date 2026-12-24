@@ -60,6 +60,22 @@ test("remote avatar assets and chat strings are bounded", () => {
   assert.equal(Array.from(cleanText("南".repeat(1000))).length, 160);
 });
 
+test("South Gate accepts the five cosmetic IDs in appearance updates and late-join snapshots", () => {
+  const id = crypto.randomUUID(), area = openArea(), jobs = new Set(["swordsman"]);
+  const peer = { id, name:"冒險者", map:TOWN_MAP, v:TOWN_VERSION, lookSeq:3,
+    motion:{ type:"stop", x:45, y:45, f:0, at:1, seq:0 } };
+  const base = { job:"swordsman", gender:"m", equip:{ weapon:1101 } };
+  for (const artifact of [1530,2629,2410,2630,5022]) {
+    const look = { ...base, artifact, borrower:"ignore", guildArtifact:1530, stats:{ str:999 } };
+    const expected = { ...validateLook(base,jobs), artifact };
+    assert.deepEqual(validateLook(look,jobs),expected);
+    assert.deepEqual(parsePeer({ ...peer, look },id,area,jobs).look,expected);
+  }
+  for (const artifact of [undefined,null,false,"1530",1530.1,9999,[2410],{ id:2630 }]) {
+    assert.deepEqual(validateLook({ ...base, artifact },jobs),validateLook(base,jobs));
+  }
+});
+
 test("guild nameplates accept legacy peers and show only a bounded, optional title", () => {
   const id = crypto.randomUUID();
   const peer = {

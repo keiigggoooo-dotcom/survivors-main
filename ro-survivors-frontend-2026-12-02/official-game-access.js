@@ -8,7 +8,7 @@ const gameRPCs = new Set([
   "ro_friend_snapshot", "ro_find_friend", "ro_request_friend", "ro_change_friend",
   // The official inbox owns presence keys, packets and private messages.
   "ro_town_friend",
-  "ro_guild_snapshot", "ro_guild_directory", "ro_guild_action", "ro_guild_emblems", "ro_guild_war_pass",
+  "ro_guild_snapshot", "ro_guild_directory", "ro_guild_action", "ro_guild_emblems", "ro_guild_war_pass", "ro_battle_pass",
 ]);
 // The database checks the player's current guild role for each action.
 const guildActions = new Set([

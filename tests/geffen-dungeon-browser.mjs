@@ -166,7 +166,8 @@ try {
   await loot.getByAltText("死靈卡片").hover();
   assert.equal(await tip.locator("b").first().textContent(), "死靈卡片");
   assert.match(await tip.innerText(), /武器/);
-  assert.match(await tip.locator(".bon-list").innerText(), /普攻速度 \+20%（不疊加）/);
+  assert.match(await tip.locator(".bon-list").innerText(), /普攻速度 \+20%/);
+  assert.match(await tip.innerText(), /同名卡片效果只計一次。/);
   await page.locator("#stg-detail .stg-boss").first().hover();
   await tip.waitFor({state:"hidden"});
   await page.locator("#skill-tip .st-boss-hp").waitFor({state:"visible"});

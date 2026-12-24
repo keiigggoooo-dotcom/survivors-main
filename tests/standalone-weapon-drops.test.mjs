@@ -39,6 +39,19 @@ test("every collectible knuckle and katar drops and allows the right jobs", () =
   }
 });
 
+test("the four katars that used to count as daggers are katars for the Assassin line only", () => {
+  const { weapons } = manifest.equipment;
+  for (const id of [1250, 1253, 1261, 1265]) {
+    const { wtype, jobs } = weapon(id);
+    assert.equal(wtype, "카타르", `${id}`);
+    assert.deepEqual(jobs, ["assassin"], `${id}`);
+    for (const gender of ["m", "f"]) {
+      assert.match(weapons.assassin[gender][id], /_katar\.json$/);
+      for (const job of ["thief", "rogue"]) assert.equal(weapons[job][gender][id], undefined);
+    }
+  }
+});
+
 test("Geffen adds common and rare knuckles without changing earlier drop tables", () => {
   const table = Object.fromEntries(["whisper","hunter_fly","skel_soldier","sohee","baphomet_jr","nine_tail","ghostring"]
     .map(id => [id, [{ id: 2302, rate: 20 }]]));

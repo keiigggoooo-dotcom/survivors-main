@@ -26,15 +26,19 @@ const war = process.argv.includes("--war") ? {
     reportProgress:report=>guildDB.reportProgress(report),
     now:()=>600000+Date.now()-warEpoch+warOffset,random:()=>war.potionFixture?0:((warSeed=warSeed*16807%2147483647)/2147483647),
   },true),
+  rentals(keys){
+    return war.testRental && keys.includes(war.testKey)?{[war.testKey]:{item:war.testRental,ms:60000}}:{};
+  },
   redeem(token){
     const user=guildDB.redeem(token);
+    if(user?.name==="星光旅團")war.testKey=user.battle_key;
     // Keep distinct redeemed seats but group the two clients for the healing round.
     return user&&war.potionFixture?{...user,guild:"potion-fixture",name:"同會測試",emblem:1}:user;
   },
   advance(ms){warOffset+=ms;},
   nextHour(){warOffset+=3600000;}
 } : null;
-const battle = createPartyServer({guildWar:war});
+const battle = createPartyServer({guildWar:war,battleEntry:war?{}:null});
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0", "--party-server", await battle.listen()], {
   cwd: new URL("../", import.meta.url),
 });
@@ -253,6 +257,118 @@ async function device(url, viewport, hasTouch=false) {
     assert.equal(rpc, "rpc");
     return route.fulfill({json: answerRpc(name, account, data)});
   });
+  if(guildDB && !war)await page.route("**/build/main-*.js",async route=>{
+    const response=await route.fetch();
+    await route.fulfill({response,body:await response.text()+`
+      window.guildTownHat=()=>ce.look?.equip?.headTop;
+      window.guildWeaponLooks=async()=>{
+        const result={};
+        for (const [job,gender,weapon] of [
+          ["swordsman","m",1101],["acolyte","f",1601],["merchant","m",1301],
+          ["monk","m",1601],["blacksmith","f",1101],["mage","f",1601],["archer","m",1701],
+        ]) {
+          const sheets=await Ta(job,{gender,hair:1,hairColor:0,cloth:0},{weapon});
+          const sprite=new ce.player.sprite.constructor(sheets);
+          const scene={player:{sprite}};
+          const layer=sprite.sprites.get("weapon");
+          sprite.play("ready");
+          const original=layer.texture;
+          renderGuildArtifacts(scene,guildFxResources,1530);
+          await sprite.guildOutfit?.loading;
+          const hammer=sprite.guildOutfit?.parts?.weapon;
+          const expected=hammer??sheets.weapon;
+          for (let dir=0;dir<8;dir++) {
+            sprite.dir=dir;
+            sprite.refresh();
+            if (!layer.visible || !expected.textures.includes(layer.texture)) throw Error(job+" ready "+dir);
+          }
+          if (hammer) {
+            sprite.play("attack",false);
+            const shown=sheets.body.action("attack");
+            if (sprite.duration!==shown.delay*shown.dirs[sprite.dir].length) throw Error(job+" attack timing");
+            const swing=shown.dirs[sprite.dir].some((_,i)=>{
+              sprite.time=shown.delay*i;
+              sprite.refresh();
+              return layer.visible && hammer.textures.includes(layer.texture);
+            });
+            if (!swing) throw Error(job+" missing swing");
+          }
+          sprite.dir=0;
+          sprite.play("ready",true,true);
+          renderGuildArtifacts(scene,guildFxResources,undefined);
+          if (sprite.sheets!==sheets || !layer.visible || layer.texture!==original) throw Error(job+" return");
+          result[job]=!!hammer;
+          sprite.destroy({children:true});
+        }
+        return result;
+      };
+      window.guildVisual=(item,remote)=>{
+        if (!ce) return false;
+        const mesh=ce.world3d.scene.getObjectByName("guild-artifact-fx");
+        const drawn=!!(mesh?.visible && mesh.geometry.drawRange.count);
+        const peer=[...ce.others.values()].find(peer=>peer.look?.artifact);
+        if (!item) return !drawn && !peer && !guildService.currentArtifact() && ce.others.size>0 &&
+          !ce.player.sprite.guildOutfit && [...ce.others.values()].every(o=>!o.player?.sprite.guildOutfit);
+        const sprite=(remote ? peer?.player : ce.player)?.sprite;
+        if (!sprite || (remote ? peer?.look.artifact : guildService.currentArtifact())!==item) return false;
+        if (item===5022) return (remote ? peer.look : ce.look).equip.headTop===5022 &&
+          sprite.sheets.headgear.some((sheet,i)=>sheet && sprite.sprites.get("hg"+i).visible);
+        if (item===2630) return drawn;
+        const outfit=sprite.guildOutfit;
+        const role=item===1530 ? "weapon" : "body";
+        const layer=sprite.sprites.get(role);
+        return !!(outfit?.item===item && layer.visible && outfit.parts?.[role].textures.includes(layer.texture));
+      };
+      window.guildExpedition=()=>W?.guildArtifact;
+      window.guildRunDamage=()=>W?.stats.damageMult;
+      window.guildBeltPowers=ids=>{
+        // Use one neutral loadout to isolate the skill formula. The three
+        // attributes are equal so neither side wins a best-of-two tie.
+        function sample(str,int,dex,item) {
+          const stats=W.startStats.call({
+            classDef:_e("archer"),look:{},guildArtifact:item,
+            loadout:{applyStats(s){Object.assign(s,{str,int,dex,atk:100,matk:100});}},
+          });
+          return Object.fromEntries(ids.map(id=>[id,we[id].create().power({stats})*stats.damageMult]));
+        }
+        return {
+          base:sample(45,45,45),belt:sample(45,45,45,2629),natural:sample(60,60,60),
+          str:sample(60,45,45),int:sample(45,60,45),dex:sample(45,45,60),
+          physical:sample(60,45,60),
+        };
+      };
+      window.guildCombatStats=async()=>{
+        const hero=st(pc);
+        Ws();
+        await Zi(hero,undefined,{...An},"prontera");
+        const game=W;
+        await game.world3d.whenReady();
+        game.state="paused";
+        window.guildBack=()=>enterStandaloneSouthGate(hero.id,()=>jc(true));
+        const equipped=game.guildArtifact;
+        function hit(pure,magic) {
+          // Use the expedition's reduction with a fixed 100 damage hit, without
+          // armor, evasion or temporary buffs. Leave the live player untouched.
+          const probe=Object.assign(Object.create(game),{
+            player:{x:0,y:0},hp:1000,stats:{...game.stats,def:0,armor:0,flee:0,maxHp:1000},
+            buffs:new Map(),weapons:[],pickShieldUntil:0,time:1,timeStopUntil:2,
+            god:false,buffValue:()=>0,addNumber(){},
+          });
+          probe.hurtPlayer(100,undefined,pure,magic);
+          return 1000-probe.hp;
+        }
+        function stats(item) {
+          guildArtifactRules.setGuildArtifact(game,item);
+          game.recomputeStats();
+          const {atk,atkRanged,matk,str,agi,vit,int,dex,luk,maxHp,speedMult,discovery,damageMult,damageReduction}=game.stats;
+          const sample={stats:game.stats,exp:0,expNext:Infinity};
+          game.gainExp.call(sample,100);
+          return {atk,atkRanged,matk,str,agi,vit,int,dex,luk,maxHp,speedMult,discovery,runExp:sample.exp,exp:game.monsterCardExp({def:{id:"poring"}}),
+            damageMult,damageReduction,damage:game.damageMultiplier(),hits:[hit(false,false),hit(false,true),hit(true,false)]};
+        }
+        return [undefined,1530,2629,2410,2630,5022,equipped].map(stats);
+      };`});
+  });
   if(war)await page.route("**/build/main-*.js",async route=>{
     const response=await route.fetch();
     // The last round borrows a promoted character without mutating either save.
@@ -264,6 +380,8 @@ async function device(url, viewport, hasTouch=false) {
       window.__warTown=()=>ce;
       window.__warDress=hat=>{
         jE([hat,1718]);VP(pc,"head_top",hat);VP(pc,"weapon",1718);
+        // Keep the two fighters close to the reference stats for the live combat sequence.
+        window.__warFixture={...friendScene().read(),level:60,stats:{str:29,agi:30,vit:31,int:30,dex:30,luk:30}};
         return Qs(st(pc)).headTop;
       };
       window.__warPortraitMatches=()=>{

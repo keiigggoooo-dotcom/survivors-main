@@ -24,11 +24,17 @@ def bgm_name(client, map_name):
     raise KeyError(f"No BGM for {map_name}")
 
 
-def import_native_stage(MAP, FOLDER, MONSTERS, description, *, crop=None, minimap_path=None, npcs=(), variants=None, light_models=(), front_npcs=(), shared_bgm=None, drop_black=False, plan=None):
+def import_native_stage(MAP, FOLDER, MONSTERS, description, *, crop=None, minimap_path=None, npcs=(), variants=None, light_models=(), hidden_models=(), front_npcs=(), shared_bgm=None, drop_black=False, plan=None, start=None, water=False, canopy_models=(), clips=None, reshape=None):
     """MONSTERS: (asset id, client sprite name) pairs to import into sprites/FOLDER/.
     light_models: RSM file names whose instances light up at night (map.json "lights").
+    hidden_models: RSM file names left out because they hang over the floor and cover the hero.
     front_npcs: NPC ids imported with only their front-facing direction (smaller startup sheet).
-    plan: a FloorPlan that joins several native maps into MAP."""
+    plan: a FloorPlan that joins several native maps into MAP.
+    start: the spawn cell of an uncropped map.
+    water: import the native water plane too.
+    canopy_models: RSM file names of treetops, left out only where they hide walkable floor.
+    reshape: edits the native terrain on purpose, see build_map.
+    clips: {asset id: extra states}, see build_sprite."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--source", type=Path, required=True)
     args = parser.parse_args()
@@ -57,14 +63,14 @@ def import_native_stage(MAP, FOLDER, MONSTERS, description, *, crop=None, minima
         stage = Path(temporary)
         (stage/f"sprites/{FOLDER}").mkdir(parents=True)
         report = build_map(client, stage/f"maps/{MAP}", name=MAP, map_id=MAP, crop=crop, minimap_path=minimap_path,
-                           light_models=light_models, drop_black=drop_black, plan=plan)
+                           light_models=light_models, hidden_models=hidden_models, drop_black=drop_black, plan=plan, start=start, water=water, canopy_models=canopy_models, reshape=reshape)
         if variants:
             # Generate related maps in the same staging directory and provenance report.
             report["variants"] = variants(stage/f"maps/{MAP}")
             for key, variant in report["variants"].items():
                 manifest["maps"][key] = f"maps/{MAP}/" + variant["file"]
         monsters = [build_sprite(client, name, stage/f"sprites/{FOLDER}", manifest, source=f"data/sprite/몬스터/{source}",
-                                 sound_files=sound_files, folder=FOLDER, truecolor=True) for name, source in MONSTERS]
+                                 sound_files=sound_files, folder=FOLDER, truecolor=True, clips=(clips or {}).get(name)) for name, source in MONSTERS]
         actors = [build_sprite(client, name, stage/f"sprites/{FOLDER}", manifest, source=f"data/sprite/npc/{source}",
                                sound_files=sound_files, folder=FOLDER, truecolor=True, states=("idle",), front_only=name in front_npcs)
                   for name, source in npcs]
@@ -109,6 +115,9 @@ def import_native_stage(MAP, FOLDER, MONSTERS, description, *, crop=None, minima
                  (", shared BGM" if shared_bgm else ", the map's own BGM") +
                  ", SPR pixels (indexed and truecolor) and ACT timing. "
                  "Lossless packing only; no generated artwork or custom recoloring."
-                 + (" Plain black ceiling masks are left out." if drop_black else "")})
+                 + (" " + reshape.note if reshape else "")
+                 + (" Plain black ceiling masks are left out." if drop_black else "")
+                 + (" Left out because they cover the floor: " + ", ".join(hidden_models) + "." if hidden_models else "")
+                 + (" Treetops left out where they hide the walkable floor: " + ", ".join(canopy_models) + "." if canopy_models else "")})
     print(json.dumps({"map": report, "bgm": shared_bgm or track, "monsters": monsters}, ensure_ascii=False))
 

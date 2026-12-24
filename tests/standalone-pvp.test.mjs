@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import WebSocket from 'ws';
 import {createPartyServer} from '../server/party-server.mjs';
 import {PARTY_VERSION} from '../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js';
@@ -191,4 +192,13 @@ test('1v1 format requires supported client capabilities and rejects unsupported 
  assert.equal((await f.request('/rooms',{mode:'pvp',teamSize:1,capabilities,profile:profile('舊版模式')})).error,'upgrade_required');
  assert.equal((await f.request(`/rooms/${f.owner.code}/join`,{capabilities,profile:profile('舊版加入')})).error,'upgrade_required');
  const legacyDefault=await f.request('/rooms',{mode:'pvp',capabilities,profile:profile('預設雙打')});assert.equal(legacyDefault.room.teamSize,2);
+});
+
+test('the loading screen offers the PVP setup only while a PVP match is being prepared',async()=>{
+  const read=path=>readFile(new URL('../ro-survivors-frontend-2026-12-02/'+path,import.meta.url),'utf8');
+  const [page,main]=await Promise.all([read('index.html'),read('build/main-B5fPZH1M.js')]);
+  // Its stylesheet loads after the title and may fail, so the button starts hidden on its own.
+  assert.match(page,/<button[^>]*id="pvp-opening-config"[^>]*\shidden>/);
+  assert.match(main,/getElementById\("pvp-opening-config"\)\.hidden=room\.mode!=="pvp"\|\|/);
+  assert.match(main,/classList\.remove\("pvp-preparing"\);document\.getElementById\("pvp-opening-config"\)\.hidden=true;/);
 });

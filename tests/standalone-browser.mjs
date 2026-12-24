@@ -6,10 +6,14 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { STANDALONE_GEAR_IDS } from "../ro-survivors-frontend-2026-12-02/standalone-content.js";
 import { verifySkillJewels } from "./skill-jewels-browser.mjs";
+import { verifySkillDeitySplash } from "./skill-deity-browser.mjs";
+import { verifySecondJobTalents } from "./second-job-talents-browser.mjs";
 import { verifyTalentGates } from "./talent-gates-browser.mjs";
 import { verifyFalcon } from "./falcon-browser.mjs";
 import { verifyMount } from "./mount-browser.mjs";
 import { verifyStealth } from "./stealth-browser.mjs";
+import { verifyIntDish } from "./int-dish-browser.mjs";
+import { verifyKatarCrit } from "./katar-crit-browser.mjs";
 import { verifyInventoryEquip } from "./inventory-equip-browser.mjs";
 import { verifyCardScores, verifyMonsterCards } from "./monster-cards-browser.mjs";
 import { verifyGearDrops, verifySkillAffixes } from "./gear-drops-browser.mjs";
@@ -52,6 +56,7 @@ window.__roTest={camera:ut,movementScale:pm,skillDeityMinimum:Hu.level,
  Rw,ao,ob,Rk,ub,Lh,ig,kn,X5,LG,Ta,RE,Cn,Qs,ox,I1,e3,sC,MI,Bc,ww,D5,b9,g9,$h,ug,Rc,Lv,
  achievements:aC,saveAchievements:ad,closeStylist:t3,
  talentTreeHtml:FA,talentTooltip:zf,
+ skillTooltip:o4,runStats:()=>yt.runStats,chestText:cf,
  showArmorer:VU,openCollection,collectionAdapters,createStandaloneCollectionStore,
  saveLocalJewelSocket,app:Es,scene:()=>re,getWorld:()=>W,close:cl,start:Zi,An,normalizeDifficulty:Sn,
  settle:Pc,hideGameover:()=>ve('gameover'),
@@ -66,7 +71,7 @@ window.__roTest={camera:ut,movementScale:pm,skillDeityMinimum:Hu.level,
  extended:()=>Wt.filter(j=>j.tier==='extended').map(j=>({id:j.id,skills:Object.values(we).filter(s=>s.job===j.id&&s.create).map(s=>s.id)})),
  stage:id=>pt[id],classDef:_e,We,Ym,Xe,eb,gearDrops:qi,gearRate:ry,dropEnemyGear:Is.prototype.dropEnemyGear,translate:d,getSpecialHitUntil:enemy=>B2.get(enemy)??0,
  cardName:jt,cardImage:Ca,socketCard:vb,settings:Be,
- cardScore:Wl,gearScore:hl,jewelScore:nI,equippedStats:K5,
+ cardScore:Wl,gearScore:hl,jewelScore:nI,petScore:U5,equippedStats:K5,
  bonusScore:gg,affixBonuses:Vv,removeCard:Xu,rollAffixes:Sh,damagingSkills:EL,
  setMode(fn){const previous=isStandaloneGame;isStandaloneGame=fn;return previous;}
 };`;
@@ -79,7 +84,7 @@ try {
     ...(existsSync(chrome) ? { executablePath: chrome } : {}),
     headless: true, args: ["--enable-unsafe-swiftshader"],
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "zh-TW", serviceWorkers: "block" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error("Page error:",error.message); });
@@ -88,7 +93,7 @@ try {
   assert.equal(main.split(petRoll).length-1,1);
   // Deterministically exercise both RNG outcomes without changing production
   // randomness or writing any test controls into the shipped bundle.
-  const bossRoll = "ge() < bossChance", mobRoll = "ge() < ry(id, rate, false)", gearPick = "bP(ge(), weights)";
+  const bossRoll = "ge() < bossChance", mobRoll = "ge() < ry(id, rate, false)", gearPick = "bP(ge(), pool)";
   for (const roll of [bossRoll, mobRoll, gearPick]) assert.equal(main.split(roll).length-1,1);
   const cardRoll="o&&ge()<u&&";
   assert.equal(main.split(cardRoll).length-1,1);
@@ -98,13 +103,16 @@ try {
   assert.equal(main.split(gemRoll).length-1,1);
   const pullRoll="const i=ge()*Math.PI*2,r=ge()*s*.18;";
   assert.equal(main.split(pullRoll).length-1,1);
+  const criticalRoll="ge()<attackCritChance(";
+  assert.equal(main.split(criticalRoll).length-1,1);
   const instrumented=main.replace(petRoll,"(window.__roPetDropRoll??ge())<un(!!e.def.boss)*c")
+    .replace(criticalRoll,"(window.__roCritRoll??ge())<attackCritChance(")
     .replace(cardRoll,"o&&(window.__roCardDropRoll??ge())<u&&")
     .replace(curseRoll,"if ((window.__roCurseRoll ?? ge()) >= chance) return;")
     .replace(gemRoll,"(window.__roExtraGemRoll??ge()) < chance ? E(M) : 0")
     .replace(bossRoll, "(window.__roGearDropRoll ?? ge()) < bossChance")
     .replace(mobRoll, "(window.__roGearDropRoll ?? ge()) < ry(id, rate, false)")
-    .replace(gearPick, "bP(window.__roGearPick ?? ge(), weights)")
+    .replace(gearPick, "bP(window.__roGearPick ?? ge(), pool)")
     .replace(pullRoll,"const i=(window.__roPullRoll??ge())*Math.PI*2,r=(window.__roPullRoll??ge())*s*.18;");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({ contentType: "text/javascript", body: instrumented + hook }));
   const ready = async () => {
@@ -166,6 +174,30 @@ try {
     jobs:[[2.1,20,10],[2.1,20,10],[2.1,20,10]],oneHand:[20,20],twoHand:[32,32],
     dual:[[0,0],[.2,20],[.2,20],[.2,20],[.2,20],[.2,20],[0,0]],returned:3,ordinary:[0,16],
   });
+  report.petScores = await page.evaluate(() => {
+    const t = window.__roTest, original = t.Bc();
+    const c = { ...t.OI("knight"), job: "knight", inventory: [], equipped: {}, pet: null };
+    const base = t.gearScore(c), regen = t.equippedStats(c).regen;
+    function measure(id, intimacy, acc = false) {
+      t.ww({ pets: { [id]: { intimacy, acc } } });
+      c.pet = id;
+      const hpPerSecond = t.equippedStats(c).regen - regen;
+      return [t.petScore(id, c.job), t.gearScore(c) - base, +hpPerSecond.toFixed(6)];
+    }
+    try {
+      return {
+        maya: [250, 750, 910].map(n => measure("maya", n)),
+        rocker: [measure("rocker", 910), measure("rocker", 910, true)],
+        poring: [250, 750].map(n => measure("poring", n)),
+      };
+    } finally { t.ww(original); }
+  });
+  // The displayed and equipped scores use the same curve. Combat keeps the full HP/s.
+  assert.deepEqual(report.petScores, {
+    maya: [[26, 26, 4], [33, 33, 6], [40, 40, 8]],
+    rocker: [[11, 11, .5], [15, 15, .75]],
+    poring: [[3, 3, 0], [5, 5, 0]],
+  });
   report.migration = await page.evaluate(() => {
     const t = window.__roTest, outcomes = [];
     for (const job of t.classes()) {
@@ -226,6 +258,12 @@ try {
   });
 
   console.log('Combat rules:',JSON.stringify(report.combatRules));
+  report.skillDeitySplash = await verifySkillDeitySplash(page);
+  console.log("Skill deity splash cases:", report.skillDeitySplash);
+  report.secondJobTalents = await verifySecondJobTalents(page);
+  console.log("Second job talent checks:", report.secondJobTalents);
+  report.katarCrit = await verifyKatarCrit(page);
+  report.intDish = await verifyIntDish(page);
   report.stealth = await verifyStealth(page);
   console.log("Stealth:", JSON.stringify(report.stealth));
 

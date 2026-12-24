@@ -88,6 +88,27 @@ try{
  assert.ok(room.pvp.view().players.find(p=>p.team===1).hp<before);assert.ok(await b.page.evaluate(()=>window.__duelGhosts>0),'the opponent receives native skill visuals');report.checks.push('native automatic attacks and chosen skills hit the visible opposing character, replay native skill visuals and reduce shared server HP');
  await a.page.evaluate(()=>{const g=window.__duelTest.world();g.updateRunWeapons=()=>{};});
  if(combatFast){
+  // Exercise native status collection and the real server's defender VIT,
+  // including touch input that cannot be stopped just by clearing keyboard keys.
+  await b.page.evaluate(()=>{const g=window.__duelTest.world();g.buffs.clear();});
+  for(let i=0;i<100&&room.pvp.view().players[1].immuneUntil>Date.now();i++)await a.page.waitForTimeout(50);
+  await a.page.waitForTimeout(250);
+  await a.page.evaluate(()=>{const g=window.__duelTest.world();g.applyStatus(g.enemies[0],{stun:1.4});});
+  await b.page.waitForFunction(()=>window.__duelTest.world().player.stunMark?.visible,null,{timeout:5000});
+  const defender=room.pvp.view().players[1];
+  assert.equal(defender.vit,await b.page.evaluate(()=>window.__duelTest.world().stats.vit));
+  assert.ok(defender.stunnedUntil>Date.now());
+  await b.page.evaluate(()=>{
+    const g=window.__duelTest.world();
+    g.touchMove.x=1;g.keys.add("d");g.movePath=[{x:g.player.x+80,y:g.player.y}];
+  });
+  await b.page.waitForTimeout(170);
+  assert.deepEqual(await b.page.evaluate(()=>{
+    const g=window.__duelTest.world();g.touchMove.x=0;
+    return [g.player.x,g.player.y,g.movePath,g.weapons.some(w=>g.canUseRunWeapon(w))];
+  }),[defender.x,defender.y,null,false]);
+  await b.page.waitForFunction(()=>{const g=window.__duelTest.world();return !g.player.stunMark.visible&&g.weapons.every(w=>g.canUseRunWeapon(w));},null,{timeout:5000});
+  report.checks.push('native stun shows the status, blocks attacks and touch movement until the server deadline, then releases both');
   await a.page.evaluate(()=>{const g=window.__duelTest.world();g.damageEnemy=()=>{};g.killEnemy=()=>{};g.updateEnemies=()=>{};});
   for(const p of people)await p.page.evaluate(()=>{const g=window.__duelTest.world();g.updateRunWeapons=()=>{};g.buffs.clear();g.stats.flee=g.stats.armor=g.stats.damageReduction=g.stats.regen=g.stats.regen5=g.stats.regenStill=g.stats.regenMoving=0;g.stats.endureReflect=0;});
   await a.page.evaluate(()=>{const g=window.__duelTest.world(),e=g.enemies[0];g.player.x=e.x-20;g.player.y=e.y;});await a.page.waitForTimeout(250);
@@ -126,14 +147,14 @@ try{
   assert.equal(plain.healed,0);
   assert.ok(drained.healed>0,JSON.stringify({plain,drained}));
   report.checks.push('Phendark drains HP from a melee hit on the opposing player through the server');
-  // The server applies the dragon cards, so the client only has to say which hits are magic.
-  const handle=room.pvp.handle,magic=[];
-  room.pvp.handle=(member,packet)=>{if(member.mid===room.pvp.view().players[1].mid&&packet.t==='duelHit')magic.push(packet.magic===true);return handle(member,packet);};
-  await b.page.evaluate(()=>{const g=window.__duelTest.world();for(const src of ['firebolt','atk_sword'])window.__duelDamage(g.enemies[0],1,{src});});
-  for(let i=0;i<100&&magic.length<2;i++)await a.page.waitForTimeout(20);
+  // The server applies the resistance cards, so the client only has to say the kind of each hit.
+  const handle=room.pvp.handle,kinds=[];
+  room.pvp.handle=(member,packet)=>{if(member.mid===room.pvp.view().players[1].mid&&packet.t==='duelHit')kinds.push([packet.magic,packet.fire]);return handle(member,packet);};
+  await b.page.evaluate(()=>{const g=window.__duelTest.world();for(const src of ['firebolt','coldbolt','magnum','atk_sword'])window.__duelDamage(g.enemies[0],1,{src});});
+  for(let i=0;i<100&&kinds.length<4;i++)await a.page.waitForTimeout(20);
   room.pvp.handle=handle;
-  assert.deepEqual(magic,[true,false]);
-  report.checks.push('the client marks magic hits for the dragon cards');
+  assert.deepEqual(kinds,[[true,true],[true,false],[false,true],[false,false]]);
+  report.checks.push('the client marks magic, physical and fire hits for the resistance cards');
   report.checks.push('native Bastion absorbs damage without losing HP, High Orc reflects once through the journal, and native Heal receives exactly one scaled acknowledgement');
  }
 

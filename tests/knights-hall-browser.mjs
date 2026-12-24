@@ -37,7 +37,7 @@ try {
       .replace("o&&ge()<u&&", "o&&(window.knights.cardRoll??ge())<u&&") + `
       window.knights = {
         We, Ff, EG, st, io, II, OI, YG, PARTY_STAGES, qi, Ae, d, cl, hide: () => Gt.hide(), world: () => W,
-        Zt, Wl, jt, Ca, wn, sK, Rw, Pt, Lh, ig, K5, vb, removeCard: Xu, An, we, yg,
+        Zt, rd, Wl, jt, Ca, wn, sK, Rw, Pt, Lh, ig, K5, vb, removeCard: Xu, An, we, yg,
         eggRoll: .01, pets: Ln, settle: Pc, panel: A3, close: ve, petName: Aa, portrait: Tt,
         keeper: f9, awardIntimacy: z_, chronicle: wa, itemName: kt, petBonuses: F5,
         async enter(save, bossUp = 1, easy = 0) {

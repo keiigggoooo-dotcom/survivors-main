@@ -8,6 +8,7 @@
 
 | 想換的素材 | 放置位置 |
 |---|---|
+| 技能動畫與貼圖 | `custom-assets/str/skills/` 下的 JSON 或 PNG |
 | 卡片圖 | `custom-assets/cards/4001.png` |
 | 物品圖示 | `custom-assets/items/501.png` |
 | 怪物圖集 | `custom-assets/sprites/poring.png`，影格位置不同時再加上 `poring.json` |
@@ -15,6 +16,15 @@
 | 音效、背景音樂 | `custom-assets/sounds/…`、`custom-assets/bgm/…` |
 
 在 GitHub 網頁操作時，打開 `custom-assets` 資料夾，按 **Add file → Upload files**，把整個 `cards` 或 `sprites` 資料夾拖進去，再按 **Commit changes**。
+
+## 沿用舊版技能特效
+
+已經放在 `custom-assets/str/skills/` 的舊檔可以保留原名，不需要補寫 `manifest.json`。部署會依檔名和舊動畫引用的貼圖逐招判斷。沒有客製的技能繼續使用新版 RO 特效。
+
+- 例如保留 `mix_signum_crucis.json` 就會播放自製的天使之光。移除客製檔並重新部署後，就會恢復新版。
+- 只換過 `new_cartboost_bottom.json` 也可以。部署會補齊舊版手推車加速的另一層與所需貼圖，不會覆寫自製檔。
+- 只換過 PNG 時，原本共用該貼圖的動畫會一起套用。若只想改一招，可以在該招的 JSON 裡指定獨立檔名，並一起放入對應的 PNG。
+- 低畫質會沿用客製的一般版。若另有對應的低畫質 JSON，例如同時放了 `lord.json` 與 `lord_min.json`，低畫質會優先用後者。
 
 ## 新增素材
 

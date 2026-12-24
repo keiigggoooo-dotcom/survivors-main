@@ -45,7 +45,7 @@ test("the preparation endpoint advertises the cards the battle service actually 
   assert.equal(state.start,0);
   const party=arena.joinParty(entries,0);
   assert.equal(party.joined.length,2);
-  assert.equal(arena.roster().find(p=>p.id===party.joined[1].id).mhp,warStats("swordsman",kit()).mhp+35);
+  assert.equal(arena.roster().find(p=>p.id===party.joined[1].id).mhp,warStats("swordsman",extra,update().cards).mhp);
   assert.equal(arena.join(user("bad"),hero,kit([added],[added]),0).error,"build");
   assert.equal(arena.join(user("bad"),hero,kit([],[4253]),0).error,"build");
   arena.leave(first.id);
@@ -69,18 +69,22 @@ test("new cards survive recovery offline, stat changes wait for the next siege",
   assert.ok(arena.pendingCards);
   const combined=kit([4002],[added]);
   const later=arena.join(user("late"),hero,combined,0);
+  // The added card applies at once, the changed one only from the next siege.
+  const changed=warStats("swordsman",combined,next.cards).mhp;
+  const current=warStats("swordsman",combined,{...next.cards,4002:WAR_CARDS[4002]}).mhp;
+  assert.ok(hp<current&&current<changed);
   const health=id=>arena.roster().find(p=>p.id===id).mhp;
   assert.equal(health(first.id),hp);
-  assert.equal(health(later.id),hp+35);
+  assert.equal(health(later.id),current);
   arena.close();
   arena=createGuildWar(options);
   assert.ok(arena.pendingCards);
   assert.equal(arena.join(user("late"),hero,combined,0,true).id,later.id);
-  assert.equal(health(later.id),hp+35);
+  assert.equal(health(later.id),current);
   at=HOUR+10000;
   assert.equal(arena.status().start,HOUR);
   assert.equal(arena.pendingCards,false);
-  assert.equal(health(arena.join(member,hero,combined,HOUR).id),hp+55);
+  assert.equal(health(arena.join(member,hero,combined,HOUR).id),changed);
 });
 
 test("the running service accepts a newly published card without disconnecting an existing fighter",async t=>{

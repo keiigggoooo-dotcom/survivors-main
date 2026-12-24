@@ -2,7 +2,7 @@
 //! positions remain live, including any wall correction made by the host.
 use std::cell::RefCell;
 
-const MAX_BODIES: usize = 4096;
+const MAX_BODIES: usize = 8192;
 const MAX_CELLS: usize = 65536;
 const MAX_AXIS: usize = 1024;
 const LARGE_RADIUS: f64 = 29.0;
@@ -255,6 +255,7 @@ mod tests {
         assert_eq!(std::mem::size_of::<Body>(), 32);
         assert_eq!(std::mem::offset_of!(Body, flags), 24);
         let mut grid = Grid::new();
+        grid.build(MAX_BODIES).unwrap();
         assert!(grid.build(MAX_BODIES + 1).is_none());
         grid.bodies[1] = Body {
             x: 100000.,

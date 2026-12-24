@@ -1,0 +1,25 @@
+{
+  "settings": "grf-content/data/data/luafiles514/lua files/service_taiwan/externalsettings_tw.lub",
+  "Default99LvAura": 200,
+  "Default99LvAura_sub": 976,
+  "sources": [
+    {
+      "file": "grf-content/data0/data/texture/effect/pikapika2.bmp",
+      "bytes": 49208,
+      "sha256": "71fc345383efef393740527e37c6524650a2279d99e28779003a50340dd0ae59",
+      "texture": "tex_pikapika2.png"
+    },
+    {
+      "file": "grf-content/data0/data/texture/effect/ring_blue.tga",
+      "bytes": 16428,
+      "sha256": "4afb6b406b03b119ca39579af295ab2a858123f95d93120f4d9e58f852225f54",
+      "texture": "tex_ring_blue.png"
+    },
+    {
+      "file": "grf-content/data0/data/texture/effect/whitelight.tga",
+      "bytes": 16428,
+      "sha256": "37f6402a42aec51605ba07c54d47f3775dec7e928c0c7cfe3ac02becd63a7206",
+      "texture": "tex_whitelight.png"
+    }
+  ]
+}

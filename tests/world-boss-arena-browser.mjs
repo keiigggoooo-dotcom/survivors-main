@@ -1,5 +1,5 @@
 // The shared world boss map in the real game: two browsers and 98 simulated
-// players fill one map. Both browsers must follow the same Maya, see each other,
+// players fill one map. Both browsers must follow the same Phreeoni, see each other,
 // break one bar together, stand still when the service drops, and go on once it
 // is back. The dungeon boss runs beside it and must not notice any of this.
 // node tests/world-boss-arena-browser.mjs
@@ -15,12 +15,15 @@ import { createPartyServer } from "../server/party-server.mjs";
 import { createWorldBoss } from "../server/world-boss.mjs";
 import { createWorldBossArena } from "../server/world-boss-arena.mjs";
 import { joinBots } from "./fixtures/world-boss-bots.mjs";
+import { observeMvpCues } from "./fixtures/mvp-cues.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 const results = new URL("../test-results/", import.meta.url);
 await mkdir(results, { recursive: true });
-const boss = createWorldBoss({ mode: "world", times: "always", minutes: 60, firstPool: 5e6 });
-const dungeon = createWorldBoss({ times: "always", minutes: 60, firstPool: 5e6 });
+// Keep this long browser run inside one event even when CI starts near :30.
+const startMinute = (new Date().getUTCMinutes() + 55) % 60;
+const boss = createWorldBoss({ mode: "world", startMinute, times: "always", minutes: 60, firstPool: 5e6 });
+const dungeon = createWorldBoss({ startMinute, times: "always", minutes: 60, firstPool: 5e6 });
 const arena = createWorldBossArena({ worldBoss: boss });
 let service = createPartyServer({ worldBoss: dungeon, sharedBoss: boss, sharedBossArena: arena });
 const serviceUrl = await service.listen(), port = Number(new URL(serviceUrl).port);
@@ -38,9 +41,10 @@ const url = await new Promise((resolve, reject) => {
 // Start through the real Special Dungeon panel, as a player would.
 const hook = `
 window.__arena={st,io,OI,II,_e,hideSplash:()=>Gt.hide(),world:()=>W,openSpecialDungeons,
+ watchMvp(){this.mvp=(${observeMvpCues})(W,H);},
  make(job,name){const c={...OI(job),id:'arena-test',name,slot:0,job,look:{gender:'m',hair:1,hairColor:0,cloth:0},
   record:II(),createdAt:Date.now(),level:50,jobLevel:50};if((_e(job).rank??1)===2)c.promotion=job;io(c);return st(c.id);},
- state(){const w=W,b=w?.bosses?.find(b=>b.def.id==='maya'),r=w?.wbRun;return b&&{status:r?.arena?.status(),count:r?.arena?.count,x:b.x,y:b.y,
+ state(){const w=W,b=w?.bosses?.find(b=>b.def.id==='phreeoni'),r=w?.wbRun;return b&&{status:r?.arena?.status(),count:r?.arena?.count,x:b.x,y:b.y,
   body:[b.def.radius,b.def.scale,b.sprite.scale.x],attack:b.damage/stageEnemyDamage(w,{def:b.def,damage:b.def.damage}),
   bar:r?.arena?.bar,shown:parseFloat(document.querySelector("#boss-bar .bar > div")?.style.width)/100,hidden:b.hiddenUntil>w.time,alpha:b.view.alpha,visible:b.view.visible,sink:b.sprite.y,busy:b.busyUntil>w.time,px:w.player.x,py:w.player.y,earned:r.earned,sent:r.sent,time:w.time,state:w.state,labels:document.querySelectorAll('.hunt-mate').length,
   names:[...document.querySelectorAll('.hunt-mate b')].map(n=>n.textContent),hud:document.querySelector('#wb-hud')?.innerText}}};`;
@@ -53,7 +57,7 @@ async function hunter(job, name, viewport, touch = false) {
   await context.addInitScript(() => localStorage.setItem("ro-survivors:settings", JSON.stringify({ lang: "zh-TW", muted: true })));
   const page = await context.newPage(), started = Date.now(), socket = [];
   page.on("websocket", ws => { if (!ws.url().includes("/shared-boss/socket")) return; socket.push(["open", Date.now() - started]); ws.on("close", () => socket.push(["close", Date.now() - started])); });
-  await page.addInitScript(() => { const Native = window.WebSocket; window.__closes = []; window.WebSocket = class extends Native { constructor(...args) { super(...args); if (String(args[0]).includes("/shared-boss/socket")) this.addEventListener("close", event => window.__closes.push([event.code, event.reason])); } }; });
+  await page.addInitScript(() => { const Native = window.WebSocket; window.__closes = []; window.WebSocket = class extends Native { constructor(...args) { super(...args); if (String(args[0]).includes("/shared-boss/")) window.__socket = this; if (String(args[0]).includes("/shared-boss/socket")) this.addEventListener("close", event => window.__closes.push([event.code, event.reason])); } }; });
   page.on("pageerror", error => { errors.push(`${name}: ${error.message}`); console.error("Page error:", name, error.message); });
   page.on("console", message => { if (message.type() === "warning" && /ghost|partida/.test(message.text())) errors.push(`${name}: ${message.text()}`); });
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({ contentType: "text/javascript", body: main + hook }));
@@ -66,10 +70,10 @@ async function hunter(job, name, viewport, touch = false) {
     document.querySelector('#sd-list [data-stage="shared_boss"]').click();
   }, [job, name]);
   assert.deepEqual(await page.locator("#sd-list .stg-card b").allInnerTexts(),
-    ["Ms008的挑戰", "世界王：蟻后", "副本王：蟻后", "哥布靈營地防衛戰", "大型遠征", "大型遠征"]);
+    ["Ms008的挑戰", "世界王：皮里恩", "副本王：皮里恩", "哥布靈營地防衛戰", "大型遠征", "大型遠征"]);
   await page.waitForFunction(() => !document.querySelector("#sd-go").disabled, undefined, { timeout: 15000 });
   const panel = await page.locator("#sd-detail").innerText();
-  assert.match(panel, /同一張地圖迎戰同一隻蟻后，每張地圖最多 100 人/);
+  assert.match(panel, /同一張地圖迎戰同一隻皮里恩，每張地圖最多 100 人/);
   await page.locator("#sd-go").click();
   // Immortal from the first frame: on a busy computer a hunter could fall before the next step.
   await page.waitForFunction(() => { const w = window.__arena.world(); if (w) w.god = true; return window.__arena.state()?.status === "live"; }, undefined, { timeout: 90000 });
@@ -97,12 +101,12 @@ try {
   gaps.sort((x, y) => x - y);
   const [one, two] = await Promise.all([a.state(), b.state()]);
   console.log("Knight:", JSON.stringify({ ...one, names: one.names.length }), "\nWizard:", JSON.stringify({ ...two, names: two.names.length }), "\nGaps:", gaps.map(Math.round).join(" "));
-  assert.ok(gaps[4] < 60, "both screens show the same Maya: " + gaps);
+  assert.ok(gaps[4] < 60, "both screens show the same Phreeoni: " + gaps);
   for (const s of [one, two]) { assert.equal(s.status, "live"); assert.match(s.hud, /同場 100 人/); }
   // Against the dungeon boss: three times the attack (1.3 more when enraged), one and a half times the size.
   for (const s of [one, two]) {
     assert.ok([3, 3.9].some(times => Math.abs(s.attack - times) < .02), "attack: " + s.attack);
-    assert.deepEqual(s.body, [108, 3, 3]);
+    assert.deepEqual(s.body, [117, 3, 3]);
   }
   assert.ok(one.labels >= 30 && one.labels <= 48, "desktop draws the nearest players: " + one.labels);
   assert.ok(two.labels >= 10 && two.labels <= 18, "phones draw fewer: " + two.labels);
@@ -115,7 +119,7 @@ try {
   // A change in the dashboard reaches a running battle with the next report.
   const { rules, version } = boss.manage("tester", { mode: "read" });
   assert.equal(boss.manage("tester", { mode: "now", version, rules: { ...rules, attack: 600, size: 200 } }).error, undefined);
-  await Promise.all([a, b].map(p => p.page.waitForFunction(() => { const s = window.__arena.state(); return [6, 7.8].some(times => Math.abs(s.attack - times) < .04) && s.body.join() === "144,4,4"; }, undefined, { timeout: 15000 })));
+  await Promise.all([a, b].map(p => p.page.waitForFunction(() => { const s = window.__arena.state(); return [6, 7.8].some(times => Math.abs(s.attack - times) < .04) && s.body.join() === "156,4,4"; }, undefined, { timeout: 15000 })));
 
   // With only the two browsers left they must draw each other.
   crowd.close(); crowd = null;
@@ -123,9 +127,9 @@ try {
   await b.page.waitForFunction(() => window.__arena.state().names.join() === "騎士甲", undefined, { timeout: 10000 });
 
   // One bar for both: a heavy hit by one of them lowers it on both screens.
-  const strike = share => a.page.evaluate(share => { const w = window.__arena.world(), m = w.bosses[0]; if (w.state !== "playing" || m.hiddenUntil > w.time) return 0; m.hp -= m.maxHp * share; return share * 1000; }, share);
+  const strike = share => a.page.evaluate(share => { const w = window.__arena.world(), m = w.bosses[0]; if (w.state !== "playing" || m.hiddenUntil > w.time) return 0; m.hp -= m.maxHp * share / 2; return share * 1000; }, share);
   // The crowd wore it down for as long as the browsers took to load. Start full.
-  arena.maps.get(1).maya.bar = 1;
+  arena.maps.get(1).boss.bar = 1;
   let landed = 0;
   for (let i = 0; i < 30 && landed < 300; i++) { landed += await strike(.1); await sleep(500); }
   const [hitA, hitB] = await Promise.all([a.state(), b.state()]);
@@ -138,7 +142,7 @@ try {
   let dealt = 0;
   for (let i = 0; i < 14; i++) { dealt += await strike(.25); await sleep(600); }
   const said = await a.page.evaluate(() => window.__arena.world().__said);
-  assert.ok(said.some(m => /蟻后鑽回地底/.test(m)), "she burrowed: " + said);
+  assert.ok(said.some(m => /皮里恩鑽進沙裡/.test(m)), "she burrowed: " + said);
   // Every hit counts in full, however little was left on the shared bar; the
   // rest is the bonus for the burrows, a fifth of the damage at most.
   const gain = (await a.state()).earned - before;
@@ -178,7 +182,7 @@ try {
   assert.equal(open.state, "levelup"); assert.equal(openB.state, "levelup");
   // Hits land (some are dodged), the player walks, gear is collected and another level is gained.
   const wound = await act(a, () => { const w = window.__arena.world(), full = w.hp; w.god = false; w.pickShieldUntil = 0; for (let i = 0; i < 40 && w.hp >= full; i++) w.hurtPlayer(50); w.god = true; const lost = full - w.hp;
-    w.dropPickup("loot", w.player.x, w.player.y, 0, 2301, 1, "maya"); w.__level(); return lost; });
+    w.dropPickup("loot", w.player.x, w.player.y, 0, 2301, 1, "phreeoni"); w.__level(); return lost; });
   await a.page.keyboard.down("d"); await sleep(1500); await a.page.keyboard.up("d");
   const during = await look(a);
   console.log("While choosing:", JSON.stringify({ open, during }));
@@ -226,6 +230,11 @@ try {
   await Promise.all([a, b].map(p => p.page.waitForFunction(() => window.__arena.state().status === "live", undefined, { timeout: 40000 })));
   await a.page.waitForFunction(time => window.__arena.state().time > time + 1 && document.querySelector("#wb-wait").hidden, held.time, { timeout: 10000 });
 
+  // The network goes silent and nobody is told. The page has to go back itself.
+  await a.page.evaluate(() => { const ws = window.__socket; ws.onmessage = ws.onclose = null; ws.send = ws.close = () => {}; });
+  await a.page.waitForFunction(() => window.__arena.state().status === "lost", undefined, { timeout: 12000 });
+  await a.page.waitForFunction(() => window.__arena.state().status === "live", undefined, { timeout: 15000 });
+
   // Leaving frees the seat.
   await a.page.evaluate(() => { const w = window.__arena.world(); w.god = false; w.revivesUsed = 99; w.perksLeft.revive = 0; w.hp = 1; w.hurtPlayer(1e9); });
   await a.page.waitForFunction(() => !document.querySelector("#gameover").classList.contains("hidden") && document.querySelector("#wb-result"), undefined, { timeout: 20000 });
@@ -235,19 +244,22 @@ try {
   const other = new WebSocket(serviceUrl.replace("http", "ws") + "/shared-boss/socket", { origin: "http://localhost:1" });
   other.on("open", () => other.send(JSON.stringify({ t: "hello", v: ARENA_PROTOCOL, kind: "anon", id: pid, profile: { name: "Other", look: { job: "knight", gender: "m", hair: 1, hairColor: 0, cloth: 0, equip: {} } } })));
   await b.page.locator("#wb-result", { hasText: "你已在另一個視窗進入多人戰場" }).waitFor({ timeout: 20000 });
-  assert.match(await b.page.locator("#wb-result").innerText(), /世界王：蟻后/);
+  assert.match(await b.page.locator("#wb-result").innerText(), /世界王：皮里恩/);
   await b.shot("world-boss-arena-replaced-phone.png");
   other.terminate();
   await b.close();
   // Winning settles at once with the reward: the closing map must not hold the fight.
   const c = await hunter("hunter", "獵人丙", { width: 1280, height: 860 });
+  await c.page.evaluate(() => window.__arena.watchMvp());
   const settings = boss.manage("test", { mode: "read" });
   assert.equal(boss.manage("test", { mode: "now", version: settings.version, rules: { ...settings.rules, auto: false, hp: 1 } }).error, undefined);
   await sleep(2500);
   assert.equal(boss.report({ key: "anon:last-hitter-000000", name: "最後一擊", job: "knight", run: "run-last-hit-1", seq: 1, points: 100, eventId: boss.view().event.id }).reason, "ok");
   await c.page.locator('#wb-result [data-reward="participation"]').waitFor({ timeout: 45000 });
-  assert.match(await c.page.locator("#wb-result").innerText(), /世界王：蟻后[\s\S]*全服已擊敗蟻后/);
+  assert.match(await c.page.locator("#wb-result").innerText(), /世界王：皮里恩[\s\S]*全服已擊敗皮里恩/);
   assert.equal(await c.page.locator("#wb-wait:not([hidden])").count(), 0);
+  assert.deepEqual(await c.page.evaluate(() => window.__arena.mvp), { badges: 0, sounds: 0 },
+    "the shared victory belongs to everyone, the MVP cues only to the last hitter");
   // All of it counted for the world boss alone.
   assert.ok(boss.view().event.players >= 2 && boss.view().event.left < boss.view().event.max);
   assert.deepEqual([dungeon.view().event.players, dungeon.view().event.left], [0, dungeon.view().event.max]);

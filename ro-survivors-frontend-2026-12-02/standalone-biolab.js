@@ -1,3 +1,5 @@
+import { uiLabel } from "./standalone-ui-text.js";
+
 export const BIOLAB_ID = "biolab_b1";
 export const BIOLAB_STORY_ID = "biolab_story";
 export const BIOLAB_NAME = "Laboratorio de pruebas biológicas B1";
@@ -219,5 +221,6 @@ const labels = {
 export function biolabText(lang, key) {
   if (!Object.hasOwn(labels, key)) return;
   if (lang === "zh-TW") return labels[key][1];
-  return lang === "es" ? key : labels[key][0];
+  if (lang === "es") return key;
+  return uiLabel(labels[key][1], lang) ?? labels[key][0];
 }

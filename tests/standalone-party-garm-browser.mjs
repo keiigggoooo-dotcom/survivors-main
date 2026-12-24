@@ -85,21 +85,20 @@ try{
   browser=await chromium.launch({...(existsSync(chrome)?{executablePath:chrome}:{}),headless:true,args:["--enable-unsafe-swiftshader","--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets","--disable-background-timer-throttling","--disable-renderer-backgrounding","--disable-backgrounding-occluded-windows"]});
 
   const people=[await person("聖誕測試甲","swordsman"),await person("聖誕測試乙","mage"),await person("聖誕測試丙","acolyte")];
-  // Santa stands at the south gate to the festival host's right and opens his own panel there.
+  // The festival host keeps the Snow Festival; the shrine maiden stands to the host's right.
   const first=people[0].page;
-  report.southGate=await first.evaluate(()=>{const npcs=window.__qpTest.lobby().npcs,santa=npcs.find(n=>n.id==="xmas"),host=npcs.find(n=>n.id==="festival");
-    return{santa:!!santa,label:santa?.label?.textContent??null,right:!!santa&&!!host&&santa.x>host.x};});
-  assert.ok(report.southGate.santa&&report.southGate.right,JSON.stringify(report.southGate));
+  report.southGate=await first.evaluate(()=>{const npcs=window.__qpTest.lobby().npcs,maiden=npcs.find(n=>n.id==="new-year"),host=npcs.find(n=>n.id==="festival");
+    return{santa:npcs.some(n=>n.id==="xmas"),right:!!maiden&&!!host&&maiden.x>host.x};});
+  assert.ok(!report.southGate.santa&&report.southGate.right,JSON.stringify(report.southGate));
   await first.screenshot({path:fileURLToPath(new URL("south-gate.png",results))});
-  await first.evaluate(()=>{const lobby=window.__qpTest.lobby(),santa=lobby.npcs.find(n=>n.id==="xmas");lobby.moveTo(santa.x-90,santa.y+60);});
-  await first.waitForTimeout(6000);
-  await first.screenshot({path:fileURLToPath(new URL("south-gate-santa.png",results))});
-  await first.evaluate(()=>window.__qpTest.lobby().npcs.find(n=>n.id==="xmas").onTalk());
+  await first.evaluate(()=>window.__qpTest.lobby().npcs.find(n=>n.id==="festival").onTalk());
+  await first.locator("#stg-list .stg-card",{hasText:"薑餅城雪夜祭"}).click();
+  await first.locator("#stg-festival").click();
   await first.locator("#festival:not(.hidden) .festival-window.xmas").waitFor({timeout:15000});
   await first.locator('#festival .tab-btn[data-fe="inc"]').click();
   report.southGate.hint=await first.locator("#fe-inc .fe-hint").textContent();
   assert.match(report.southGate.hint,/100\s*%/);assert.match(report.southGate.hint,/20\s*%/);assert.match(report.southGate.hint,/組隊時不需要掛許願襪/);
-  await first.screenshot({path:fileURLToPath(new URL("santa-panel.png",results))});
+  await first.screenshot({path:fileURLToPath(new URL("snow-festival-panel.png",results))});
   await first.locator("#festival-close").click();
   console.log("south gate:",JSON.stringify(report.southGate));
   for(const value of people)await value.page.evaluate(async()=>{const m=await import(new URL("build/soul_linker-JI7_ZzFw.js",location.href).href);m.c5.xmas.rare.chance=0;});

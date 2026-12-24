@@ -16,7 +16,6 @@ const paths = {
   users: "M5 8a3.6 3.6 0 1 0 7.2 0A3.6 3.6 0 1 0 5 8M2 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1m1-15a3.4 3.4 0 0 1 0 6.5M18 14a5 5 0 0 1 4 5v1",
   swap: "M3 7h17l-4-4M21 17H4l4 4",
   chat: "M4 17a8 8 0 0 1-1.5-5C2.5 7 6.7 3 12 3s9.5 4 9.5 9-4.3 8.5-9.5 8.5c-1.5 0-3-.2-4.2-.8L3 21l1-4ZM8 12h.1m3.9 0h.1m3.9 0h.1",
-  gear: "M10 2h4l.7 2.6 2.4 1.3 2.5-.6 2 3.5-2 2v2.5l2 2-2 3.5-2.5-.7-2.4 1.3L14 22h-4l-.7-2.6-2.4-1.3-2.5.7-2-3.5 2-2v-2.5l-2-2 2-3.5 2.5.6 2.4-1.3zM8.5 12a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0",
   potion: "M9 3h6M10 3v6a6.5 6.5 0 1 0 4 0V3M6 14q3-2 6 0t6 0",
   elixir: "M8 3h8m-6 0v6l-6 9q-1 3 2 3h12q3 0 2-3l-6-9V3M8 14h8",
   blessing: "M12 11c-3-5-7-3-10-7q0 6 5 8H4q2 5 6 4l2 4 2-4q4 1 6-4h-3q5-2 5-8c-3 4-7 2-10 7zM12 3v4M10 5h4",
@@ -218,7 +217,7 @@ function mountPhone() {
   const shortcuts = {
     "pb-exit":"back",
     "lobby-place":"pin", "lobby-friends":"heart", "lobby-town":"users",
-    "lobby-switch":"swap", "lobby-options":"gear", "chat-toggle":"chat",
+    "lobby-switch":"swap", "chat-toggle":"chat",
   };
   for (const [id, symbol] of Object.entries(shortcuts)) {
     const svg = icon(symbol);
@@ -277,7 +276,7 @@ function mountPhone() {
   const buffs = byId("buffs");
   for (const bar of [items, byId("skillbar"), buffs]) {
     bar.addEventListener("click", event => {
-      const slot = event.target.closest("[data-skill],[data-item],[data-buff],.run-slot.empty:not(.pending)");
+      const slot = event.target.closest("[data-skill],[data-item],[data-buff],[data-card-cooldown],.run-slot.empty:not(.pending)");
       if (!slot) {
         if (activeSlot) closeDetails();
         return;

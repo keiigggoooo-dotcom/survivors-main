@@ -144,6 +144,17 @@ begin
   -- Label only. This setting is never consulted for access or validation.
   perform set_config('ro_guard.save_operation',case when p_restore is not null then 'restore'
     when p_manual then 'manual' else 'sync' end,true);
+  -- Only automatic updates to an existing version can use the optional
+  -- split storage writer. No second RPC or separate rate limit.
+  if p_revision is not null and p_manual is false and p_restore is null then
+    if (p_save->>'format'='ro-survivors-run-v1' or to_regclass('ro_guard.ro_cloud_saves') is not null)
+        and to_regprocedure('ro_guard.commit_progress(uuid,uuid,jsonb)') is not null then
+      return ro_guard.commit_progress(p_lease,p_revision,p_save);
+    end if;
+    if p_save->>'format'='ro-survivors-run-v1' then return '{"full":true}'::jsonb; end if;
+  elsif p_save->>'format'='ro-survivors-run-v1' then
+    raise sqlstate 'PT422' using message='Invalid save format';
+  end if;
   return ro_guard.ro_cloud_commit(p_lease,p_revision,p_save,p_restore,p_manual);
 exception when sqlstate 'PT422' then
   if current_setting('request.method',true) is distinct from 'POST' then raise; end if;
@@ -184,6 +195,11 @@ revoke all on function public.ro_cloud_commit(uuid,uuid,jsonb,uuid,boolean),
   public.ro_cloud_replace(uuid,uuid,jsonb) from public,anon,authenticated;
 grant execute on function public.ro_cloud_commit(uuid,uuid,jsonb,uuid,boolean),
   public.ro_cloud_replace(uuid,uuid,jsonb) to authenticated;
+
+-- After changing this file, run: node scripts/database-schema.mjs update
+insert into ro_guard.schema_versions(file,version)
+  values ('save-rejections.sql',3) -- fingerprint 13f44af55c60
+  on conflict (file) do update set version=excluded.version;
 
 notify pgrst, 'reload schema';
 commit;

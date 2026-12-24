@@ -47,13 +47,13 @@ export function registerClockTowerCards(define, { int, vit, flee, cast, extra, t
   define(4251, "elder", "weapon", [
     extra("magicBossDamage", () => text(
       "Daño mágico a minijefes y MVP +15%.", "Magic damage to minibosses and MVPs +15%.",
-      "對小王與 MVP 的魔法傷害 +15%。", "Dano mágico contra minichefes e MVPs +15%.", "中ボスとMVPへの魔法ダメージ+15%。"
+      "對小頭目與 MVP 的魔法傷害 +15%。", "Dano mágico contra minichefes e MVPs +15%.", "中ボスとMVPへの魔法ダメージ+15%。"
     ))(.15),
   ]);
   define(4626, "angry_clock", "weapon", [
     extra("physicalMobDamage", () => text(
       "Daño físico a enemigos normales y de élite +15%.", "Physical damage to normal and elite monsters +15%.",
-      "對一般怪物及菁英怪物的物理傷害 +15%。小王與 MVP 除外。", "Dano físico contra monstros normais e de elite +15%.",
+      "對普怪與菁英怪的物理傷害 +15%。小頭目與 MVP 除外。", "Dano físico contra monstros normais e de elite +15%.",
       "一般・エリートモンスターへの物理ダメージ+15%。ボスを除く。"
     ))(.15),
   ]);
@@ -62,7 +62,7 @@ export function registerClockTowerCards(define, { int, vit, flee, cast, extra, t
     extra("timeholderMatk", () => text(
       "MATK +15%.\n<strong>Al atacar a un enemigo con magia</strong>, detienes a los monstruos normales y de élite cercanos durante 1,5 s.\nRecarga de 10 s.",
       "MATK +15%.\n<strong>When you attack an enemy with magic</strong>, nearby normal and elite monsters stop for 1.5 seconds.\n10-second cooldown.",
-      "MATK +15%。\n<strong>當你使用魔法攻擊敵人時</strong>，使附近的一般及菁英怪物暫停 1.5 秒。\n冷卻時間 10 秒。",
+      "MATK +15%。\n<strong>當你使用魔法攻擊敵人時</strong>，使附近的普怪與菁英怪暫停 1.5 秒。\n冷卻時間 10 秒。",
       "MATK +15%.\n<strong>Ao atacar um inimigo com magia</strong>, você paralisa os monstros normais e de elite próximos por 1,5 s.\nRecarga de 10 s.",
       "MATK +15%。\n<strong>魔法で敵を攻撃した時</strong>、付近の一般・エリートモンスターを1.5秒間停止させる。\n再使用まで10秒。"
     ))(.15),

@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import {validPeerId} from "./standalone-town-protocol.js";
 
 // Keep permanent player IDs and authentication data out of town presence.

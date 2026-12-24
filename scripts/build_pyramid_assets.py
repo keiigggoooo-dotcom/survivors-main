@@ -5,7 +5,7 @@ Build dependencies: Pillow and numpy. Runtime needs only the exported web assets
 """
 import argparse
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import json
 import math
@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 from PIL.PngImagePlugin import PngInfo
 
-from ro_client_assets import Client, Reader, read_actions, read_model, read_sprite, read_world
+from ro_client_assets import Client, Reader, read_actions, read_model, read_sprite, read_water, read_world
 from ro_asset_packing import pack_sprite_atlas, save_png, shared_sound_files
 
 ASSETS = Path(__file__).resolve().parents[1] / "ro-survivors-frontend-2026-12-02/assets"
@@ -62,10 +62,23 @@ def connected_mask(mask):
 
 @dataclass(frozen=True)
 class MapCrop:
-    """Half-open, north-up GAT rectangles. Keep scenery around the playable rooms."""
+    """Half-open, north-up GAT rectangles. Keep scenery around the playable rooms.
+    outside: brightness of the ground out of the rooms, to show where open land ends."""
     bounds: tuple
     rooms: tuple
     start: tuple
+    outside: float = 1
+
+    def dim(self, shadow):
+        # The ground's shading has 6 × 6 pixels per GND tile, so 3 per GAT cell.
+        if self.outside == 1:
+            return shadow
+        x0, y0, _, _ = self.bounds
+        inside = np.zeros_like(shadow)
+        for left, top, right, bottom in self.rooms:
+            inside[(top-y0)*3:(bottom-y0)*3, (left-x0)*3:(right-x0)*3] = 255
+        soft = np.asarray(Image.fromarray(inside).filter(ImageFilter.GaussianBlur(5)))/255
+        return np.round(shadow*(self.outside+(1-self.outside)*soft)).astype(np.uint8)
 
     def walkable(self, mask):
         kept = np.zeros_like(mask)
@@ -165,11 +178,34 @@ def walkable_cells(raw):
 class FloorPlan:
     """Several native maps side by side on one canvas, like the client's own multi-floor maps.
     floors: (map name, left, top) in whole GND tiles, north-up. Nothing connects them: the game
-    moves the players. The lighting of the last floor is used for all of them."""
+    moves the players. The lighting of the last floor is used for all of them.
+    crops: map name -> (left, top, right, bottom) in the map's own GAT cells, north-up and on
+    whole GND tiles, to place only that part of the map.
+    cuts: map name -> boxes like those of crops to leave empty, for rooms that a crop shuts off."""
     width: int
     height: int
     floors: tuple
     start: tuple
+    crops: dict = field(default_factory=dict)
+    cuts: dict = field(default_factory=dict)
+
+    def box(self, name, part):
+        """The placed part of a map in whole GND tiles, north-up."""
+        if name not in self.crops:
+            return 0,0,part.width,part.height
+        if any(v % 2 for v in self.crops[name]):
+            raise ValueError("GAT crop must align to whole GND tiles")
+        left,top,right,bottom = (v//2 for v in self.crops[name])
+        if not (0 <= left < right <= part.width and 0 <= top < bottom <= part.height):
+            raise ValueError("Crop outside source map")
+        return left,top,right,bottom
+
+    def cut(self, name):
+        """The emptied boxes of a map in whole GND tiles, north-up."""
+        boxes = self.cuts.get(name,())
+        if any(v % 2 for box in boxes for v in box):
+            raise ValueError("GAT cut must align to whole GND tiles")
+        return [tuple(v//2 for v in box) for box in boxes]
 
     def ground(self, client):
         parts = [read_ground(client,name) for name,_,_ in self.floors]
@@ -177,18 +213,32 @@ class FloorPlan:
             raise ValueError("Floors use different tile sizes")
         textures,lightmaps,surfaces = [],[],[]
         cubes = [(0.,0.,0.,0.,-1,-1,-1)]*(self.width*self.height)
-        for part,(_,left,top) in zip(parts,self.floors):
-            if left < 0 or top < 0 or left+part.width > self.width or top+part.height > self.height:
+        for part,(name,left,top) in zip(parts,self.floors):
+            west,north,east,south_edge = self.box(name,part)
+            width,height = east-west,south_edge-north
+            if left < 0 or top < 0 or left+width > self.width or top+height > self.height:
                 raise ValueError("Floor outside the canvas")
             ids = [textures.index(t) if t in textures else textures.append(t) or len(textures)-1 for t in part.textures]
             first,light = len(surfaces),sum(map(len,lightmaps))
             surfaces += [(*s[:8],ids[s[8]],s[9]+light,*s[10:]) for s in part.surfaces]
             lightmaps.append(part.lightmaps)
-            south = self.height-top-part.height
-            for sy in range(part.height):
-                row = part.cubes[sy*part.width:(sy+1)*part.width]
+            south = self.height-top-height
+            # Ground rows run from south to north.
+            for sy in range(height):
+                line = (part.height-south_edge+sy)*part.width
+                row = part.cubes[line+west:line+east]
                 at = (south+sy)*self.width+left
-                cubes[at:at+part.width] = [(*c[:4],*(s+first if s >= 0 else -1 for s in c[4:])) for c in row]
+                placed = [(*c[:4],*(s+first if s >= 0 else -1 for s in c[4:])) for c in row]
+                # A cut edge gets no wall towards the empty canvas.
+                if north and sy == height-1:
+                    placed = [(*c[:5],-1,c[6]) for c in placed]
+                if east < part.width:
+                    placed[-1] = (*placed[-1][:6],-1)
+                y = south_edge-1-sy
+                for x0,y0,x1,y1 in self.cut(name):
+                    if y0 <= y < y1:
+                        placed = [(0.,0.,0.,0.,-1,-1,-1) if x0 <= west+x < x1 else c for x,c in enumerate(placed)]
+                cubes[at:at+width] = placed
         return parts,Ground(self.width,self.height,parts[0].zoom,textures,np.concatenate(lightmaps),surfaces,cubes)
 
     def collision(self, client, parts):
@@ -196,13 +246,24 @@ class FloorPlan:
         raw = np.zeros((self.height*2,self.width*2),dtype=GAT_CELL)
         raw["type"] = 1
         mask = np.zeros(raw.shape,dtype=np.uint8)
+        floors = np.zeros(raw.shape,dtype=bool)
         connected,discarded = [],0
         for part,(name,left,top) in zip(parts,self.floors):
-            area = slice(top*2,(top+part.height)*2),slice(left*2,(left+part.width)*2)
-            raw[area] = read_collision(client,name,part)
+            west,north,east,south = self.box(name,part)
+            area = slice(top*2,(top+south-north)*2),slice(left*2,(left+east-west)*2)
+            native = read_collision(client,name,part).copy()
+            kept = np.ones(native.shape,dtype=bool)
+            for x0,y0,x1,y1 in self.cut(name):
+                kept[y0*2:y1*2,x0*2:x1*2] = False
+            native["type"][~kept] = 1
+            raw[area] = native[north*2:south*2,west*2:east*2]
             mask[area],cells,dropped = connected_mask(walkable_cells(raw[area]))
+            floors[area] = kept[north*2:south*2,west*2:east*2]
             connected += [(x+left*2,y+top*2) for x,y in cells]
             discarded += dropped
+        # The empty canvas lies below every floor. Any higher, and a click on a
+        # floor's south side would land on it: the camera looks from the south.
+        raw["heights"][~floors] = raw["heights"][floors].max()
         if self.start not in connected:
             raise ValueError("Spawn outside the walkable floors")
         return raw,mask,connected,discarded
@@ -212,11 +273,23 @@ class FloorPlan:
         for part,(name,left,top) in zip(parts,self.floors):
             models,flames,lighting = read_world(client.read(f"data/{name}.rsw"))
             # RSW positions use the map centre, with positive Z pointing north.
-            dx = (left+(part.width-self.width)/2)*part.zoom
-            dz = ((self.height-part.height)/2-top)*part.zoom
+            west,north,east,south = self.box(name,part)
+            # From the map centre to the centre of the placed part.
+            cx = (west+east-part.width)/2*part.zoom
+            cz = (part.height-north-south)/2*part.zoom
+            dx = (left+(east-west-self.width)/2)*part.zoom-cx
+            dz = ((self.height-(south-north))/2-top)*part.zoom-cz
             move = lambda p: (p[0]+dx,p[1],p[2]+dz)
-            instances += [{**item,"pos":move(item["pos"])} for item in models]
-            fires += [move(p) for p in flames]
+            def placed(p):
+                tx,ty = p[0]/part.zoom+part.width/2,part.height/2-p[2]/part.zoom
+                if any(x0 <= tx < x1 and y0 <= ty < y1 for x0,y0,x1,y1 in self.cut(name)):
+                    return False
+                if name not in self.crops:
+                    return True
+                # Keep what stands up to two tiles outside, so walls on the edge stay whole.
+                return (abs(p[0]-cx) <= (east-west+4)/2*part.zoom and abs(p[2]-cz) <= (south-north+4)/2*part.zoom)
+            instances += [{**item,"pos":move(item["pos"])} for item in models if placed(item["pos"])]
+            fires += [move(p) for p in flames if placed(p)]
         return instances,fires,lighting
 
     def minimap(self, client, parts):
@@ -224,7 +297,12 @@ class FloorPlan:
         result = Image.new("RGBA",(round(self.width*scale),round(self.height*scale)))
         for part,(name,left,top) in zip(parts,self.floors):
             image = client.image(minimap_file(name),transparent=True).convert("RGBA")
+            west,north,east,south = self.box(name,part)
             image = image.resize((round(part.width*scale),round(part.height*scale)),Image.Resampling.LANCZOS)
+            for box in self.cut(name):
+                image.paste((0,0,0,0),tuple(round(v*scale) for v in box))
+            if name in self.crops:
+                image = image.crop(tuple(round(v*scale) for v in (west,north,east,south)))
             result.paste(image,(round(left*scale),round(top*scale)))
         return result
 
@@ -233,15 +311,34 @@ def minimap_file(name):
     return f"data/texture/유저인터페이스/map/{name}.bmp"
 
 
-def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None, minimap_path=None, light_models=(), drop_black=False, plan=None):
+def hides_floor(item, radius, mask, heights, zoom, pitch=56):
+    """Whether a treetop covers more than four walkable cells in the default view, from the south."""
+    gh, gw = mask.shape
+    x, y = gw/2+2*item["pos"][0]/zoom, gh/2-2*item["pos"][2]/zoom
+    floor = heights[min(gh-1,max(0,int(y))), min(gw-1,max(0,int(x)))].mean()
+    north = max(0, floor-item["pos"][1])/math.tan(math.radians(pitch))*2/zoom
+    rows, columns = np.nonzero(mask)
+    return np.count_nonzero(np.hypot(columns-x, rows-(y-north)) < radius*abs(item["scale"][0])*2/zoom) > 4
+
+
+def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None, minimap_path=None, light_models=(), hidden_models=(), drop_black=False, plan=None, start=None, water=False, canopy_models=(), reshape=None):
     """light_models: RSM file names whose instances become night lights (map.json "lights").
+    hidden_models: RSM file names left out of the map, such as lamps that hang between the camera and the floor.
     drop_black: leave out ground, walls and model faces painted plain black. They fade rocks into a
     dark ceiling, but from this camera they cover the floor.
-    plan: a FloorPlan that joins several native maps instead of reading `name`."""
+    plan: a FloorPlan that joins several native maps instead of reading `name`.
+    start: the spawn cell of an uncropped map.
+    water: also import the native water plane and its 32 animation frames.
+    canopy_models: RSM file names of treetops. Those that hide walkable floor are left out.
+    reshape: an object that edits the native ground, cells, props and minimap before the crop."""
     target.mkdir(parents=True)
     if plan and (crop or minimap_path):
         raise ValueError("A floor plan can't be cropped")
     parts,ground = plan.ground(client) if plan else (None,read_ground(client,name))
+    if reshape:
+        native = read_collision(client,name,ground)
+        models,flames,lighting = read_world(client.read(f"data/{name}.rsw"))
+        ground,cells_raw,models = reshape.apply(ground,native,models)
     width,height,zoom = ground.width,ground.height,ground.zoom
     textures,lightmaps,surfaces,cubes = ground.textures,ground.lightmaps,ground.surfaces,ground.cubes
     count = len(textures)
@@ -304,13 +401,13 @@ def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None,
     cells.tofile(target/"cells.bin")
     heights.tofile(target/"heights.bin")
     np.asarray(walls,dtype="<f4").tofile(target/"walls.bin")
-    save_png(Image.fromarray(shadow),target/"shadow.png")
+    save_png(Image.fromarray(crop.dim(shadow) if crop else shadow),target/"shadow.png")
     save_png(Image.fromarray(light),target/"light.png")
 
     if plan:
         raw,mask,connected,discarded = plan.collision(client,parts)
     else:
-        raw = read_collision(client,name,ground)
+        raw = cells_raw if reshape else read_collision(client,name,ground)
         gh,gw = raw.shape
         walkable = walkable_cells(raw)
         if crop:
@@ -319,7 +416,10 @@ def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None,
         mask,connected,discarded = connected_mask(walkable)
     mask.tofile(target/"walk.bin")
     raw["heights"][:,:,[2,3,0,1]].astype("<f4").tofile(target/"altitude.bin")
-    instances,fires,lighting = plan.world(client,parts) if plan else read_world(client.read(f"data/{name}.rsw"))
+    if reshape:
+        instances,fires = models,flames
+    else:
+        instances,fires,lighting = plan.world(client,parts) if plan else read_world(client.read(f"data/{name}.rsw"))
     if plan:
         start = plan.start
     elif crop:
@@ -327,6 +427,9 @@ def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None,
         start = crop.start[0]-left*2, crop.start[1]-top*2
         if start not in connected:
             raise ValueError("Spawn outside playable crop")
+    elif start:
+        if start not in connected:
+            raise ValueError("Spawn outside the walkable area")
     else:
         start = min(connected,key=lambda p:(p[0]-gw*.5)**2+(p[1]-gh*.8)**2)
     minimap_info = {}
@@ -342,9 +445,26 @@ def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None,
     else:
         minimap_source = minimap_file(name)
         minimap = client.image(minimap_source,transparent=True)
-        if crop:
+        if reshape:
+            minimap = reshape.minimap(minimap, mask)
+            bounds = getattr(reshape, "minimap_bounds", None)
+            if bounds:
+                # The minimap shows only this part of the map.
+                minimap_info["minimapBounds"] = dict(zip(("x0", "y0", "x1", "y1"),
+                                                         (v-offset for v, offset in zip(bounds, (left*2, top*2)*2))))
+        elif crop:
             minimap = crop.minimap(minimap, mask, gw, gh)
         save_png(minimap,target/"minimap.png",source_metadata(minimap_source))
+    instances = [item for item in instances if item["file"].replace("\\","/").split("/")[-1] not in hidden_models]
+    left_out = {}
+    for file in canopy_models:
+        source = next(item["file"] for item in instances if item["file"].replace("\\","/").split("/")[-1] == file)
+        corners = [v for values in read_model(client.read("data/model/"+source)).values() for v in values]
+        # The tips of the leaves are thin: count the inner 85%.
+        radius = max(map(abs, corners[0::5]))*.85
+        kept = [item for item in instances if item["file"] != source or not hides_floor(item, radius, mask, raw["heights"], zoom)]
+        left_out[file] = len(instances)-len(kept)
+        instances = kept
     gh, gw = mask.shape
     model_files = sorted({item["file"] for item in instances})
     model_data,models,texture_ids,images = [],[],{},{}
@@ -364,8 +484,14 @@ def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None,
             model_data.extend(values)
         models.append({"file":file,"meshes":meshes})
     np.asarray(model_data,dtype="<f4").tofile(target/"models.bin")
+    water_info = {}
+    if water:
+        water_info["water"] = {**read_water(client.read(f"data/{name}.rsw")), "frames": 32}
+        (target/"water").mkdir()
+        for i in range(32):
+            (target/f"water/w{i}.jpg").write_bytes(client.read(f"data/texture/워터/water{water_info['water']['type']}{i:02d}.jpg"))
     dump(target/"models.json",{"textures":[f"models/t{i}.png" for i in range(len(texture_ids))],
-         "models":models,"instances":[{"m":model_files.index(item["file"]),**{k:v for k,v in item.items() if k!="file"}} for item in instances],"light":lighting})
+         "models":models,"instances":[{"m":model_files.index(item["file"]),**{k:v for k,v in item.items() if k!="file"}} for item in instances],**water_info,"light":lighting})
     dump(target/"map.json",{"name":map_id,"source":name,"models":"models.json","ambient":None,
          "collision":{"file":"walk.bin","w":gw,"h":gh},"altitude":{"file":"altitude.bin","w":gw,"h":gh},
          "width":width,"height":height,"zoom":zoom,"lightmapCell":6,"atlas":"atlas.png","cells":"cells.bin",
@@ -376,16 +502,23 @@ def build_map(client, target, name="moc_pryd06", map_id="pyramid", *, crop=None,
          **({"lights":[{"x":round((width*zoom/2+item["pos"][0])*64/zoom),"y":round((height*zoom/2-item["pos"][2])*64/zoom)}
                        for item in instances if item["file"].replace("\\","/").split("/")[-1] in light_models]} if light_models else {})})
     return {"source":name,"width":width,"height":height,"walkableCells":int(mask.sum()),
-            **({"floors":[{"source":floor,"left":left*2,"top":top*2,"width":part.width*2,"height":part.height*2}
-                          for part,(floor,left,top) in zip(parts,plan.floors)]} if plan else {}),
+            **({"floors":[{"source":floor,"left":left*2,"top":top*2,
+                           "width":(box[2]-box[0])*2,"height":(box[3]-box[1])*2,
+                           **({"sourceBoundsGAT":plan.crops[floor]} if floor in plan.crops else {})}
+                          for part,(floor,left,top) in zip(parts,plan.floors)
+                          for box in [plan.box(floor,part)]]} if plan else {}),
             **({"sourceBoundsGAT":crop.bounds,"playableRoomsGAT":crop.rooms} if crop else {}),
+            **({"treetopsOverFloor":left_out} if canopy_models else {}),
+            **({"reshaped":reshape.report} if reshape else {}),
             "discardedDisconnectedCells":discarded,"models":len(models),"instances":len(instances)}
 
 
 def build_sprite(client,name,target,manifest,source=None,effect=False,sound_files=None,
-                 folder="pyramid",truecolor=False,states=None,front_only=False):
-    """front_only keeps only the first (south-facing) direction: for NPCs that never turn.
-    The lobby picks dirs[dir % len(dirs)], so a one-direction sheet works for any facing."""
+                 folder="pyramid",truecolor=False,states=None,front_only=False,clips=None,shrink=1):
+    """clips: {state: (action group, first step, last step)}, extra states cut from a longer native action.
+    front_only keeps only the first (south-facing) direction: for NPCs that never turn.
+    The lobby picks dirs[dir % len(dirs)], so a one-direction sheet works for any facing.
+    shrink divides the drawing's size: for companions of very large monsters."""
     # Pet atlases sit directly in sprites/ while map actors are in sprites/<map>/.
     assets_root = target.parent if target.name == "sprites" else target.parent.parent
     source = source or f"data/sprite/몬스터/{name}"
@@ -397,13 +530,18 @@ def build_sprite(client,name,target,manifest,source=None,effect=False,sound_file
     directions = 1 if effect else 8
     if states is None:
         states = ("a0",) if effect else ("idle","walk","attack","hurt","die")
+    # Mi Gao (increase_soil) lacks the last direction of its death; show the previous one.
+    if not effect and len(actions) == len(states)*directions-1:
+        actions.append(actions[-1])
     rendered,lookup,exported = [],{},{}
-    for group,state in enumerate(states):
+    cuts = [(state,group,0,None) for group,state in enumerate(states)]
+    cuts += [(state,group,first,last+1) for state,(group,first,last) in (clips or {}).items()]
+    for state,group,first,end in cuts:
         dirs,events = [],{}
         for direction in range(1 if front_only else directions):
             action = actions[group*directions+direction]
             sequence = []
-            for step,(layers,sound) in enumerate(action["frames"]):
+            for step,(layers,sound) in enumerate(action["frames"][first:end]):
                 parts = []
                 for layer in layers:
                     if layer["index"] < 0:
@@ -433,6 +571,13 @@ def build_sprite(client,name,target,manifest,source=None,effect=False,sound_file
                 bbox = image.getbbox() or (0,0,1,1)
                 image = image.crop(bbox)
                 anchor = (-left-bbox[0],-top-bbox[1])
+                if shrink > 1:
+                    # The anchor stays on a whole pixel, so the steps don't shake.
+                    pad = tuple(-value % shrink for value in anchor)
+                    padded = Image.new("RGBA",(image.width+pad[0],image.height+pad[1]))
+                    padded.paste(image,pad)
+                    image = padded.convert("RGBa").reduce(shrink).convert("RGBA")
+                    anchor = tuple((value+extra)//shrink for value,extra in zip(anchor,pad))
                 key = (image.size,anchor,hashlib.sha256(image.tobytes()).digest())
                 if key not in lookup:
                     lookup[key] = len(rendered)

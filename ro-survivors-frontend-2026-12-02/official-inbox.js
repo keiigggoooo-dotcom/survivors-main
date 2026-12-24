@@ -11,12 +11,20 @@ export function createOfficialInbox({rpc,send,active,client}) {
   const lang = navigator.language.split("-")[0];
   const languages = ["es","en","zh","pt","ja"];
   const translate = (...values) => values[languages.indexOf(lang)] ?? values[1];
-  const places = {select:"角色選擇",plaza:"噴泉廣場",town:"普隆德拉南門",menu:"主選單",battle:"單人遠征",party:"組隊戰鬥",pvp:"PvP"};
+  const places = {
+    select:["Selección de personaje","Character selection","角色選擇","Seleção de personagem","キャラクター選択"],
+    plaza:["Plaza de la Fuente","Fountain Plaza","噴泉廣場","Praça da Fonte","噴水広場"],
+    town:["Puerta Sur","South Gate","普隆德拉南門","Portão Sul","南門"],
+    menu:["Menú principal","Main menu","主選單","Menu principal","メインメニュー"],
+    battle:["Expedición en solitario","Solo expedition","單人遠征","Expedição solo","ソロ遠征"],
+    party:["Combate en grupo","Party battle","組隊戰鬥","Batalha em grupo","パーティ戦"],
+    pvp:["PvP","PvP","PvP","PvP","PvP"],
+  };
   let lease, timer, network, opening, current, self, scene, jobs, town, entering, revision = 0;
   const getLease = () => active() && lease;
   const whispers = createWhispers({
     getLease, getClient:() => ({rpc}), translate,
-    place:key => lang === "zh" ? places[key] : key,
+    place:key => places[key] ? translate(...places[key]) : key,
     onUnread(counts) {
       town?.counts(counts["town-whispers"]);
       send({type:"unread",counts});

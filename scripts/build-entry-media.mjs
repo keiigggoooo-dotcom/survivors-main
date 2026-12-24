@@ -12,7 +12,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 // Keep the first menu pack small. Other monster, NPC and pet portraits are
 // discovered from the manifest, including future stages and sprite aliases.
 const portraitIds = [
-  'maya', 'maya_pet', 'andre', 'deniro', 'piere', 'soldier_andre', 'vitata', 'giearth', 'ant_egg',
+  'maya', 'maya_pet', 'phreeoni', 'hode', 'scorpion', 'frilldora', 'magnolia', 'andre', 'deniro', 'piere', 'soldier_andre', 'vitata', 'giearth', 'ant_egg',
   'mastering', 'golden_thief_bug', 'drake', 'kraken', 'eddga', 'moonlight',
   'high_orc', 'kobold_leader', 'goblin_king', 'osiris', 'orc_hero', 'baphomet',
   'dark_lord', 'doppelganger', 'timeholder', 'eclipse', 'toad', 'dragon_fly',
@@ -115,7 +115,7 @@ export async function buildEntryMedia(game) {
   }
   // The two special dungeon tabs can open before the larger catalogs arrive.
   const rewards = {};
-  for (const key of ['items/9009.png','items/2234.png','items/2235.png','items/2615.png','cards/4146.png','cards/4147.png']) {
+  for (const key of ['items/9009.png','items/2234.png','items/2235.png','items/2615.png','items/9151.png','items/2288.png','items/2248.png','cards/4146.png','cards/4121.png','cards/4147.png']) {
     const source = key.startsWith('items/') ? items : cards;
     if (!source[key]) throw Error("Missing special dungeon preview: " + key);
     rewards[key] = source[key];
@@ -125,9 +125,9 @@ export async function buildEntryMedia(game) {
   data.items = await emit('items',items);
   data.cards = await chunks('cards',cards);
   // The default expedition and both special dungeon tabs use just these
-  // two backgrounds. Keep their original aspect ratios for narrow screens.
+  // three backgrounds. Keep their original aspect ratios for narrow screens.
   const banners = {};
-  for (const key of ['stages/prontera.jpg','stages/ant_hell.jpg']) {
+  for (const key of ['stages/prontera.jpg','stages/ant_hell.jpg','stages/sograt_desert.jpg']) {
     banners[key] = execFileSync('cwebp', ['-quiet','-resize','800','0','-q','70',
       path.join(assets,key),'-o','-']).toString('base64');
   }

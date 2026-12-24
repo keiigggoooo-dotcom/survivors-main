@@ -73,7 +73,7 @@ export function buildOperators(kit, roster) {
   const own = roster.map(hero => ({ ...hero, rules: operatorFrom(hero) }));
   const hired = MERCENARIES.map(merc => {
     const jobName = kit.jobName(merc.job, merc.look.gender);
-    const name = kit.text(`Hired ${jobName}`, `傭兵${jobName}`, `${jobName} (apoio)`);
+    const name = kit.text(`Hired ${jobName}`, `傭兵${jobName}`, `${jobName} (apoio)`,`${jobName} (de apoyo)`,`傭兵${jobName}`);
     return { ...merc, name, jobName, classDef: kit.classDef(merc.job), sprite: merc.job, rules: operatorFrom({ id: merc.id, name, job: merc.job }) };
   });
   return [...own, ...hired];
@@ -131,8 +131,8 @@ export function openDefenseSquad(kit, roster, onStart) {
       const info = element("span", "td-pick-info");
       const role = element("span", `td-role ${rules.role}`, T(...ROLE_NAMES[rules.role]));
       info.append(element("b", "", op.name), element("small", "", op.jobName), role,
-        stats(T(`HP ${rules.maxHp}`, `生命 ${rules.maxHp}`, `HP ${rules.maxHp}`), T(`ATK ${rules.atk}`, `攻擊 ${rules.atk}`, `ATQ ${rules.atk}`)),
-        stats(T(`Cost ${rules.cost}`, `費用 ${rules.cost}`, `Custo ${rules.cost}`), T(`Block ${rules.block}`, `阻擋 ${rules.block}`, `Bloqueio ${rules.block}`)));
+        stats(T(`HP ${rules.maxHp}`, `生命 ${rules.maxHp}`, `HP ${rules.maxHp}`, `HP ${rules.maxHp}`, `HP ${rules.maxHp}`), T(`ATK ${rules.atk}`, `攻擊 ${rules.atk}`, `ATQ ${rules.atk}`, `ATK ${rules.atk}`, `攻撃 ${rules.atk}`)),
+        stats(T(`Cost ${rules.cost}`, `費用 ${rules.cost}`, `Custo ${rules.cost}`, `Coste ${rules.cost}`, `コスト ${rules.cost}`), T(`Block ${rules.block}`, `阻擋 ${rules.block}`, `Bloqueio ${rules.block}`, `Bloqueo ${rules.block}`, `ブロック ${rules.block}`)));
       card.append(canvas, info);
       card.title = T(...ROLE_NOTES[rules.role]);
       grid.append(card);
@@ -157,7 +157,7 @@ export function openDefenseSquad(kit, roster, onStart) {
       card.setAttribute("aria-pressed", chosen);
       card.classList.toggle("full", !chosen && squad.length >= SQUAD_LIMIT);
     }
-    count.textContent = T(`Squad ${squad.length}/${SQUAD_LIMIT}`, `已選 ${squad.length}/${SQUAD_LIMIT}`, `Equipe ${squad.length}/${SQUAD_LIMIT}`);
+    count.textContent = T(`Squad ${squad.length}/${SQUAD_LIMIT}`, `已選 ${squad.length}/${SQUAD_LIMIT}`, `Equipe ${squad.length}/${SQUAD_LIMIT}`, `Equipo ${squad.length}/${SQUAD_LIMIT}`, `選択中 ${squad.length}/${SQUAD_LIMIT}`);
     start.disabled = !squad.length;
   }
   const close = () => { window.removeEventListener("keydown", keys, true); overlay.remove(); };
@@ -481,7 +481,7 @@ class DefenseScene {
     this.facing.hidden = true;
     this.arrows = FACINGS.map((_, i) => {
       const arrow = button("td-arrow", "➤", () => this.confirm(i));
-      arrow.setAttribute("aria-label", T(`Face direction ${i + 1}`, `朝向 ${["右", "下", "左", "上"][i]}`, `Virar para ${["a direita", "baixo", "a esquerda", "cima"][i]}`));
+      arrow.setAttribute("aria-label", T(`Face direction ${i + 1}`, `朝向 ${["右", "下", "左", "上"][i]}`, `Virar para ${["a direita", "baixo", "a esquerda", "cima"][i]}`, `Mirar en dirección ${i + 1}`, `向き ${["右", "下", "左", "上"][i]}`));
       arrow.addEventListener("pointerenter", () => this.turn(i));
       return arrow;
     });
@@ -580,7 +580,7 @@ class DefenseScene {
     const { T } = this;
     return {
       cooldown: T("Still recovering.", "還在再部署冷卻中。", "Aguarde para voltar ao campo."), points: T("Not enough deployment points.", "部署費用不足。", "Pontos de mobilização insuficientes."),
-      limit: T(`Only ${DEPLOY_LIMIT} can be on the field.`, `場上最多 ${DEPLOY_LIMIT} 人。`, `O limite é de ${DEPLOY_LIMIT} aliados em campo.`),
+      limit: T(`Only ${DEPLOY_LIMIT} can be on the field.`, `場上最多 ${DEPLOY_LIMIT} 人。`, `O limite é de ${DEPLOY_LIMIT} aliados em campo.`, `Máximo ${DEPLOY_LIMIT} en el campo.`, `戦場に出せるのは${DEPLOY_LIMIT}人までです。`),
     }[this.battle.blocked(id)] ?? null;
   }
 
@@ -834,7 +834,7 @@ class DefenseScene {
     set(this.speedButton, `${this.speed}×`);
     set(this.pointsText, String(Math.floor(battle.points)));
     this.pointsBar.style.transform = `scaleX(${battle.points >= 99 ? 1 : battle.points % 1})`;
-    set(this.limitText, this.T(`Slots ${DEPLOY_LIMIT - battle.deployed}`, `可部署 ${DEPLOY_LIMIT - battle.deployed}`, `Vagas ${DEPLOY_LIMIT - battle.deployed}`));
+    set(this.limitText, this.T(`Slots ${DEPLOY_LIMIT - battle.deployed}`, `可部署 ${DEPLOY_LIMIT - battle.deployed}`, `Vagas ${DEPLOY_LIMIT - battle.deployed}`,`Huecos ${DEPLOY_LIMIT - battle.deployed}`,`配置可能 ${DEPLOY_LIMIT - battle.deployed}`));
     for (const card of battle.cards) {
       const ui = this.cards.get(card.op.id), blocked = battle.blocked(card.op.id), wait = card.ready - battle.time, { unit } = card;
       set(ui.cost, String(battle.cost(card)));
@@ -929,7 +929,7 @@ class DefenseScene {
           audio.play(enemy.def.air ? "condor_die" : "goblin_die", .3, 3);
         } else {
           foe.view.destroy({ children: true });
-          this.announce(this.T(`${kit.monsterName(enemy.def.monster)} broke through!`, `${kit.monsterName(enemy.def.monster)}突破防線！`, `${kit.monsterName(enemy.def.monster)} rompeu a defesa!`));
+          this.announce(this.T(`${kit.monsterName(enemy.def.monster)} broke through!`, `${kit.monsterName(enemy.def.monster)}突破防線！`, `${kit.monsterName(enemy.def.monster)} rompeu a defesa!`,`¡${kit.monsterName(enemy.def.monster)} ha roto la defensa!`,`${kit.monsterName(enemy.def.monster)}に防衛線を突破された！`));
           this.root.classList.remove("breached"); void this.root.offsetWidth; this.root.classList.add("breached");
           audio.play("ef_hit2", .8, 1);
         }
@@ -962,7 +962,7 @@ class DefenseScene {
         this.units.delete(unit.id);
         if (event.type === "fall") {
           actor.die();
-          this.announce(this.T(`${unit.op.name} has fallen.`, `${unit.op.name}倒下了。`, `${unit.op.name} caiu.`));
+          this.announce(this.T(`${unit.op.name} has fallen.`, `${unit.op.name}倒下了。`, `${unit.op.name} caiu.`,`${unit.op.name} ha caído.`,`${unit.op.name}が倒れた。`));
           this.leaving.push(Object.assign(actor, { gone: 0, stay: 1.4 }));
         } else {
           this.addEffect(fx.flash(actor.x, actor.y, 2), high);
@@ -1029,7 +1029,7 @@ class DefenseScene {
     this.foes.set(enemy.id, foe);
     this.entities.addChild(view);
     if (enemy.def.boss) {
-      this.announce(this.T(`${kit.monsterName(enemy.def.monster)} is coming!`, `${kit.monsterName(enemy.def.monster)}來襲！`, `${kit.monsterName(enemy.def.monster)} se aproxima!`));
+      this.announce(this.T(`${kit.monsterName(enemy.def.monster)} is coming!`, `${kit.monsterName(enemy.def.monster)}來襲！`, `${kit.monsterName(enemy.def.monster)} se aproxima!`,`¡Llega ${kit.monsterName(enemy.def.monster)}!`,`${kit.monsterName(enemy.def.monster)}が襲来！`));
       this.audio.music("boss");
     }
   }
@@ -1154,11 +1154,11 @@ class DefenseScene {
     const before = readRecord(this.kit.storage, this.kit.recordKey);
     if (won) writeRecord(this.kit.storage, this.kit.recordKey, { stars, lives: battle.lives });
     const row = element("div", "td-stars");
-    row.setAttribute("aria-label", T(`${stars} of 3 stars`, `${stars} 顆星，共 3 顆`, `${stars} de 3 estrelas`));
+    row.setAttribute("aria-label", T(`${stars} of 3 stars`, `${stars} 顆星，共 3 顆`, `${stars} de 3 estrelas`, `${stars} de 3 estrellas`, `星3つ中${stars}つ`));
     for (let i = 0; i < 3; i++) row.append(element("span", i < stars ? "on" : "", "★"));
     const facts = element("p", "td-facts", T(
       `Camp ${battle.lives}/${LIVES} · Defeated ${battle.kills}/${battle.total} · ${clock(battle.time)}`,
-      `營地耐久 ${battle.lives}/${LIVES} · 擊倒 ${battle.kills}/${battle.total} · ${clock(battle.time)}`, `Base ${battle.lives}/${LIVES} · Abates ${battle.kills}/${battle.total} · ${clock(battle.time)}`));
+      `營地耐久 ${battle.lives}/${LIVES} · 擊倒 ${battle.kills}/${battle.total} · ${clock(battle.time)}`, `Base ${battle.lives}/${LIVES} · Abates ${battle.kills}/${battle.total} · ${clock(battle.time)}`, `Campamento ${battle.lives}/${LIVES} · Derrotados ${battle.kills}/${battle.total} · ${clock(battle.time)}`, `キャンプ ${battle.lives}/${LIVES} · 撃破 ${battle.kills}/${battle.total} · ${clock(battle.time)}`));
     const list = element("ol", "td-scores"), scores = [...this.damage].sort((a, b) => b[1] - a[1]);
     for (const [id, value] of scores) {
       const op = this.operators.find(other => other.id === id), item = element("li"), track = element("i");

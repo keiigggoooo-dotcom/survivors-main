@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>蟻后討伐紀錄 · RO Survivors</title>
+<title>{{event}}討伐紀錄 · RO Survivors</title>
 <style>
 :root{color-scheme:light;--ink:#172d40;--muted:#52687b;--line:#dbe4ea;--ocean:#00696a;--paper:#fff;--gold:#8a5000}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ footer a{color:var(--ocean)}.blank{text-align:center;padding:36px 15px;color:var
 </style>
 </head>
 <body>
-<header><div><div><div class="brand">RO SURVIVORS　 /　{{event}}</div><h1>蟻后討伐紀錄</h1><p>台灣時間 · 僅顯示已結束的場次</p></div><button id="refresh">重新整理</button></div></header>
+<header><div><div><div class="brand">RO SURVIVORS　 /　{{event}}</div><h1>{{event}}討伐紀錄</h1><p>台灣時間 · 僅顯示已結束的場次</p></div><button id="refresh">重新整理</button></div></header>
 <main>
 <div id="status" role="alert"></div>
 <section>
@@ -67,7 +67,7 @@ footer a{color:var(--ocean)}.blank{text-align:center;padding:36px 15px;color:var
   <nav class="bar" aria-label="檢視方式"><button id="recent" aria-pressed="true">歷次討伐</button><button id="board" aria-pressed="false">排行榜</button>
   <div class="filters" id="filters" hidden>
     <select id="days" aria-label="統計期間"><option value="1">近 24 小時</option><option value="7" selected>近 7 天</option><option value="30">近 30 天</option><option value="all">全部期間</option></select>
-    <select id="by" aria-label="排行依據"><option value="points">累積討伐點</option><option value="lastHits">最後一擊次數</option><option value="cards">抽中蟻后卡片次數</option></select>
+    <select id="by" aria-label="排行依據"><option value="points">累積討伐點</option><option value="lastHits">最後一擊次數</option><option value="cards">抽中頭目卡片次數</option></select>
   </div></nav>
   <div id="list" class="scroll"></div>
   <div class="pager"><button id="prev">上一頁</button><span id="page"></span><button id="next">下一頁</button></div>
@@ -87,8 +87,11 @@ const $ = id => document.getElementById(id);
 const number = n => n.toLocaleString("zh-TW"), rate = n => (100*n).toFixed(2)+"%";
 const fmt = new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const when = ms => ms ? fmt.format(ms) : "—";
-const items = {4146:"蟻后卡片",2234:"后冠",2235:"王冠",2615:"防禦戒指",9149:"蟻后寵物蛋"};
-const item = id => items[id] ?? "未記錄";
+// Every item of the game, since the dashboard can add any of them to the prizes.
+const items = {...{{names}},4146:"蟻后卡片",2234:"后冠",2235:"王冠",2615:"防禦戒指",9149:"蟻后寵物蛋",2604:"防禦手套",4121:"皮里恩卡片",2288:"整人面具",2248:"牛仔帽",1219:"長柄短劍",9151:"皮里恩寵物蛋"};
+// The prizes of every boss an event has had, its card first.
+const pools = [[4146,2234,2235,2615],[4121,2288,2248,2615,2604,1219]], isCard = id => pools.some(([card])=>card===id);
+const item = id => id === null ? "未發獎品" : items[id] ?? "未記錄";
 const quality = {3:"史詩",4:"傳說",5:"聖物"};
 const duration = e => {
   if (!e.endedAt) return "—";
@@ -130,7 +133,9 @@ async function get(path){
 function stats(s){
   $("draws").textContent="累計 "+number(s.draws)+" 次有效抽獎 · 不含逾時及未記錄獎品的場次";
   $("rates").replaceChildren();
-  for(const id of [4146,2234,2235,2615]){
+  const had=pools.filter(ids=>ids.some(id=>id!==2615&&s.counts[id]));
+  const drawn=Object.keys(s.counts).map(Number).filter(id=>s.counts[id]);
+  for(const id of new Set([...(had.length?had:pools).flat(),...drawn])){
     const count=s.counts[id], ratio=s.draws?count/s.draws:0;
     const div=el("div",null,"rate"),track=el("div",null,"track"),bar=el("div");
     bar.style.width=100*ratio+"%";track.append(bar);
@@ -163,12 +168,12 @@ async function load(reset=false){
     stats(history.lastHitStats);
     if(board){
       const rows=ranked.ranking.map(p=>({cells:["#"+p.rank,hero(p),number(p.points),number(p.pooled),number(p.hunts),number(p.lastHits),number(p.cards)]}));
-      table($("list"),["名次","玩家","討伐點","實際扣血","參戰場次","尾刀次數","蟻后卡片"],rows,[2,3,4,5,6],"這段期間還沒有符合條件的紀錄。");
+      table($("list"),["名次","玩家","討伐點","實際扣血","參戰場次","尾刀次數","頭目卡片"],rows,[2,3,4,5,6],"這段期間還沒有符合條件的紀錄。");
       showPage("page","prev","next",offset,rows.length,ranked.hasMore);
     }else{
       const rows=history.events.map(e=>({id:e.id,cells:[el("button",when(e.startsAt)),el("span",e.result==="defeated"?"擊敗":"逾時",e.result==="defeated"?"badge":""),
         duration(e),number(e.players),number(e.max),e.lastHit?hero(e.lastHit):"—",
-        e.lastHit?.rank?"#"+e.lastHit.rank:"—",e.result==="defeated"?el("span",item(e.lastHit?.reward),e.lastHit?.reward===4146?"card":""):"—"]}));
+        e.lastHit?.rank?"#"+e.lastHit.rank:"—",e.result==="defeated"?el("span",item(e.lastHit?.reward),isCard(e.lastHit?.reward)?"card":""):"—"]}));
       table($("list"),["開場時間","結果","耗時","參戰","總血量","最後一擊","尾刀排名","伺服器獎品"],rows,[3,4],"目前沒有已結束的討伐。");
       showPage("page","prev","next",offset,rows.length,offset+rows.length<history.total);
       if(id&&rows.some(r=>r.id===id))await openEvent(id,first,false);

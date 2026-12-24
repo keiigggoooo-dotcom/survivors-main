@@ -16,11 +16,14 @@ function spell(overrides = {}) {
 }
 const score = skill => scoreTriggeredSkill(.1, skill, weights);
 
-test("card regeneration keeps low scores and flattens continuously above 3 HP/s", () => {
+test("cards and pets use the same diminishing returns for effective HP/s", () => {
   const rates = { ...weights, regen: 12, expMult: 60, damageReduction: 250, bossEliteMult: 70,
     endureReflect: 40, lifesteal: 300, dotDmg: 80 };
-  const regen = (amount, card = true) => scoreStatChanges(
-    { regen: 0, ext: {} }, { regen: amount, ext: {} }, rates, {}, card);
+  const regen = (amount, diminish = true, scale = 1) => scoreStatChanges(
+    { regen: 0, ext: {} }, { regen: amount, ext: {} }, rates, {}, diminish, undefined, scale);
+  for (const scale of [0, .5, .75, 1, 1.125, 1.5]) {
+    for (const amount of [.5, .6, 8]) assert.equal(regen(amount, true, scale), regen(amount * scale));
+  }
   assert.deepEqual([.5, 1, 2, 3, 5, 10].map(n => Math.round(regen(n))), [5, 7, 10, 12, 13, 14]);
   assert.ok(Math.abs(regen(3.0001) - regen(2.9999)) < .001);
   assert.ok(regen(5) - regen(3) > regen(7) - regen(5));

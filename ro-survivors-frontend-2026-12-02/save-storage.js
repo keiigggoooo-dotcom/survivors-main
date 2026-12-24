@@ -1,3 +1,4 @@
+import {BAG, mergeBagChanges, readBagChanges, remainingBagChanges} from "./bag-changes.js";
 import {bindLegacySlot, slotPrefix} from "./save-slots.js";
 
 // Only portable progress moves. Auth, sync markers, preferences and session
@@ -7,13 +8,20 @@ export const validLetterId = id => typeof id === "string" && /^[a-z0-9][a-z0-9-]
 export const validMailState = state => state !== null && typeof state === "object" && !Array.isArray(state)
   && Object.entries(state).every(([id, status]) => validLetterId(id) && (status === "read" || status === "deleted"));
 export const isProgressKey = key => key === mailKey ||
-  /^ro-survivors\.(?:(?:characters|account|pets|achievements|cosmetics)\.v1|(?:run|stages-seen)\.v1\.[\w-]{1,40})$/.test(key);
+  /^ro-survivors\.(?:(?:characters|account|warehouse|reserve|pets|achievements|cosmetics)\.v1|(?:run|stages-seen)\.v1\.[\w-]{1,40})$/.test(key);
 
 function prefixOf(key) {
   const prefix = key.slice(0, key.lastIndexOf(":") + 1);
   if (prefix && (!prefix.startsWith(slotPrefix) ||
       !/^(?:guest|[^:]+:[^:]+):$/.test(prefix.slice(slotPrefix.length)))) return null;
   return isProgressKey(key.slice(prefix.length)) ? prefix : null;
+}
+
+// Internal metadata shares the slot transaction and revision. Keep it out
+// of keys(), portable saves, cloud digests and legacy localStorage migration.
+const journalSuffix = ":bag-changes.v1";
+function writePrefix(key) {
+  return prefixOf(key.endsWith(journalSuffix) ? key.slice(0, -journalSuffix.length) : key);
 }
 
 const database = "ro-survivors.progress.v1";
@@ -59,6 +67,35 @@ function transaction(db, mode, run) {
   });
 }
 
+// Keep the portable string in memory. IndexedDB stores a small manifest
+// plus fixed IDs, so deleting one piece doesn't shift every following key.
+const reserveKey = "ro-survivors.reserve.v1";
+function reserveWrites(records, key, value, changes) {
+  const index = key+":blocks";
+  const prior = records.get(index) ?? [];
+  const pieces = value===null ? [] : JSON.parse(value).map(item=>JSON.stringify(item));
+  const blocks = [];
+  let next=0;
+  for (const id of prior) {
+    const kept=[];
+    for (const item of JSON.parse(records.get(key+":"+id))) {
+      if (JSON.stringify(item)===pieces[next]) kept.push(pieces[next++]);
+    }
+    if (kept.length) blocks.push([id,"["+kept.join(",")+"]"]);
+  }
+  // An import or restore can replace the entire list.
+  if (next<pieces.length) {
+    blocks.length=0;
+    for (let i=0;i<pieces.length;i+=128) blocks.push([blocks.length,"["+pieces.slice(i,i+128).join(",")+"]"]);
+  }
+  const ids = blocks.map(([id])=>id);
+  const retained=new Set(ids);
+  for (const id of prior) if (!retained.has(id)) changes.set(key+":"+id,null);
+  for (const [id,json] of blocks) if (records.get(key+":"+id)!==json) changes.set(key+":"+id,json);
+  changes.set(index,value===null ? null : ids);
+  return {blocks:ids,count:pieces.length};
+}
+
 async function loadProgress(db, storage) {
   const old = new Map();
   for (const key of Object.keys(storage)) {
@@ -88,7 +125,17 @@ async function loadProgress(db, storage) {
     keys = store.getAllKeys();
     values = store.getAll();
   });
-  const records = new Map(keys.result.map((key, i) => [key, values.result[i]]));
+  const records = new Map(keys.result.map((key, i) => {
+    const value = values.result[i];
+    return [key, key.endsWith(journalSuffix) ? readBagChanges(value) : value];
+  }));
+  for (const [key, value] of records) {
+    if (!key.endsWith(reserveKey) || typeof value==="string") continue;
+    const items=value.blocks.flatMap(id=>JSON.parse(records.get(key+":"+id)));
+    if (items.length!==value.count) throw Error("Incomplete reserve");
+    records.set(key+":blocks",value.blocks);
+    records.set(key,JSON.stringify(items));
+  }
   for (const [key, value] of old) {
     if (copied.has(prefixOf(key)) && records.get(key) !== value) {
       throw new Error("Could not verify migrated progress");
@@ -106,20 +153,26 @@ async function loadProgress(db, storage) {
 }
 
 function warning(blocked) {
-  const zh = navigator.language.startsWith("zh");
+  const text = (es, en, zh, pt, ja) => ({ es, zh, pt, ja })[navigator.language.split("-")[0]] ?? en;
   const notice = document.createElement("div");
   notice.setAttribute("role", "alert");
   notice.style.cssText = "position:fixed;inset:0 0 auto;z-index:2147483647;padding:18px;background:#802419;color:white;text-align:center;font:16px/1.5 sans-serif";
   if (blocked) {
-    notice.textContent = zh ? "無法讀取本機存檔，已暫停載入。請確認網站儲存權限與剩餘空間後再試。 "
-      : "Cannot read local progress. Check site storage permissions and free space before retrying. ";
+    notice.textContent = text("No se puede leer la partida local. Revisa los permisos de almacenamiento y el espacio libre antes de reintentar. ",
+      "Cannot read local progress. Check site storage permissions and free space before retrying. ",
+      "無法讀取本機存檔，已暫停載入。請確認網站儲存權限與剩餘空間後再試。 ",
+      "Não foi possível ler o progresso local. Confira a permissão de armazenamento e o espaço livre antes de tentar de novo. ",
+      "端末のセーブを読み込めません。サイトの保存の許可と空き容量を確かめてから、もう一度お試しください。 ");
     const retry = document.createElement("button");
-    retry.textContent = zh ? "重試" : "Retry";
+    retry.textContent = text("Reintentar", "Retry", "重試", "Tentar de novo", "再試行");
     retry.onclick = () => location.reload();
     notice.append(retry);
   } else {
-    notice.textContent = zh ? "本機存檔寫入失敗。請先匯出備份，並檢查剩餘空間或其他分頁。"
-      : "Local save failed. Export a backup before leaving. Check free space and other tabs.";
+    notice.textContent = text("No se pudo guardar en este dispositivo. Exporta un respaldo antes de salir y revisa el espacio libre y otras pestañas.",
+      "Local save failed. Export a backup before leaving. Check free space and other tabs.",
+      "本機存檔寫入失敗。請先匯出備份，並檢查剩餘空間或其他分頁。",
+      "Não foi possível salvar neste dispositivo. Exporte um backup antes de sair e confira o espaço livre e outras abas.",
+      "端末に保存できませんでした。離れる前にバックアップを書き出し、空き容量とほかのタブを確かめてください。");
   }
   document.body.append(notice);
   return notice;
@@ -130,24 +183,29 @@ class ProgressConflict extends Error {}
 
 // The battle loop reads its own writes synchronously. Group changes made in
 // the same turn so a character and the corresponding inventory commit together.
-class ProgressStorage {
+class ProgressStorage extends EventTarget {
   #db;
   #records;
   #pending = new Map();
   #writing;
   #notice;
   #channel;
+  #state = "idle";
+  #replacing = false;
+  #slow;
 
   constructor(db, records) {
+    super();
     this.#connect(db);
     this.#records = records;
     if (typeof BroadcastChannel === "function") {
       this.#channel = new BroadcastChannel(database);
       this.#channel.onmessage = ({data: {prefix, revision, changes}}) => {
         if (revision !== (records.get(prefix) ?? 0) + 1) return;
-        for (const key of this.#pending.keys()) if (prefixOf(key) === prefix) return;
+        for (const key of this.#pending.keys()) if (writePrefix(key) === prefix) return;
         this.#apply(changes);
         records.set(prefix, revision);
+        this.dispatchEvent(new CustomEvent("externalchange", {detail: prefix}));
       };
     }
   }
@@ -174,14 +232,46 @@ class ProgressStorage {
   }
 
   // Changes the game already shows but the disk does not have yet.
-  get unsaved() { return this.#pending.size > 0; }
+  get unsaved() { return this.#pending.size > 0 || this.#replacing; }
+  get state() { return this.#state; }
+
+  // This must be installed synchronously, before the first IDB callback.
+  // Browsers choose the wording and may suppress the prompt on mobile.
+  #warnOnExit = event => {
+    if (!this.unsaved) return;
+    event.preventDefault();
+    event.returnValue = true;
+  };
+
+  #stateChanged(state) {
+    if (this.#state === state) return;
+    this.#state = state;
+    clearTimeout(this.#slow);
+    if (this.unsaved) window.addEventListener("beforeunload", this.#warnOnExit);
+    else window.removeEventListener("beforeunload", this.#warnOnExit);
+    if (state === "saving") {
+      this.#slow = setTimeout(() => {
+        if (this.unsaved) this.#stateChanged("slow");
+      }, 10000);
+    }
+    this.dispatchEvent(new Event("change"));
+  }
 
   *keys() {
     for (const key of this.#records.keys()) if (prefixOf(key) !== null) yield key;
   }
   getItem(key) { return this.#records.get(key) ?? null; }
-  setItem(key, value) { this.#change(key, String(value)); }
+  setItem(key, value, edits) { this.#change(key, String(value), edits); }
   removeItem(key) { this.#change(key, null); }
+
+  bagChanges(key) { return this.#records.get(key + journalSuffix); }
+
+  acknowledgeBag(key, sent) {
+    const current = this.bagChanges(key);
+    if (!current || !sent || key !== prefixOf(key) + BAG) return;
+    const remaining = remainingBagChanges(current, sent);
+    if (remaining !== current) this.#queue(key + journalSuffix, remaining);
+  }
 
   #apply(changes) {
     for (const [key, value] of changes) {
@@ -190,50 +280,81 @@ class ProgressStorage {
     }
   }
 
-  #change(key, value) {
-    if (prefixOf(key) === null) throw new Error("Invalid progress key");
+  #change(key, value, edits) {
+    const prefix = prefixOf(key);
+    if (prefix === null) throw new Error("Invalid progress key");
     if (this.getItem(key) === value) return;
+    if (key === prefix + BAG) {
+      const previous = this.bagChanges(key);
+      const changes = value === null ? null : mergeBagChanges(previous, edits);
+      if (changes !== previous) this.#queue(key + journalSuffix, changes);
+    }
+    this.#queue(key, value);
+  }
+
+  #queue(key, value) {
     this.#apply([[key, value]]);
     this.#pending.set(key, value);
     if (!this.#writing) this.flush().catch(() => {});
   }
 
   async #commit(changes, check) {
+    const fragments = new Map();
     const versions = new Map();
     for (const key of changes.keys()) {
-      const prefix = prefixOf(key);
+      const prefix = writePrefix(key);
       if (prefix === null) throw new Error("Invalid progress key");
       versions.set(prefix, this.#records.get(prefix) ?? 0);
     }
     await this.#write((store, guard) => {
+      let remaining = versions.size;
       for (const [prefix, expected] of versions) {
         const version = store.get(prefix);
         version.onsuccess = guard(() => {
           if ((version.result ?? 0) !== expected || (check && !check())) {
             throw new ProgressConflict("Local progress changed during save");
           }
-          for (const [key, value] of changes) {
-            if (prefixOf(key) !== prefix) continue;
-            if (value === null) store.delete(key);
-            else store.put(value, key);
+          if (--remaining) return;
+          // The transaction may have waited behind another writer. Include
+          // the latest completed actions for the checked slots before issuing
+          // any put. Never merge gameplay into an import or cloud restore.
+          if (!check) {
+            for (const [key, value] of this.#pending) {
+              if (versions.has(writePrefix(key))) changes.set(key, value);
+            }
           }
-          store.put(expected + 1, prefix);
+          fragments.clear();
+          for (const [key, value] of changes) {
+            const data = key.endsWith(reserveKey) ? reserveWrites(this.#records,key,value,fragments) : value;
+            if (value === null) store.delete(key);
+            else store.put(data, key);
+          }
+          for (const [key,value] of fragments) {
+            if (key.endsWith(":blocks")) continue;
+            if (value===null) store.delete(key);
+            else store.put(value,key);
+          }
+          for (const [slot, revision] of versions) store.put(revision + 1, slot);
         });
       }
     });
+    this.#apply(fragments);
     for (const [prefix, expected] of versions) {
       const revision = expected + 1;
       this.#records.set(prefix, revision);
       // A closing tab can lose its channel after a successful disk commit.
       try {
         this.#channel?.postMessage({prefix, revision,
-          changes: [...changes].filter(([key]) => prefixOf(key) === prefix)});
+          changes: [...changes].filter(([key]) => writePrefix(key) === prefix)
+            .concat([...fragments].filter(([key]) => key.startsWith(prefix+reserveKey+":")))});
       } catch (error) { console.warn("Notify other save tabs", error); }
     }
   }
 
   flush() {
-    if (!this.#writing) this.#writing = Promise.resolve().then(async () => {
+    if (this.#writing) return this.#writing;
+    if (!this.#pending.size) return Promise.resolve();
+    this.#writing = Promise.resolve().then(async () => {
       try {
         while (this.#pending.size) {
           const changes = new Map(this.#pending);
@@ -250,8 +371,10 @@ class ProgressStorage {
         throw error;
       } finally {
         this.#writing = null;
+        this.#stateChanged(this.unsaved ? "failed" : "saved");
       }
     });
+    this.#stateChanged("saving");
     return this.#writing;
   }
 
@@ -262,16 +385,30 @@ class ProgressStorage {
     if (!check()) throw new Error("Local progress changed before restore");
     if (!changes.size) return;
     if (this.#writing) throw new Error("Local progress is busy");
+    // A replacement starts a new baseline. Old operations must never cross
+    // an import or restore, even when switching back to the same account.
+    changes = new Map(changes);
+    for (const key of [...changes.keys()]) {
+      const prefix = prefixOf(key);
+      if (prefix === null) throw new Error("Invalid progress key");
+      if (key === prefix + BAG) changes.set(key + journalSuffix, null);
+    }
+    this.#replacing = true;
     this.#writing = this.#commit(changes, check);
+    this.#stateChanged("saving");
+    let applied = false;
     try {
       await this.#writing;
       this.#apply(changes);
       // Gameplay can enqueue another edit in the time between the last
       // transaction callback and oncomplete. Keep it visible and persist next.
       this.#apply(this.#pending);
+      applied = true;
     } finally {
       this.#writing = null;
+      this.#replacing = false;
       if (this.#pending.size) this.flush().catch(() => {});
+      else this.#stateChanged(applied ? "saved" : "idle");
     }
   }
 }
@@ -301,6 +438,13 @@ async function initialize() {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Remove one identity's progress. The guest and other accounts keep theirs.
+export async function eraseProgress(prefix, storage = progressStorage) {
+  const keys = typeof storage.keys === "function" ? [...storage.keys()] : Object.keys(storage);
+  for (const key of keys) if (prefixOf(key) === prefix) storage.removeItem(key);
+  await storage.flush?.();
 }
 
 // Reloading drops whatever only this page still holds. A stalled database may

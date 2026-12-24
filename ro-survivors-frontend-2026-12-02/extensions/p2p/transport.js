@@ -1,3 +1,4 @@
+import { uiText } from "../../standalone-ui-text.js";
 import { PARTY_MAX_PACKET } from "../../standalone-party-protocol.js";
 import { encode, decode } from "./signal.js";
 
@@ -43,8 +44,8 @@ export function wire(channel, receive, stop) {
 export function createTransport({ open, close }, Peer = RTCPeerConnection) {
   const pc = new Peer({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
   let dc, peer, tag, stopped = false, wait, failure;
-  const expires = setTimeout(() => stop("連線碼逾時，請重新產生。"), 120000);
-  function stop(reason = "連線已結束。") {
+  const expires = setTimeout(() => stop(uiText("連線碼逾時，請重新產生。")), 120000);
+  function stop(reason = uiText("連線已結束。")) {
     if (stopped) return;
     stopped = true;
     clearTimeout(expires);
@@ -63,8 +64,8 @@ export function createTransport({ open, close }, Peer = RTCPeerConnection) {
     if (stopped || dc || channel.label !== "ro3" || !channel.ordered || channel.maxRetransmits != null ||
         channel.maxPacketLifeTime != null) { channel.close(); stop(); return; }
     dc = channel;
-    const send = wire(dc, m => peer?.receive(m), () => stop("連線資料不符規格或超過上限。"));
-    dc.onclose = dc.onerror = () => stop("對方已離線。");
+    const send = wire(dc, m => peer?.receive(m), () => stop(uiText("連線資料不符規格或超過上限。")));
+    dc.onclose = dc.onerror = () => stop(uiText("對方已離線。"));
     dc.onopen = () => {
       if (peer || stopped) return;
       clearTimeout(expires);
@@ -75,8 +76,8 @@ export function createTransport({ open, close }, Peer = RTCPeerConnection) {
   pc.ondatachannel = e => bind(e.channel);
   pc.onconnectionstatechange = () => {
     clearTimeout(failure);
-    if (["failed", "closed"].includes(pc.connectionState)) stop("直連失敗，請檢查雙方的網路，或換個網路再試。");
-    if (pc.connectionState === "disconnected") failure = setTimeout(() => stop("連線中斷。"), 10000);
+    if (["failed", "closed"].includes(pc.connectionState)) stop(uiText("直連失敗，請檢查雙方的網路，或換個網路再試。"));
+    if (pc.connectionState === "disconnected") failure = setTimeout(() => stop(uiText("連線中斷。")), 10000);
   };
   function gathered() {
     if (pc.iceGatheringState === "complete" || stopped) return;
@@ -101,13 +102,13 @@ export function createTransport({ open, close }, Peer = RTCPeerConnection) {
       }
       await pc.setLocalDescription();
       await gathered();
-      if (stopped) throw Error("連線已取消。");
+      if (stopped) throw Error(uiText("連線已取消。"));
       const result = await encode(pc.localDescription.sdp, tag);
       tag = result.tag;
       return result.code;
     },
     async accept(answer) {
-      if (!tag || pc.signalingState !== "have-local-offer") throw Error("請重新產生邀請碼。");
+      if (!tag || pc.signalingState !== "have-local-offer") throw Error(uiText("請重新產生邀請碼。"));
       const remote = await decode(answer, tag);
       await pc.setRemoteDescription(remote.description);
     },

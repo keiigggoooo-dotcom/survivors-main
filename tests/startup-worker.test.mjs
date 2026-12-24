@@ -11,7 +11,11 @@ test('normal worker installation bounds concurrent downloads and retains all off
  class BrowserRequest extends Request{constructor(input,options){super(new URL(input,self.registration.scope),options);}}
  vm.runInNewContext(source,{self,URL,Request:BrowserRequest,Response,Map,Date,Promise,AbortController,
    caches:{open:async()=>({put:async(file,response)=>stored.set(file,await response.text())})},
-   fetch:async request=>{active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,2));active--;return new Response('code');},
+   fetch:async request=>{
+     assert.equal(request.cache, 'reload');
+     assert.equal(new URL(request.url).search, '', 'unhashed files keep their original URL');
+     active++;max=Math.max(max,active);await new Promise(resolve=>setTimeout(resolve,2));active--;return new Response('code');
+   },
  });
  let installed;handlers.install({waitUntil:promise=>{installed=promise;}});await installed;
  assert.equal(max,4);assert.equal(stored.size,files.length);for(const [file]of files)assert.equal(stored.get(file),'code');
@@ -44,7 +48,9 @@ test('install verifies cached bytes, reloads stale names and seeds the first off
       },
     }) },
     fetch: async request => {
-      const file = new URL(request.url).pathname.slice('/fork/'.length);
+      const url = new URL(request.url);
+      const file = url.pathname.slice('/fork/'.length);
+      assert.equal(url.search, request.cache === 'reload' ? '?v=' + hash : '');
       calls.push([file, request.cache]);
       if (file === unavailable) return new Response('', { status: 503 });
       if (newerManifest && file === files[2]) return new Response('unpublished');
@@ -78,6 +84,47 @@ test('install verifies cached bytes, reloads stale names and seeds the first off
   newerManifest = false;
   stale = true;
   await assert.rejects(install(), /Stale deployment/);
+});
+
+test('a stale CDN response is retried with the file hash and stored under the original URL only after verification', async () => {
+  const { createHash } = await import('node:crypto');
+  const file = 'assets/startup-packs.json', hash = createHash('sha256').update('fresh').digest('hex');
+  const source = (await readFile(new URL('../ro-survivors-frontend-2026-12-02/sw.js', import.meta.url), 'utf8'))
+    .replace("JSON.parse(atob('__PRECACHE__'))", JSON.stringify([[file, 5, hash]]));
+  const scope = 'https://game.test/fork/', original = new URL(file, scope).href;
+  const self = { registration: { scope }, clients: { matchAll: async () => [] },
+    addEventListener(name, handler) { this[name] = handler; } };
+  class BrowserRequest extends Request {
+    constructor(input, options) { super(new URL(input, scope), options); }
+  }
+  const calls = [], writes = [];
+  let retryBody = 'fresh';
+  vm.runInNewContext(source, {
+    self, URL, Request: BrowserRequest, Response, crypto, AbortController,
+    caches: { open: async name => ({
+      put: async (key, response) => writes.push([name, key, await response.text()]),
+    }) },
+    fetch: async request => {
+      calls.push([request.url, request.cache]);
+      // Even a no-cache request to the unversioned CDN URL returns the old HTTP 200.
+      return new Response(request.url === original ? 'stale' : retryBody);
+    },
+  });
+  const install = () => {
+    let pending;
+    self.install({ waitUntil(value) { pending = value; } });
+    return pending;
+  };
+  const attempts = [[original, 'force-cache'], [original + '?v=' + hash, 'reload']];
+  await install();
+  assert.deepEqual(calls, attempts);
+  assert.deepEqual(writes, [['ro-assets-__ASSETS__', file, 'fresh']]);
+
+  calls.length = writes.length = 0;
+  retryBody = 'wrong';
+  await assert.rejects(install(), /Stale deployment: assets\/startup-packs\.json/);
+  assert.deepEqual(calls, attempts);
+  assert.deepEqual(writes, []);
 });
 
 test("map decoder retry bypasses cached HTTP 200 data and refreshes the asset cache", async () => {

@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { BAG_LIMIT } from "../ro-survivors-frontend-2026-12-02/kafra-storage.js";
 
 const repo = new URL("../", import.meta.url);
 const results = new URL("test-results/inventory-skills/", repo);
@@ -83,6 +84,34 @@ window.skillServices = {
     return {levels:Object.fromEntries(inventory.map(it=>[it.uid,it.refine])),
       ore:materials[Ut.phracon]??0, next:materials[Ut.emveretarcon]??0, cards};
   },
+  seedReroll() {
+    Be.lang = "zh-TW";
+    const piece = (uid, itemId, quality=5, extra={}) => ({
+      ...Lh(itemId,ig(itemId,quality)), uid, quality, tier:4, refine:0,
+      affixes:Sh(quality,4,itemId,"swordsman"), ...extra,
+    });
+    const crown = piece("crown",2235,5,{safe:true,refine:10,jewels:["r.firebolt.0","r.bash.0"]});
+    crown.cards[0] = 4115;
+    crown.affixes.pop();
+    crown.affixes.splice(1,0,{stat:"skill",skill:"bash",value:.15});
+    const inventory = [
+      crown, piece("ring",2607,4,{affixes:[{stat:"basic",value:.2}]}),
+      piece("katar",1252),piece("low",1252,4,{tier:3,affixes:[{stat:"basic",value:.15}]}),
+      piece("epic",1105,3),piece("plain",2303,5,{affixes:[]}),
+      piece("unknown",1105,4,{unid:true}),piece("foreign",1105,4,{owner:"other"}),
+    ];
+    Yo({...Pt(),inventory,kafra:400000});
+  },
+  stash:Pt,
+  changeBalance(kafra) { Yo({...Pt(),kafra}); },
+  changePiece() {
+    const stash = Pt();
+    const piece = editGear(stash.inventory,stash.inventory[0],"protect");
+    piece.safe=!piece.safe;
+    Yo(stash);
+  },
+  pool:smithSkillPool,
+  allDamage:()=>[...new Set([...Wt,...za].flatMap(job=>EL(job.id)))],
 };`;
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"], {cwd: repo});
 let browser;
@@ -106,6 +135,10 @@ try {
   const shot = name=>page.screenshot({path:fileURLToPath(new URL(name+".png",results))});
   await page.route("**/build/main-B5fPZH1M.js",route=>route.fulfill({contentType:"text/javascript",body:main+hook}));
   await page.route("https://**/*",route=>route.abort());
+  // The reroll loads with the smith. Keep it unreachable until its own checks below.
+  const rerollFile = "**/standalone-smith-reroll.js";
+  let rerollRequests = 0;
+  await page.route(rerollFile,route=>{rerollRequests++;return route.abort();});
   await page.goto(url,{waitUntil:"domcontentloaded"});
   await page.waitForFunction(()=>window.testInventory&&!document.querySelector("#sp-play").disabled,null,{timeout:90000});
   const tab=page.locator('#charpanel [data-tab="inv"]');
@@ -205,10 +238,12 @@ try {
     await shot("picker");
     await field.press("Escape");
     await page.locator("#cp-back").click();
-    await page.evaluate(()=>window.testInventory(1363));
+    const full = await page.evaluate(()=>window.testInventory(1363));
+    assert.equal(full.count,BAG_LIMIT + 1,"full bag plus the hero's armor");
     await tab.click();
     const total=await pager.locator("option").count();
-    assert.ok(total>20);
+    // Each of the five large skill groups starts on a fresh page, with a partial fifth page.
+    assert.equal(total,25,"only the active inventory appears in skill groups");
     assert.ok((await cellIds()).length<=48);
     await pager.selectOption({index:total-1});
     assert.equal((await groupIds()).at(-1),"");
@@ -413,6 +448,130 @@ try {
     assert.deepEqual(broken.cards,{});
     assert.equal(broken.next,1);
     assert.ok(await auto.isDisabled());
+    await smith.locator("#smith-close").click();
+
+    await page.evaluate(()=>{window.skillServices.seedReroll();window.skillServices.smith();});
+    const rollMode = smith.locator('[data-mode="reroll"]');
+    const readStash = () => page.evaluate(()=>window.skillServices.stash());
+    assert.ok(rerollRequests > 0,"opening the smith fetches the reroll");
+    await rollMode.click();
+    await smith.locator(".ref-result.fail").filter({hasText:/載入失敗/}).waitFor();
+    assert.ok(await auto.isVisible(),"a failed download leaves refining usable");
+    assert.equal(await rollMode.getAttribute("aria-pressed"),"false");
+    await page.unroute(rerollFile);
+    await rollMode.click();
+    await smith.locator('[data-mode="reroll"][aria-pressed="true"]').waitFor();
+    assert.ok(await auto.isHidden() && await target.isHidden());
+    await smith.locator("#smith-mine").uncheck();
+    assert.deepEqual((await smith.locator("#smith-list .cand").evaluateAll(rows=>rows.map(r=>r.dataset.uid))).sort(),
+      ["crown","katar","low","ring"],"include unrefinable accessories, exclude foreign, plain and unidentified gear");
+    const pool = await page.evaluate(()=>{
+      const {pool,allDamage} = window.skillServices;
+      return {crown:pool(2235,4), all:allDamage(), low:pool(2235,3), axe:pool(1304,4),
+        sword:pool(1104,4), shield:pool(2104,4), katar:pool(1252,4)};
+    });
+    assert.deepEqual([...pool.crown].sort(),pool.all.sort(),"all eligible jobs, shared skills counted once");
+    assert.ok(pool.axe.includes("axe_tornado") && pool.axe.includes("mammonite") && !pool.axe.includes("firebolt"));
+    assert.ok(!pool.sword.includes("axe_tornado") && !pool.low.includes("axe_tornado"));
+    assert.ok(pool.katar.includes("sonic_blow") && !pool.shield.includes("sonic_blow"));
+    await select("low");
+    assert.ok(await go.isDisabled(),"never charge for a basic-only pool");
+    await select("katar");
+    assert.equal(await smith.locator(".smith-pool div span").count(),pool.katar.length+1);
+    await choose(smith,"狂擊");
+    await select("crown");
+    assert.doesNotMatch(await bonus("crown").innerText(), /火箭術/, "do not include rubies in the target affix");
+    assert.equal(await smith.locator(".smith-pool div span").count(),pool.crown.length+1);
+    await shot("smith-reroll-phone");
+    const before = await readStash();
+    await go.click();
+    assert.match(await page.locator("#npc-text").innerText(),/100,000 卡普拉點數/);
+    await page.locator("#npc-options button:first-of-type").click();
+    assert.deepEqual(await readStash(),before);
+
+    const keep = page.getByRole("button",{name:"保留原詞綴",exact:true});
+    const apply = page.getByRole("button",{name:"使用新詞綴",exact:true});
+    const comparison = page.locator("#npc-text .smith-choice");
+    await go.click();
+    await confirm.click();
+    before.kafra-=100000;
+    assert.deepEqual(await readStash(),before,"the roll is paid before display and the original is still equipped");
+    assert.match(await page.locator(".smith-paid").innerText(),/已扣除 100,000/);
+    await keep.click();
+    assert.deepEqual(await readStash(),before,"keeping the original never refunds or charges again");
+    assert.match(await smith.locator(".ref-result").innerText(),/保留原詞綴.*狂擊/);
+    await go.click();
+    await confirm.click();
+    await comparison.waitFor();
+    await page.keyboard.press("Escape");
+    assert.ok(await comparison.isHidden() && await smith.isVisible());
+    before.kafra-=100000;
+    assert.deepEqual(await readStash(),before,"dismissing the result keeps the paid original");
+
+    // A swordsman can roll a blacksmith skill, even while filtering by Bash.
+    await go.click();
+    await confirm.evaluate(button=>{
+      const skills=window.skillServices.pool(2235,4), random=Math.random;
+      const values=[(skills.indexOf("axe_tornado")+.5)/(skills.length+1),.9];
+      try {Math.random=()=>values.shift()??.5;button.click();button.click();}
+      finally {Math.random=random;}
+    });
+    before.kafra-=100000;
+    assert.deepEqual(await readStash(),before,"a second click must not charge again or skip the choice");
+    assert.match(await comparison.innerText(),/狂擊 \+25.5%[\s\S]*旋風斧 \+32.3%/);
+    await page.waitForFunction(()=>!document.querySelector("#npc-options button.primary").disabled);
+    await page.screenshot({path:fileURLToPath(new URL("smith-choice-phone.png",results)),animations:"disabled"});
+    await apply.evaluate(button=>{button.click();button.click();});
+    before.inventory[0].affixes[1]={stat:"skill",skill:"axe_tornado",value:.19};
+    assert.deepEqual(await readStash(),before,"use the exact preview, charge once and preserve all other fields");
+    assert.match(await smith.locator(".ref-result").innerText(),/狂擊.*→.*旋風斧/);
+    assert.match(await bonus("crown").innerText(),/旋風斧/);
+    await page.setViewportSize({width:1100,height:800});
+    await shot("smith-reroll");
+    await select("ring");
+    await go.click();
+    await confirm.evaluate(button=>{
+      const random=Math.random;
+      try {Math.random=()=>0;button.click();} finally {Math.random=random;}
+    });
+    assert.equal((await readStash()).kafra,0);
+    await page.waitForFunction(()=>!document.querySelector("#npc-options button.primary").disabled);
+    await page.screenshot({path:fileURLToPath(new URL("smith-choice.png",results)),animations:"disabled"});
+    await page.evaluate(()=>window.skillServices.changePiece());
+    await apply.click();
+    before.inventory[0].safe=false;
+    before.inventory[1].affixes[0]={stat:"skill",skill:pool.crown[0],value:.1};
+    before.kafra=0;
+    assert.deepEqual(await readStash(),before,"a legendary basic attack can be replaced without losing other edits");
+    assert.ok(await go.isDisabled());
+    assert.match(await smith.locator(".ref-warn").innerText(),/100,000/);
+
+    await page.evaluate(()=>window.skillServices.changeBalance(100000));
+    await select("crown");
+    await go.click();
+    await page.evaluate(()=>window.skillServices.changeBalance(99999));
+    await confirm.click();
+    before.kafra=99999;
+    assert.deepEqual(await readStash(),before,"recheck balance after confirmation");
+    await page.evaluate(()=>window.skillServices.changeBalance(100000));
+    await select("crown");
+    await go.click();
+    await page.evaluate(()=>window.skillServices.changePiece());
+    await confirm.click();
+    before.kafra=100000;
+    before.inventory[0].safe=true;
+    assert.deepEqual(await readStash(),before,"a stale target must not be charged or overwritten");
+    await go.click();
+    await confirm.click();
+    await page.evaluate(()=>window.skillServices.changePiece());
+    await apply.click();
+    before.inventory[0].safe=false;
+    before.kafra=0;
+    assert.deepEqual(await readStash(),before,"never overwrite an item modified after a paid roll");
+    await smith.locator('[data-mode="refine"]').click();
+    assert.ok(await auto.isVisible());
+    assert.match(await bonus("crown").innerText(),/火箭術/,"regular refinement still displays socket bonuses");
+    await smith.locator("#smith-close").click();
     assert.equal(errors.length,0);
     console.log("Inventory skill checks passed", {mine,largePages:total});
   } catch(e) {

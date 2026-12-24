@@ -33,13 +33,13 @@ export async function verifyExtensions(browser, url, index) {
     window.extensionTest = {
       menuReady() {
         const media = re.entryMedia;
-        return media?.portraitImage("maya") && media.portraitImage("maya_pet") &&
-          media.thumbnail("assets/items/9009.png").startsWith("data:") &&
+        return media?.portraitImage("phreeoni") && media.portraitImage("phreeoni_pet") &&
+          media.thumbnail("assets/items/9151.png").startsWith("data:") &&
           Object.values(re.manifest.cards).every(c => media.thumbnail("assets/" + c.image).startsWith("data:"));
       },
       openNest() {
         openSpecialDungeons("mod-test");
-        document.querySelector('#sd-list [data-stage="ant_nest"]').click();
+        document.querySelector('#sd-list [data-stage="shared_boss"]').click();
       },
       async special() {
         const images = [...document.querySelectorAll("#sd-list img, #sd-detail img")];
@@ -48,7 +48,7 @@ export async function verifyExtensions(browser, url, index) {
           portraits: images.every(image => image.currentSrc.startsWith("data:") && image.naturalWidth > 1),
           banner: document.querySelector("#sd-detail .stg-banner").style.getPropertyValue("--art").includes("data:image/webp"),
           rewards: [...document.querySelectorAll("#sd-detail [data-prize] img")].map(image => image.naturalWidth),
-          cardArt: Ca(4146),
+          cardArt: Ca(4121),
         };
       },
       expedition() {
@@ -102,7 +102,7 @@ export async function verifyExtensions(browser, url, index) {
     const menu = [index.media.portraits, index.media.rewards, ...index.media.morePortraits, index.media.items, index.media.banners, ...index.media.cards];
     const menuRequests = () => requests.filter(path => menu.some(pack => path.endsWith(pack.file)));
     assert.deepEqual(menuRequests(), [], "the title should not start the plaza downloads");
-    const stageArtwork = () => requests.filter(p => /\/stages\/(ant_hell|prontera)\.jpg$/.test(p));
+    const stageArtwork = () => requests.filter(p => /\/stages\/(ant_hell|sograt_desert|prontera)\.jpg$/.test(p));
     const titleArtwork = [new URL("assets/stages/prontera.jpg", url).pathname];
     assert.deepEqual(stageArtwork(), titleArtwork, "load the field once for the title");
     assert.ok(!requests.some(p => p.endsWith("/splash/geffen.jpg")), "the old tower effect must not fetch a second scene");
@@ -116,11 +116,11 @@ export async function verifyExtensions(browser, url, index) {
     await page.waitForFunction(() => extensionTest.menuReady());
     assert.deepEqual(menuRequests().sort(),menu.map(pack=>"/assets/"+pack.file).sort());
     const special = await page.evaluate(() => extensionTest.special());
-    assert.ok(special.portraits, "Maya and all Ant Hell portraits should already be available");
-    assert.ok(special.banner, "Ant Hell should display a compact menu background");
-    assert.deepEqual(special.rewards,[24,24,24,24,96]);
-    assert.ok(special.cardArt.endsWith("cards/4146.png"), "full-resolution art stays available");
-    assert.ok(!requests.some(path=>/\/(?:cards\/4146|items\/(?:9009|2234|2235|2615))\.png$/.test(path)));
+    assert.ok(special.portraits, "Phreeoni and all Sograt portraits should already be available");
+    assert.ok(special.banner, "Sograt Desert should display a compact menu background");
+    assert.deepEqual(special.rewards,[24,24,24,24,24,24,96]);
+    assert.ok(special.cardArt.endsWith("cards/4121.png"), "full-resolution art stays available");
+    assert.ok(!requests.some(path=>/\/(?:cards\/4121|items\/(?:9151|2288|2248|2615|2604|1219))\.png$/.test(path)));
     await page.evaluate(() => extensionTest.expedition());
     // The previous plaza prefetch timer fired at four seconds.
     await page.waitForTimeout(4200);

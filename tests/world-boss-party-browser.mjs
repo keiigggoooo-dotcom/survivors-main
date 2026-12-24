@@ -17,6 +17,7 @@ import {createWorldBoss} from "../server/world-boss.mjs";
 import {createTownChatRelay} from "../server/town-chat-relay.mjs";
 import {createChatIdentity} from "../ro-survivors-frontend-2026-12-02/standalone-town-chat-protocol.js";
 import {townRealtimeFixture} from "./fixtures/town-realtime.mjs";
+import {observeMvpCues} from "./fixtures/mvp-cues.mjs";
 
 const root=new URL("../",import.meta.url),results=new URL("../test-results/world-boss-party/",import.meta.url);
 await mkdir(results,{recursive:true});
@@ -36,7 +37,7 @@ boss.report=(request,at)=>{
     samples.push({name:request.name,points:request.points,damage:request.rawDamage});
   return reply;
 };
-const battle=createPartyServer({worldBoss:boss}),battleURL=await battle.listen();
+const battle=createPartyServer({worldBoss:boss,battleEntry:{sitekey:"local-test",verify:async proof=>proof==="verified"}}),battleURL=await battle.listen();
 const server=spawn("python3",["serve_local.py","--no-browser","--port","0","--party-server",battleURL+"/"],{cwd:fileURLToPath(root)});
 const url=await new Promise((resolve,reject)=>{
   let output="";const timer=setTimeout(()=>reject(Error("Local game did not start")),10000);
@@ -50,14 +51,15 @@ const chatRelay=await createTownChatRelay({config:town,identity:relayIdentity,he
 const hook=`
 window.__wbParty={
  world:()=>W,run:()=>currentWorldBossRun(),speed:()=>qc,setSpeed:oW,
- ownMaya(){ww({pets:{maya:{intimacy:925,name:"小后"}}});},
- cards(){return Pt().cards[4146]??0;},
- rewards(){return {pet:Bc().pets.maya,gear:st(Ht.id).inventory.filter(item=>item.src==="maya")};},
+ watchMvp(){this.mvp=(${observeMvpCues})(W,H);},
+ ownMaya(){ww({pets:{phreeoni:{intimacy:925,name:"小后"}}});},
+ cards(){return Pt().cards[4121]??0;},
+ rewards(){return {pet:Bc().pets.phreeoni,gear:st(Ht.id).inventory.filter(item=>item.src==="phreeoni")};},
  make(name,job){const c={...OI(job),id:crypto.randomUUID(),name,slot:0,job,look:{gender:'f',hair:1,hairColor:0,cloth:0},record:II(),createdAt:Date.now(),level:50,jobLevel:50};io(c);window.dispatchEvent(new Event('ro-local-save-imported'));return c.id;},
  talk(id){const npc=ce?.npcs?.find(n=>n.id===id);if(!npc)return false;npc.onTalk();return true;},
  // Fixture players take no hits, so nobody falls and ends the run early.
  guard(){W.autoPick=true;W.autoChest=true;W.hurtPlayer=()=>{};},
- maya:()=>W?.bosses?.find(b=>b.def.id==="maya"&&!b.removed)??null,
+ maya:()=>W?.bosses?.find(b=>b.def.id==="phreeoni"&&!b.removed)??null,
 };`;
 const report={errors:[]};let browser;
 async function person(name){
@@ -65,6 +67,20 @@ async function person(name){
   await context.grantPermissions(["local-network-access"]);
   // These assertions check the Traditional Chinese announcements, independent of the browser locale.
   await context.addInitScript(() => localStorage.setItem("ro-survivors:settings", JSON.stringify({ lang: "zh-TW", muted: true })));
+  // Two guests on the same connection with matching device traits. Only the
+  // verification provider is stubbed. Use the real admission dialog and HTTP.
+  await context.addInitScript(()=>{
+    window.verified=0;
+    window.turnstile={
+      render(target,options){
+        if(options.sitekey!=="local-test"||options.action!=="battle_entry"||!target.closest("dialog[open]"))throw Error("Unexpected widget");
+        window.verified++;
+        options.callback("verified");
+        return "test";
+      },
+      remove(){},
+    };
+  });
   const page=await context.newPage();
   page.on("pageerror",error=>{report.errors.push(error.message);console.error(name,error.stack);});
   await page.route("**/build/main-B5fPZH1M.js",r=>r.fulfill({contentType:"text/javascript",body:main+hook}));
@@ -86,7 +102,7 @@ async function openPartyUI(person){if(!await person.page.locator(".standalone-pa
 // Talks to the Special Dungeon NPC, picks Ant Hell and sets the target directly.
 async function enterWorldBoss(person){
   await person.page.evaluate(()=>window.__wbParty.talk("event"));
-  await person.page.locator('#sd-list .stg-card[data-stage="ant_nest"]').click();
+  await person.page.locator('#sd-list .stg-card[data-stage="sograt_desert"]').click();
   await person.page.locator("#sd-detail .wb-head").waitFor({timeout:15000});
   const note=await person.page.locator('#sd-detail [data-out="nest"]').textContent();
   assert.equal(await person.page.locator("[data-nest]").count(),0);
@@ -102,10 +118,10 @@ try{
   for(const p of [leader,member])await enterTown(p);
   // The south gate subscribes to the world boss stream: the ticker shows the open
   // event, and a phase change by other players arrives as a chat line at once.
-  for(const p of [leader,member])await p.page.locator("#town-wb-ticker:not([hidden])").filter({hasText:"副本王：蟻后出現中"}).waitFor({timeout:20000});
+  for(const p of [leader,member])await p.page.locator("#town-wb-ticker:not([hidden])").filter({hasText:"副本王：皮里恩出現中"}).waitFor({timeout:20000});
   report.ticker=await member.page.locator("#town-wb-ticker").textContent();
   for(let i=0;i<7;i++)boss.report({key:`anon:outside-${String(i).padStart(14,"0")}`,name:`外部${i}`,job:"wizard",run:`run-outside-${i}`,seq:1,points:1000});
-  for(const p of [leader,member])await p.page.waitForFunction(()=>document.body.innerText.includes("全服蟻后進入產卵期"),null,{timeout:10000});
+  for(const p of [leader,member])await p.page.waitForFunction(()=>document.body.innerText.includes("全服皮里恩餓了"),null,{timeout:10000});
   await member.page.locator("#town-wb-ticker").filter({hasText:/ 6\d%/}).waitFor({timeout:12000});
   report.tickerAfter=await member.page.locator("#town-wb-ticker").textContent();
   await member.page.screenshot({path:fileURLToPath(new URL("south-gate-ticker.png",results))});
@@ -128,20 +144,18 @@ try{
   report.leaderNote=await enterWorldBoss(leader);
   assert.match(report.leaderNote,/由隊長設定隊伍目標/);
   for(const p of [leader,member]){
-    await p.page.waitForFunction(()=>document.querySelector('.standalone-party .party-trip-text')?.textContent.includes("副本王：蟻后"),null,{timeout:15000});
+    await p.page.waitForFunction(()=>document.querySelector('.standalone-party .party-trip-text')?.textContent.includes("副本王：皮里恩"),null,{timeout:15000});
   }
   report.trip=await member.page.locator('.standalone-party .party-trip-text').textContent();
   assert.match(report.trip,/2 倍速.*一場 15 分鐘/);
   async function startHunt(){
-    for(const p of [leader,member]){
-      if(!await p.page.locator('[data-party-action="ready"]').isVisible())await openPartyUI(p);
-      await p.page.locator('[data-party-action="ready"]').click();
-    }
+    await openPartyUI(leader);await openPartyUI(member);
+    await member.page.locator('[data-party-action="ready"]').click();
     try{await leader.page.waitForFunction(()=>!document.querySelector('[data-party-action="start"]')?.disabled,null,{timeout:15000});}
     catch(error){report.partyDebug=await Promise.all([leader,member].map(p=>p.page.evaluate(()=>({text:document.querySelector(".standalone-party")?.innerText,buttons:[...document.querySelectorAll("[data-party-action]")].map(b=>`${b.dataset.partyAction}:${b.disabled}`)}))));throw error;}
     await leader.page.locator('[data-party-action="start"]').click();
     for(const p of [leader,member]){
-      await p.page.waitForFunction(()=>{const w=window.__wbParty.world();return w?.coop?.started&&w.stageId==="ant_nest";},null,{timeout:90000});
+      await p.page.waitForFunction(()=>{const w=window.__wbParty.world();return w?.coop?.started&&w.stageId==="sograt_desert";},null,{timeout:90000});
       await run(p,async()=>{const w=window.__wbParty.world();await w.world3d.whenReady();window.__wbParty.guard();});
     }
     const hostFirst=await run(leader,()=>window.__wbParty.world().coop.isHost);
@@ -153,13 +167,25 @@ try{
       window.__wbParty.setSpeed(3);
       return{world:o.world,start:w.script.start,bossAt:w.script.bosses[0].t,standard:[o.count,o.hp,o.damage,o.speed,o.events].every(v=>v===1),
         speeds:[initial,afterSlow,window.__wbParty.speed(),o.pace],speedButton:!!document.querySelector('[data-battle-control="speed"]')};})));
-    for(const layout of report.layout)assert.deepEqual(layout,{world:1,start:[150,136],bossAt:0,standard:true,speeds:[2,2,2,2],speedButton:false},"world layout on both: "+JSON.stringify(report.layout));
+    for(const layout of report.layout)assert.deepEqual(layout,{world:1,start:[86,107],bossAt:0,standard:true,speeds:[2,2,2,2],speedButton:false},"world layout on both: "+JSON.stringify(report.layout));
 
     // No warm-up or test clock jump. Each replica receives the opening boss.
     for(const p of [host,mate])await p.page.waitForFunction(()=>!!window.__wbParty.maya()&&!!window.__wbParty.run()&&!!document.querySelector("#wb-hud"),null,{timeout:20000});
     return [host,mate];
   }
   const [host,mate]=await startHunt();
+  assert.equal(await leader.page.evaluate(()=>window.verified),1);
+  assert.equal(await member.page.evaluate(()=>window.verified),0);
+  // A second tab shares the signed installation code and cannot take a seat.
+  const duplicate=await leader.context.newPage();
+  const checkURL=new URL("battle-test.html",url).href;
+  await duplicate.route(checkURL,r=>r.fulfill({contentType:"text/html",body:"<!doctype html>"}));
+  await duplicate.goto(checkURL);
+  assert.equal(await duplicate.evaluate(async base=>{
+    const {enterBattle}=await import("./standalone-battle-entry.js");
+    return enterBattle(base,"dungeon",{}).then(()=>"allowed",error=>error.message);
+  },battleURL+"/world-boss"),"battle_device");
+  await duplicate.close();
   for(const p of [host,mate]){
     const left=await run(p,()=>window.__wbParty.run().left());
     assert.ok(left>870&&left<=900,"Both players start with fifteen minutes after Maya arrives: "+left);
@@ -167,9 +193,9 @@ try{
   report.copies=await Promise.all([host,mate].map(p=>run(p,()=>{const m=window.__wbParty.maya();return{floor:m.hpFloor,scale:m.def.scale,maxHp:Math.round(m.maxHp)};})));
   for(const copy of report.copies)assert.equal(copy.floor,1,"every copy keeps her alive: "+JSON.stringify(report.copies));
 
-  // Each player's own damage: the host takes 30% of her bar, the member 20%.
-  await run(host,()=>{const m=window.__wbParty.maya();m.hp-=m.maxHp*.3;});
-  await run(mate,()=>{const m=window.__wbParty.maya();m.hp-=m.maxHp*.2;});
+  // Each player's own damage: the host takes 300 points off his bar of 2000, the member 200.
+  await run(host,()=>{const m=window.__wbParty.maya();m.hp-=m.maxHp*.15;});
+  await run(mate,()=>{const m=window.__wbParty.maya();m.hp-=m.maxHp*.1;});
   const name={[host.name]:"host",[mate.name]:"mate"};
   const points=()=>Object.fromEntries((boss.view().event.top??[]).map(row=>[name[row.name],row.points]));
   for(let i=0;i<80&&!(points().host>=290&&points().mate>=190);i++)await new Promise(r=>setTimeout(r,250));
@@ -180,7 +206,7 @@ try{
   // each of the two gets half of the burrow bonus.
   const before=await Promise.all([host,mate].map(p=>run(p,()=>window.__wbParty.run().earned)));
   // Emptying it is also the host's own damage: what was left of her bar.
-  const rest=await run(host,()=>{const m=window.__wbParty.maya();return (m.hp-1)/m.maxHp*1000;});
+  const rest=await run(host,()=>{const m=window.__wbParty.maya();return (m.hp-1)/m.maxHp*2000;});
   await run(host,()=>{const m=window.__wbParty.maya();m.hp=0;});
   await mate.page.waitForFunction(()=>{const m=window.__wbParty.maya();return m&&m.hp>m.maxHp*.9;},null,{timeout:15000});
   await new Promise(r=>setTimeout(r,500));
@@ -203,9 +229,9 @@ try{
     const first=samples.filter(row=>row.name===p.name);
     const damage=first.reduce((sum,row)=>sum+row.damage,0);
     const rawShare=damage/report.copies[0].maxHp;
-    assert.ok(Math.abs(rawShare - (p === host ? .8 : .2)) < .02, "each client reports only their own HP damage");
+    assert.ok(Math.abs(rawShare - (p === host ? .9 : .1)) < .02, "each client reports only their own HP damage");
     const points=first.reduce((sum,row)=>sum+row.points,0);
-    assert.ok(Math.abs(points-rawShare*1000-100)<.01,"each member's half bonus adds points but no damage");
+    assert.ok(Math.abs(points-rawShare*2000-100)<.01,"each member's half bonus adds points but no damage");
   }
   await mate.page.screenshot({path:fileURLToPath(new URL("member-result.png",results))});
 
@@ -222,6 +248,7 @@ try{
   }
   await run(leader,()=>window.__wbParty.ownMaya());
   const [finalHost,finalMate]=await startHunt();
+  for(const p of [finalHost,finalMate])await run(p,()=>window.__wbParty.watchMvp());
   // Bind returning players before the next full reporting interval.
   for(const p of [leader,member])await run(p,()=>window.__wbParty.run().flush());
   shift+=2000;
@@ -237,7 +264,7 @@ try{
   // Leave the member's winning points unsent until the host reaches 15:00.
   await run(finalMate,async()=>{const r=window.__wbParty.run();await r.flush();r.add(500);});
   await run(finalHost,()=>{const w=window.__wbParty.world();w.time+=window.__wbParty.run().left();});
-  const victory="全服已擊敗蟻后！ 最後一擊: "+finalMate.name+"，獲得[蟻后卡片]";
+  const victory="全服已擊敗皮里恩！ 最後一擊: "+finalMate.name+"，獲得[皮里恩卡片]";
   for(const p of [leader,member]){
     await p.page.locator("#wb-hud .wb-feed").filter({hasText:victory}).waitFor({timeout:12000});
     assert.equal(await run(p,()=>window.__wbParty.cards()),0);
@@ -256,6 +283,8 @@ try{
     assert.equal(stats[0].rawDamage,submitted.reduce((sum,row)=>sum+row.damage,0));
     await p.page.locator('#wb-result [data-reward="participation"]').waitFor({timeout:35000});
     assert.equal(await p.page.locator('#wb-result [data-reward="last-hit"]').count(),p===finalMate?1:0);
+    const expected=p===finalMate?1:0;
+    assert.deepEqual(await run(p,()=>window.__wbParty.mvp),{badges:expected,sounds:expected},p.name);
     const rank=boss.view().event.top.findIndex(row=>row.name===p.name)+1;
     assert.ok(rank===1||rank===2);
     const prize=await run(p,()=>window.__wbParty.run().rankReward);
@@ -269,7 +298,7 @@ try{
   const [owner,first]=report.rewards;
   assert.deepEqual(owner.pet,{name:"小后",intimacy:925});
   assert.equal(owner.gear.length,2);
-  assert.ok([2234,2235,2615].includes(owner.gear[0].itemId));
+  assert.ok([2288,2248,2615,2604,1219].includes(owner.gear[0].itemId));
   assert.equal(owner.gear[0].tier,4);
   assert.equal(first.pet?.intimacy,250);
   assert.equal(first.gear.length,1);

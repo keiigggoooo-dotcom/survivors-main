@@ -94,7 +94,7 @@ export class WasmGrid {
     this.api = api;
     this.capacity = api.capacity();
     const ptr = api.bodies(), length = (this.capacity + 1) * STRIDE;
-    if (!ptr || this.capacity <= 0 || this.capacity > 4096) throw Error("Invalid collision buffer");
+    if (!ptr || this.capacity <= 0 || this.capacity > 8192) throw Error("Invalid collision buffer");
     this.values = new Float64Array(api.memory.buffer, ptr, length);
     this.words = new Uint32Array(api.memory.buffer, ptr, length * 2);
     this.input = new Float64Array(0);

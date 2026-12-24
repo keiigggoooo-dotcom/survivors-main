@@ -21,7 +21,11 @@ test('both compressed phases preserve original files and stay within transfer bu
   // the plaza's Santa) raised the startup budget from 550 000 to 556 000 bytes, and the
   // Glast Heim Underprison's six native residents to 562 000 and its six cards to 563 000.
   // Abyss Lake's nine dragons, each with eight directions, and their nine cards take it to 573 000.
-  for (const [phase, budget] of [['startup', 573000], ['battle', 1200000]]) {
+  // The seven residents of Sphinx Dungeon B5 and their cards raise it to 588 000,
+  // those of the Turtle Palace to 605 000, Phreeoni's desert with his pet to 612 000, and the Ice Dungeon to 620 000.
+  // The Nameless Island Abbey's eight residents and eight cards take it to 635 000,
+  // and the New Year Festival's twelve monsters, shrine maiden and four companions to 651 000.
+  for (const [phase, budget] of [['startup', 651000], ['battle', 1200000]]) {
     const actual = new Map();
     let total = 0;
     for (const pack of index[phase].packs) {

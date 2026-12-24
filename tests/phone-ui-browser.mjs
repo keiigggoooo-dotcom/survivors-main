@@ -29,6 +29,8 @@ window.phoneFixture = {
   addDetails() {
     W.runItems.slots.set("potion",{item:"p_hp",quality:1,vals:[.15]});
     W.addBuff("slow",.1,20,"bash");
+    W.stats.ext.xmasHowl = 1;
+    W.xmasHowlReadyAt = W.time + 60;
     yt.update();
   },
   populate() {
@@ -175,7 +177,7 @@ try {
     else assert.equal(await classic.evaluate(()=>window.phoneFixture.sameTitle()),true);
     await classic.evaluate(()=>window.phoneFixture.populate());
     await classic.locator("#slots .selected canvas[data-pose]").waitFor();
-    assert.equal(await classic.locator("#slots .slot:visible").count(),15);
+    assert.equal(await classic.locator("#slots .slot:visible").count(),20);
     assert.equal(await classic.locator("#save-export").isVisible(),true);
     assert.equal(await classic.locator("#sp-top #news-btn").isVisible(),true);
     assert.equal(await classic.locator(".phone-toolbar").count(),0);
@@ -277,7 +279,7 @@ try {
     await shot(name);
     if (name==="manage") {
       await tap(control);
-      assert.equal(await page.locator("#slots .slot:visible").count(),15);
+      assert.equal(await page.locator("#slots .slot:visible").count(),20);
       await tap("#btn-move");
     } else if (name==="save") {
       await tap(control);
@@ -395,7 +397,23 @@ try {
   }
   await checkToggle(empty,page.locator(".phone-hint"));
   await page.evaluate(()=>window.phoneFixture.addDetails());
-  for (const slot of [skill,potion,buff]) await checkToggle(slot);
+  const card='[data-card-cooldown="4324"]', cardToggle="#card-cooldowns-toggle";
+  for (const slot of [skill,potion,buff,card]) await checkToggle(slot);
+  const buffBefore = await bounds(buff);
+  for (const selector of [card, cardToggle]) {
+    const box = await bounds(selector);
+    assert.deepEqual([box.width, box.height], [buffBefore.width, buffBefore.height], selector+" matches the phone buff icons");
+  }
+  await tap(card);
+  await tap(cardToggle);
+  assert.equal(await tip.isVisible(),false);
+  assert.equal(await page.locator(card).isVisible(),false);
+  assert.ok(await page.locator(buff).isVisible());
+  const buffAfter = await bounds(buff);
+  assert.ok(buffAfter.x < buffBefore.x || buffAfter.y < buffBefore.y, "Buffs fill the space left by cards");
+  await checkToggle(buff);
+  await tap(cardToggle);
+  assert.ok(await page.locator(card).isVisible());
   await tap(skill);
   const skillText=await tip.innerText();
   await page.waitForTimeout(1100);

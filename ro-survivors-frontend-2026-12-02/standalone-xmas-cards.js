@@ -49,7 +49,7 @@ export function registerXmasCards(define, { vit, agi, str, armor, flee, crit, sp
     extra("xmasChillChance", chance => text(
       `${percent(chance)} de probabilidad al golpear de enfriar al objetivo ${MARIN_CHILL.seconds} s: se mueve a la mitad de velocidad (jefes, ${MARIN_CHILL.seconds / 2} s).`,
       `${percent(chance)} chance on hit to chill the target for ${MARIN_CHILL.seconds}s, halving its movement speed (bosses: ${MARIN_CHILL.seconds / 2}s).`,
-      `攻擊命中時有 ${percent(chance)} 機率使目標冰冷 ${MARIN_CHILL.seconds} 秒，移動速度減半（首領 ${MARIN_CHILL.seconds / 2} 秒）。`,
+      `攻擊命中時有 ${percent(chance)} 機率使目標冰冷 ${MARIN_CHILL.seconds} 秒，移動速度減半（頭目 ${MARIN_CHILL.seconds / 2} 秒）。`,
       `${percent(chance)} de chance ao acertar de congelar levemente o alvo por ${MARIN_CHILL.seconds} s, reduzindo a velocidade pela metade (chefes: ${MARIN_CHILL.seconds / 2} s).`,
       `攻撃命中時、${percent(chance)}の確率で対象を${MARIN_CHILL.seconds}秒間冷やし、移動速度を半減（ボスは${MARIN_CHILL.seconds / 2}秒）。`
     ))(MARIN_CHILL.chance),
@@ -87,7 +87,7 @@ export function registerXmasCards(define, { vit, agi, str, armor, flee, crit, sp
     vit(2), extra("xmasIceGuard", chance => text(
       `${percent(chance)} de probabilidad al recibir un ataque cuerpo a cuerpo de congelar al atacante ${ICE_TITAN_GUARD.seconds} s. Los jefes son inmunes.`,
       `${percent(chance)} chance when hit in melee to freeze the attacker for ${ICE_TITAN_GUARD.seconds}s. Bosses are immune.`,
-      `受到近戰攻擊時有 ${percent(chance)} 機率使攻擊者凍結 ${ICE_TITAN_GUARD.seconds} 秒。首領免疫。`,
+      `受到近戰攻擊時有 ${percent(chance)} 機率使攻擊者凍結 ${ICE_TITAN_GUARD.seconds} 秒。頭目免疫。`,
       `${percent(chance)} de chance ao sofrer um ataque corpo a corpo de congelar o atacante por ${ICE_TITAN_GUARD.seconds} s. Chefes são imunes.`,
       `近接攻撃を受けた時、${percent(chance)}の確率で攻撃者を${ICE_TITAN_GUARD.seconds}秒間凍結。ボスは無効。`
     ))(ICE_TITAN_GUARD.chance),
@@ -106,7 +106,7 @@ export function registerXmasCards(define, { vit, agi, str, armor, flee, crit, sp
     agi(2), extra("xmasSnowball", chance => text(
       `${percent(chance)} de probabilidad al golpear de pegar una bola de nieve que ralentiza al objetivo ${GOBLIN_SNOWBALL.seconds} s (jefes, ${GOBLIN_SNOWBALL.seconds / 2} s).`,
       `${percent(chance)} chance on hit to stick a snowball that slows the target for ${GOBLIN_SNOWBALL.seconds}s (bosses: ${GOBLIN_SNOWBALL.seconds / 2}s).`,
-      `攻擊命中時有 ${percent(chance)} 機率黏上雪球，使目標減速 ${GOBLIN_SNOWBALL.seconds} 秒（首領 ${GOBLIN_SNOWBALL.seconds / 2} 秒）。`,
+      `攻擊命中時有 ${percent(chance)} 機率黏上雪球，使目標減速 ${GOBLIN_SNOWBALL.seconds} 秒（頭目 ${GOBLIN_SNOWBALL.seconds / 2} 秒）。`,
       `${percent(chance)} de chance ao acertar de grudar uma bola de neve que deixa o alvo lento por ${GOBLIN_SNOWBALL.seconds} s (chefes: ${GOBLIN_SNOWBALL.seconds / 2} s).`,
       `攻撃命中時、${percent(chance)}の確率で雪玉をくっつけ、対象を${GOBLIN_SNOWBALL.seconds}秒間減速（ボスは${GOBLIN_SNOWBALL.seconds / 2}秒）。`
     ))(GOBLIN_SNOWBALL.chance),
@@ -122,20 +122,20 @@ export function registerXmasCards(define, { vit, agi, str, armor, flee, crit, sp
   ]);
   define(4318, "knight_of_windstorm", "weapon", [
     damage(STORM_GUST.damage), extra("xmasStormGust", chance => text(
-      `<strong>Al golpear</strong>, ${percent(chance)} de probabilidad de lanzar Tormenta de nieve en el objetivo: inflige 3 veces tu mayor valor entre ATK y MATK a los enemigos a ${STORM_GUST.radius} y congela ${STORM_GUST.freeze} s a los monstruos normales y de élite.\nRecarga de ${STORM_GUST.cooldown} s. Solo se aplica una carta por personaje.`,
-      `<strong>On hit</strong>, ${percent(chance)} chance to cast Storm Gust on the target: deals 3× the higher of ATK and MATK to enemies within ${STORM_GUST.radius} and freezes normal and elite monsters for ${STORM_GUST.freeze}s.\n${STORM_GUST.cooldown}-second cooldown. Only one copy counts per character.`,
-      `<strong>攻擊命中時</strong>有 ${percent(chance)} 機率在目標處施放暴風雪：對半徑 ${STORM_GUST.radius} 內的敵人造成 ATK 或 MATK 較高者 ×3 的傷害，並凍結一般及菁英怪物 ${STORM_GUST.freeze} 秒。\n冷卻 ${STORM_GUST.cooldown} 秒。同名卡片只計一次。`,
-      `<strong>Ao acertar</strong>, ${percent(chance)} de chance de lançar Nevasca no alvo: causa 3× o maior entre ATK e MATK aos inimigos a até ${STORM_GUST.radius} e congela monstros normais e de elite por ${STORM_GUST.freeze} s.\nRecarga de ${STORM_GUST.cooldown} s. Apenas uma carta por personagem.`,
-      `<strong>攻撃命中時</strong>、${percent(chance)}の確率で対象にストームガストを発動：半径${STORM_GUST.radius}内の敵にATKとMATKの高い方の3倍のダメージを与え、一般・エリートモンスターを${STORM_GUST.freeze}秒間凍結。\n再使用まで${STORM_GUST.cooldown}秒。同名カードは1枚のみ有効。`
+      `<strong>Al golpear</strong>, ${percent(chance)} de probabilidad de lanzar Tormenta de nieve en el objetivo: inflige 3 veces tu mayor valor entre ATK y MATK a los enemigos a ${STORM_GUST.radius} y congela ${STORM_GUST.freeze} s a los monstruos normales y de élite.\nRecarga de ${STORM_GUST.cooldown} s.`,
+      `<strong>On hit</strong>, ${percent(chance)} chance to cast Storm Gust on the target: deals 3× the higher of ATK and MATK to enemies within ${STORM_GUST.radius} and freezes normal and elite monsters for ${STORM_GUST.freeze}s.\n${STORM_GUST.cooldown}-second cooldown.`,
+      `<strong>攻擊命中時</strong>有 ${percent(chance)} 機率在目標處施放暴風雪：對半徑 ${STORM_GUST.radius} 內的敵人造成 ATK 或 MATK 較高者 ×3 的傷害，並凍結普怪與菁英怪 ${STORM_GUST.freeze} 秒。\n冷卻 ${STORM_GUST.cooldown} 秒。`,
+      `<strong>Ao acertar</strong>, ${percent(chance)} de chance de lançar Nevasca no alvo: causa 3× o maior entre ATK e MATK aos inimigos a até ${STORM_GUST.radius} e congela monstros normais e de elite por ${STORM_GUST.freeze} s.\nRecarga de ${STORM_GUST.cooldown} s.`,
+      `<strong>攻撃命中時</strong>、${percent(chance)}の確率で対象にストームガストを発動：半径${STORM_GUST.radius}内の敵にATKとMATKの高い方の3倍のダメージを与え、一般・エリートモンスターを${STORM_GUST.freeze}秒間凍結。\n再使用まで${STORM_GUST.cooldown}秒。`
     ))(STORM_GUST.chance),
   ]);
   define(4324, "garm", "accessory", [
     maxHpPct(GARM_HOWL.hp), speed(GARM_HOWL.speed), extra("xmasHowl", () => text(
-      `<strong>Cuando tus PS bajan del ${percent(GARM_HOWL.threshold)}</strong>, aúllas: congelas ${GARM_HOWL.freeze} s a los monstruos normales y de élite a ${GARM_HOWL.radius} y no recibes daño durante ${GARM_HOWL.immune} s.\nRecarga de ${GARM_HOWL.cooldown} s. Solo se aplica una carta por personaje.`,
-      `<strong>When your HP drops below ${percent(GARM_HOWL.threshold)}</strong>, you howl: normal and elite monsters within ${GARM_HOWL.radius} freeze for ${GARM_HOWL.freeze}s and you take no damage for ${GARM_HOWL.immune}s.\n${GARM_HOWL.cooldown}-second cooldown. Only one copy counts per character.`,
-      `<strong>HP 降到 ${percent(GARM_HOWL.threshold)} 以下時</strong>發出冰原長嚎：凍結半徑 ${GARM_HOWL.radius} 內的一般及菁英怪物 ${GARM_HOWL.freeze} 秒，自己 ${GARM_HOWL.immune} 秒內不受傷害。\n冷卻 ${GARM_HOWL.cooldown} 秒。同名卡片只計一次。`,
-      `<strong>Quando seu HP cai abaixo de ${percent(GARM_HOWL.threshold)}</strong>, você uiva: monstros normais e de elite a até ${GARM_HOWL.radius} congelam por ${GARM_HOWL.freeze} s e você não sofre dano por ${GARM_HOWL.immune} s.\nRecarga de ${GARM_HOWL.cooldown} s. Apenas uma carta por personagem.`,
-      `<strong>HPが${percent(GARM_HOWL.threshold)}未満になった時</strong>、遠吠え：半径${GARM_HOWL.radius}内の一般・エリートモンスターを${GARM_HOWL.freeze}秒間凍結し、${GARM_HOWL.immune}秒間ダメージを受けない。\n再使用まで${GARM_HOWL.cooldown}秒。同名カードは1枚のみ有効。`
+      `<strong>Cuando tus PS bajan del ${percent(GARM_HOWL.threshold)}</strong>, aúllas: congelas ${GARM_HOWL.freeze} s a los monstruos normales y de élite a ${GARM_HOWL.radius} y no recibes daño durante ${GARM_HOWL.immune} s.\nRecarga de ${GARM_HOWL.cooldown} s.`,
+      `<strong>When your HP drops below ${percent(GARM_HOWL.threshold)}</strong>, you howl: normal and elite monsters within ${GARM_HOWL.radius} freeze for ${GARM_HOWL.freeze}s and you take no damage for ${GARM_HOWL.immune}s.\n${GARM_HOWL.cooldown}-second cooldown.`,
+      `<strong>HP 降到 ${percent(GARM_HOWL.threshold)} 以下時</strong>發出冰原長嚎：凍結半徑 ${GARM_HOWL.radius} 內的普怪與菁英怪 ${GARM_HOWL.freeze} 秒，自己 ${GARM_HOWL.immune} 秒內不受傷害。\n冷卻 ${GARM_HOWL.cooldown} 秒。`,
+      `<strong>Quando seu HP cai abaixo de ${percent(GARM_HOWL.threshold)}</strong>, você uiva: monstros normais e de elite a até ${GARM_HOWL.radius} congelam por ${GARM_HOWL.freeze} s e você não sofre dano por ${GARM_HOWL.immune} s.\nRecarga de ${GARM_HOWL.cooldown} s.`,
+      `<strong>HPが${percent(GARM_HOWL.threshold)}未満になった時</strong>、遠吠え：半径${GARM_HOWL.radius}内の一般・エリートモンスターを${GARM_HOWL.freeze}秒間凍結し、${GARM_HOWL.immune}秒間ダメージを受けない。\n再使用まで${GARM_HOWL.cooldown}秒。`
     ))(1),
   ]);
 }

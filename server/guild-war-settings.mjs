@@ -8,15 +8,29 @@ export const defaults=Object.freeze({
   enabled:true,schedule:"repeat",days:127,startMinute:0,interval:60,duration:60,
   hp:METAL_HP,regenDelay:METAL_REGEN.delayMs/1000,regenInterval:METAL_REGEN.intervalMs/1000,
   regenPercent:METAL_REGEN.percent,protection:METAL_PROTECTION_MS/1000,
-  pvp:Math.round(PVP_RATIO*100),respawn:RESPAWN/1000,respawnStep:3,respawnMax:30,
+  pvp:Math.round(PVP_RATIO*100),pvpBurst:400,pvpRefill:200,respawn:RESPAWN/1000,respawnStep:3,respawnMax:30,
   opening:1,hold:5,
 });
+// [min, max, step]. Whole numbers, except where a smaller step is given.
 export const limits=Object.freeze({
   days:[1,127],startMinute:[0,1439],interval:[5,1440],duration:[5,1440],
   hp:[100,10000000],regenDelay:[0,3600],regenInterval:[1,600],regenPercent:[0,100],
-  protection:[0,600],pvp:[0,100],respawn:[1,300],respawnStep:[0,60],
+  protection:[0,600],pvp:[0,100,.001],pvpBurst:[1,10000],pvpRefill:[1,10000],respawn:[1,300],respawnStep:[0,60],
   respawnMax:[1,600],opening:[0,100],hold:[0,100],
 });
+// Rounding, not a remainder: 1.005*1000 is 1004.9999999999999.
+const onStep=(n,step=1)=>Number.isFinite(n) && Math.round(n/step)/Math.round(1/step)===n;
+const missingCap=r=>!!r && typeof r==="object" && r.pvpBurst===undefined && r.pvpRefill===undefined;
+// Snapshots and logged commands from before the player cap was adjustable.
+// They hold a full copy of the rules, so the old default ratio moves with it.
+export function upgradeRules(r){
+  if(!missingCap(r))return false;
+  r.pvpBurst=defaults.pvpBurst;r.pvpRefill=defaults.pvpRefill;
+  if(r.pvp===10)r.pvp=defaults.pvp;
+  return true;
+}
+// An older admin page does not send the cap. Keep whatever is in force.
+export const withCap=(r,current)=>missingCap(r)?{...r,pvpBurst:current.pvpBurst,pvpRefill:current.pvpRefill}:r;
 export function validRules(r) {
   if(r?.schedule==="dual"){
     // Fixed identities: the first daily slot is always the left pennant.
@@ -27,7 +41,7 @@ export function validRules(r) {
   }
   return !!r && Object.keys(r).length===Object.keys(defaults).length+(r.schedule==="dual"?2:0) &&
     typeof r.enabled==="boolean" && ["repeat","weekly","manual","dual"].includes(r.schedule) &&
-    Object.entries(limits).every(([k,[min,max]])=>Number.isInteger(r[k]) && r[k]>=min && r[k]<=max) &&
+    Object.entries(limits).every(([k,[min,max,step]])=>onStep(r[k],step) && r[k]>=min && r[k]<=max) &&
     [5,10,15,20,30,45,60,90,120,180,240,360,480,720,1440].includes(r.interval) &&
     r.respawn<=r.respawnMax && (r.schedule!=="repeat" || r.duration<=r.interval);
 }

@@ -322,7 +322,6 @@
     "xmas_orc": "sprites/xmas/xmas_orc.json",
     "knight_of_windstorm": "sprites/xmas/knight_of_windstorm.json",
     "garm": "sprites/xmas/garm.json",
-    "npc_santa": "sprites/xmas/npc_santa.json",
     "raydric": "sprites/gl_knt01/raydric.json",
     "raydric_archer": "sprites/gl_knt01/raydric_archer.json",
     "alice": "sprites/gl_knt01/alice.json",
@@ -346,7 +345,56 @@
     "acidus_silver": "sprites/abyss_03/acidus_silver.json",
     "dragon_egg": "sprites/abyss_03/dragon_egg.json",
     "hydrolancer": "sprites/abyss_03/hydrolancer.json",
-    "detale": "sprites/abyss_03/detale.json"
+    "detale": "sprites/abyss_03/detale.json",
+    "zerom": "sprites/in_sphinx5/zerom.json",
+    "requiem": "sprites/in_sphinx5/requiem.json",
+    "pasana": "sprites/in_sphinx5/pasana.json",
+    "marduk": "sprites/in_sphinx5/marduk.json",
+    "minorous": "sprites/in_sphinx5/minorous.json",
+    "anubis": "sprites/in_sphinx5/anubis.json",
+    "pharaoh": "sprites/in_sphinx5/pharaoh.json",
+    "pest": "sprites/tur_dun01/pest.json",
+    "permeter": "sprites/tur_dun01/permeter.json",
+    "solider": "sprites/tur_dun01/solider.json",
+    "heater": "sprites/tur_dun01/heater.json",
+    "freezer": "sprites/tur_dun01/freezer.json",
+    "assulter": "sprites/tur_dun01/assulter.json",
+    "turtle_general": "sprites/tur_dun01/turtle_general.json",
+    "fx_waterball": "sprites/fx_waterball.json",
+    "phreeoni": "sprites/sograt_desert/phreeoni.json",
+    "hode": "sprites/sograt_desert/hode.json",
+    "scorpion": "sprites/sograt_desert/scorpion.json",
+    "frilldora": "sprites/sograt_desert/frilldora.json",
+    "magnolia": "sprites/sograt_desert/magnolia.json",
+    "phreeoni_pet": "sprites/phreeoni_pet.json",
+    "siroma": "sprites/ice_dun03/siroma.json",
+    "gazeti": "sprites/ice_dun03/gazeti.json",
+    "sasquatch": "sprites/ice_dun03/sasquatch.json",
+    "ktullanux": "sprites/ice_dun03/ktullanux.json",
+    "zombie_slaughter": "sprites/abbey_03/zombie_slaughter.json",
+    "ragged_zombie": "sprites/abbey_03/ragged_zombie.json",
+    "hell_poodle": "sprites/abbey_03/hell_poodle.json",
+    "banshee": "sprites/abbey_03/banshee.json",
+    "flame_skull": "sprites/abbey_03/flame_skull.json",
+    "necromancer": "sprites/abbey_03/necromancer.json",
+    "fallen_bishop": "sprites/abbey_03/fallen_bishop.json",
+    "beelzebub": "sprites/abbey_03/beelzebub.json",
+    "miyabi_ningyo_pet": "sprites/miyabi_ningyo_pet.json",
+    "shinobi_pet": "sprites/shinobi_pet.json",
+    "incantation_samurai_pet": "sprites/incantation_samurai_pet.json",
+    "karakasa": "sprites/new_year/karakasa.json",
+    "increase_soil": "sprites/new_year/increase_soil.json",
+    "poison_toad": "sprites/new_year/poison_toad.json",
+    "blazzer": "sprites/new_year/blazzer.json",
+    "antique_firelock": "sprites/new_year/antique_firelock.json",
+    "miyabi_ningyo": "sprites/new_year/miyabi_ningyo.json",
+    "shinobi": "sprites/new_year/shinobi.json",
+    "tengu": "sprites/new_year/tengu.json",
+    "event_ricecake": "sprites/new_year/event_ricecake.json",
+    "kasa": "sprites/new_year/kasa.json",
+    "incantation_samurai": "sprites/new_year/incantation_samurai.json",
+    "npc_shrine_maiden": "sprites/new_year/npc_shrine_maiden.json",
+    "event_ricecake_pet": "sprites/event_ricecake_pet.json"
   },
   "icons": {
     "job_knight": "icons/job_knight.png",
@@ -2036,6 +2084,7 @@
     "doppleganger_die": "sounds/doppleganger_die.wav",
     "bell_toll": "sounds/bell_toll.wav",
     "bell_ding": "sounds/bell_ding.wav",
+    "mvp": "sounds/st_mvp.wav",
     "ef_trapon": "sounds/ef_trapon.wav",
     "ef_dancingknife": "sounds/ef_dancingknife.wav",
     "ef_venomsplasher": "sounds/ef_venomsplasher.wav",
@@ -2489,7 +2538,150 @@
     "abyss_03_detale_move": "sounds/abyss_03/abyss_03_detale_move.wav",
     "abyss_03_detale_attack1": "sounds/abyss_03/abyss_03_detale_attack1.wav",
     "abyss_03_detale_die1": "sounds/abyss_03/abyss_03_detale_die1.wav",
-    "abyss_03_detale_die2": "sounds/abyss_03/abyss_03_detale_die2.wav"
+    "abyss_03_detale_die2": "sounds/abyss_03/abyss_03_detale_die2.wav",
+    "in_sphinx5_requiem_move": "sounds/in_sphinx5/in_sphinx5_requiem_move.wav",
+    "in_sphinx5_zerom_attack": "sounds/in_sphinx5/in_sphinx5_zerom_attack.wav",
+    "in_sphinx5_monster_flesh": "sounds/monster_flesh.wav",
+    "in_sphinx5_zerom_die": "sounds/in_sphinx5/in_sphinx5_zerom_die.wav",
+    "in_sphinx5_requiem_die": "sounds/in_sphinx5/in_sphinx5_zerom_die.wav",
+    "in_sphinx5_pasana_move": "sounds/in_sphinx5/in_sphinx5_pasana_move.wav",
+    "in_sphinx5_pasana_attack": "sounds/in_sphinx5/in_sphinx5_pasana_attack.wav",
+    "in_sphinx5_pasana_damage": "sounds/in_sphinx5/in_sphinx5_pasana_damage.wav",
+    "in_sphinx5_pasana_die": "sounds/in_sphinx5/in_sphinx5_pasana_die.wav",
+    "in_sphinx5_marduk_stand": "sounds/in_sphinx5/in_sphinx5_marduk_stand.wav",
+    "in_sphinx5_marduk_move": "sounds/in_sphinx5/in_sphinx5_marduk_move.wav",
+    "in_sphinx5_marduk_attack": "sounds/in_sphinx5/in_sphinx5_marduk_attack.wav",
+    "in_sphinx5_monster_clothes": "sounds/monster_clothes.wav",
+    "in_sphinx5_marduk_damage": "sounds/in_sphinx5/in_sphinx5_marduk_damage.wav",
+    "in_sphinx5_marduk_die": "sounds/in_sphinx5/in_sphinx5_marduk_die.wav",
+    "in_sphinx5_minorous_stand": "sounds/in_sphinx5/in_sphinx5_minorous_stand.wav",
+    "in_sphinx5_minorous_move": "sounds/in_sphinx5/in_sphinx5_minorous_move.wav",
+    "in_sphinx5_minorous_attack": "sounds/in_sphinx5/in_sphinx5_minorous_attack.wav",
+    "in_sphinx5_monster_feather": "sounds/monster_feather.wav",
+    "in_sphinx5_minorous_damage": "sounds/in_sphinx5/in_sphinx5_minorous_damage.wav",
+    "in_sphinx5_minorous_die": "sounds/in_sphinx5/in_sphinx5_minorous_die.wav",
+    "in_sphinx5_anubis_move": "sounds/in_sphinx5/in_sphinx5_anubis_move.wav",
+    "in_sphinx5_anubis_attask1": "sounds/in_sphinx5/in_sphinx5_anubis_attask1.wav",
+    "in_sphinx5_anubis_attack2": "sounds/in_sphinx5/in_sphinx5_anubis_attack2.wav",
+    "in_sphinx5_anubis_damage": "sounds/in_sphinx5/in_sphinx5_anubis_damage.wav",
+    "in_sphinx5_pharaoh_attack": "sounds/in_sphinx5/in_sphinx5_pharaoh_attack.wav",
+    "in_sphinx5_pharaoh_die": "sounds/in_sphinx5/in_sphinx5_pharaoh_die.wav",
+    "tur_dun01_pest_move": "sounds/tur_dun01/tur_dun01_pest_move.wav",
+    "tur_dun01_pest_attack": "sounds/tur_dun01/tur_dun01_pest_attack.wav",
+    "tur_dun01_monster_reptiles": "sounds/monster_reptiles.wav",
+    "tur_dun01_pest_die": "sounds/tur_dun01/tur_dun01_pest_die.wav",
+    "tur_dun01_turtle_move1": "sounds/tur_dun01/tur_dun01_turtle_move1.wav",
+    "tur_dun01_turtle_move2": "sounds/tur_dun01/tur_dun01_turtle_move2.wav",
+    "tur_dun01_permeter_attack": "sounds/tur_dun01/tur_dun01_permeter_attack.wav",
+    "tur_dun01_monster_wood": "sounds/tur_dun01/tur_dun01_monster_wood.wav",
+    "tur_dun01_permeter_die": "sounds/tur_dun01/tur_dun01_permeter_die.wav",
+    "tur_dun01_heater_stand": "sounds/tur_dun01/tur_dun01_heater_stand.wav",
+    "tur_dun01_heater_move2": "sounds/tur_dun01/tur_dun01_heater_move2.wav",
+    "tur_dun01_heater_attack": "sounds/tur_dun01/tur_dun01_heater_attack.wav",
+    "tur_dun01_monster_shell": "sounds/monster_shell.wav",
+    "tur_dun01_freezer_move1": "sounds/tur_dun01/tur_dun01_freezer_move1.wav",
+    "tur_dun01_freezer_move2": "sounds/tur_dun01/tur_dun01_freezer_move2.wav",
+    "tur_dun01_freezer_attack": "sounds/tur_dun01/tur_dun01_freezer_attack.wav",
+    "tur_dun01_freezer_die2": "sounds/tur_dun01/tur_dun01_freezer_die2.wav",
+    "tur_dun01_assulter_move": "sounds/tur_dun01/tur_dun01_assulter_move.wav",
+    "tur_dun01_assulter_attack": "sounds/tur_dun01/tur_dun01_assulter_attack.wav",
+    "tur_dun01_assulter_die": "sounds/tur_dun01/tur_dun01_assulter_die.wav",
+    "tur_dun01_turtle_general_move": "sounds/tur_dun01/tur_dun01_turtle_general_move.wav",
+    "tur_dun01_turtle_general_attack": "sounds/tur_dun01/tur_dun01_turtle_general_attack.wav",
+    "tur_dun01_turtle_general_damage": "sounds/tur_dun01/tur_dun01_turtle_general_damage.wav",
+    "tur_dun01_minorous_die": "sounds/in_sphinx5/in_sphinx5_minorous_die.wav",
+    "tur_dun01_turtle_general_die": "sounds/tur_dun01/tur_dun01_turtle_general_die.wav",
+    "wizard_waterball": "sounds/wizard_waterball.wav",
+    "sograt_desert_phreeoni_move": "sounds/sograt_desert/sograt_desert_phreeoni_move.wav",
+    "sograt_desert_phreeoni_attack": "sounds/sograt_desert/sograt_desert_phreeoni_attack.wav",
+    "sograt_desert_monster_flesh": "sounds/monster_flesh.wav",
+    "sograt_desert_phreeoni_die": "sounds/sograt_desert/sograt_desert_phreeoni_die.wav",
+    "sograt_desert_hode_move": "sounds/sograt_desert/sograt_desert_hode_move.wav",
+    "sograt_desert_hode_attack": "sounds/sograt_desert/sograt_desert_hode_attack.wav",
+    "sograt_desert_scorpion_attack": "sounds/scorpion_attack.wav",
+    "sograt_desert_monster_shell": "sounds/monster_shell.wav",
+    "sograt_desert_scorpion_die": "sounds/scorpion_die.wav",
+    "sograt_desert_frilldora_move": "sounds/sograt_desert/sograt_desert_frilldora_move.wav",
+    "sograt_desert_frilldora_attack": "sounds/sograt_desert/sograt_desert_frilldora_attack.wav",
+    "sograt_desert_monster_reptiles": "sounds/monster_reptiles.wav",
+    "sograt_desert_frilldora_die": "sounds/sograt_desert/sograt_desert_frilldora_die.wav",
+    "sograt_desert_magnolia_attack": "sounds/sograt_desert/sograt_desert_magnolia_attack.wav",
+    "sograt_desert_monster_poring": "sounds/monster_poring.wav",
+    "sograt_desert_magnolia_die": "sounds/sograt_desert/sograt_desert_magnolia_die.wav",
+    "ice_dun03_siroma_move": "sounds/ice_dun03/ice_dun03_siroma_move.wav",
+    "ice_dun03_siroma_attack": "sounds/ice_dun03/ice_dun03_siroma_attack.wav",
+    "ice_dun03_siroma_damage": "sounds/ice_dun03/ice_dun03_siroma_damage.wav",
+    "ice_dun03_siroma_die": "sounds/ice_dun03/ice_dun03_siroma_die.wav",
+    "ice_dun03_gazeti_attack": "sounds/ice_dun03/ice_dun03_gazeti_attack.wav",
+    "ice_dun03_gazeti_damage": "sounds/ice_dun03/ice_dun03_gazeti_damage.wav",
+    "ice_dun03_gazeti_die": "sounds/ice_dun03/ice_dun03_gazeti_die.wav",
+    "ice_dun03_bigfoot_stand1": "sounds/ice_dun03/ice_dun03_bigfoot_stand1.wav",
+    "ice_dun03_bigfoot_step1": "sounds/bigfoot_step1.wav",
+    "ice_dun03_bigfoot_step2": "sounds/bigfoot_step2.wav",
+    "ice_dun03_bigfoot_attack": "sounds/bigfoot_attack.wav",
+    "ice_dun03_monster_feather": "sounds/monster_feather.wav",
+    "ice_dun03_bigfoot_damage": "sounds/bigfoot_damage.wav",
+    "ice_dun03_bigfoot_die": "sounds/bigfoot_die.wav",
+    "ice_dun03_bigfoot_die2": "sounds/bigfoot_die2.wav",
+    "ice_dun03_ktullanux_stand": "sounds/ice_dun03/ice_dun03_ktullanux_stand.wav",
+    "ice_dun03_ktullanux_attack": "sounds/ice_dun03/ice_dun03_ktullanux_attack.wav",
+    "ice_dun03_ktullanux_damage": "sounds/ice_dun03/ice_dun03_ktullanux_damage.wav",
+    "ice_dun03_ktullanux_die": "sounds/ice_dun03/ice_dun03_ktullanux_die.wav",
+    "abbey_03_zombie_slaughter_stand": "sounds/abbey_03/abbey_03_zombie_slaughter_stand.wav",
+    "abbey_03_zombie_slaughter_attack": "sounds/abbey_03/abbey_03_zombie_slaughter_attack.wav",
+    "abbey_03_zombie_slaughter_hit": "sounds/abbey_03/abbey_03_zombie_slaughter_hit.wav",
+    "abbey_03_ragged_zombie_stand": "sounds/abbey_03/abbey_03_ragged_zombie_stand.wav",
+    "abbey_03_ragged_zombie_attack": "sounds/abbey_03/abbey_03_ragged_zombie_attack.wav",
+    "abbey_03_ragged_zombie_hit": "sounds/abbey_03/abbey_03_ragged_zombie_hit.wav",
+    "abbey_03_ragged_zombie_die": "sounds/abbey_03/abbey_03_ragged_zombie_die.wav",
+    "abbey_03_hell_poodle_stand": "sounds/abbey_03/abbey_03_hell_poodle_stand.wav",
+    "abbey_03_hell_poodle_attack": "sounds/abbey_03/abbey_03_hell_poodle_attack.wav",
+    "abbey_03_hell_poodle_damage": "sounds/abbey_03/abbey_03_hell_poodle_damage.wav",
+    "abbey_03_hell_poodle_die": "sounds/abbey_03/abbey_03_hell_poodle_die.wav",
+    "abbey_03_whisper_move": "sounds/whisper_move.wav",
+    "abbey_03_banshee_attack": "sounds/abbey_03/abbey_03_banshee_attack.wav",
+    "abbey_03_banshee_damage": "sounds/abbey_03/abbey_03_banshee_damage.wav",
+    "abbey_03_banshee_die": "sounds/abbey_03/abbey_03_banshee_die.wav",
+    "abbey_03_flame_skull_move": "sounds/abbey_03/abbey_03_flame_skull_move.wav",
+    "abbey_03_bigfoot_attack": "sounds/bigfoot_attack.wav",
+    "abbey_03_skel_damage": "sounds/skel_damage.wav",
+    "abbey_03_flame_skull_die": "sounds/abbey_03/abbey_03_flame_skull_die.wav",
+    "abbey_03_necromancer_attack": "sounds/necromancer_attack.wav",
+    "abbey_03_necromancer_die": "sounds/necromancer_die.wav",
+    "abbey_03_fallingbishop_stand": "sounds/abbey_03/abbey_03_fallingbishop_stand.wav",
+    "abbey_03_fallingbishop_attack": "sounds/abbey_03/abbey_03_fallingbishop_attack.wav",
+    "abbey_03_fallingbishop_damage": "sounds/abbey_03/abbey_03_fallingbishop_damage.wav",
+    "abbey_03_fallingbishop_die": "sounds/abbey_03/abbey_03_fallingbishop_die.wav",
+    "abbey_03_chocho_stand1": "sounds/abbey_03/abbey_03_chocho_stand1.wav",
+    "abbey_03_beelzebub__attack": "sounds/abbey_03/abbey_03_beelzebub__attack.wav",
+    "abbey_03_chocho_attack": "sounds/chocho_attack.wav",
+    "abbey_03_chocho_die": "sounds/chocho_die.wav",
+    "new_year_karakasa_move": "sounds/new_year/new_year_karakasa_move.wav",
+    "new_year_karakasa_attack": "sounds/new_year/new_year_karakasa_attack.wav",
+    "new_year_karakasa_die": "sounds/new_year/new_year_karakasa_die.wav",
+    "new_year_increase_soil_stand": "sounds/new_year/new_year_increase_soil_stand.wav",
+    "new_year_increase_soil_move": "sounds/new_year/new_year_increase_soil_move.wav",
+    "new_year_increase_soil_attack": "sounds/new_year/new_year_increase_soil_attack.wav",
+    "new_year_increase_soil_damage": "sounds/new_year/new_year_increase_soil_damage.wav",
+    "new_year_increase_soil_die": "sounds/new_year/new_year_increase_soil_die.wav",
+    "new_year_roda_frog_stand": "sounds/roda_frog_stand.wav",
+    "new_year_roda_frog_attack1": "sounds/roda_frog_attack1.wav",
+    "new_year_roda_frog_damage": "sounds/roda_frog_damage.wav",
+    "new_year_roda_frog_die": "sounds/roda_frog_die.wav",
+    "new_year_blazzer_stand": "sounds/new_year/new_year_blazzer_stand.wav",
+    "new_year_blazzer_attack": "sounds/new_year/new_year_blazzer_attack.wav",
+    "new_year_antique_firelock_move": "sounds/new_year/new_year_antique_firelock_move.wav",
+    "new_year_antique_firelock_attack": "sounds/new_year/new_year_antique_firelock_attack.wav",
+    "new_year_antique_firelock_die": "sounds/new_year/new_year_antique_firelock_die.wav",
+    "new_year_tengu_stand1": "sounds/new_year/new_year_tengu_stand1.wav",
+    "new_year_tengu_stand2": "sounds/new_year/new_year_tengu_stand2.wav",
+    "new_year_tengu_move": "sounds/new_year/new_year_tengu_move.wav",
+    "new_year_tengu_attack": "sounds/new_year/new_year_tengu_attack.wav",
+    "new_year_tengu_damage2": "sounds/new_year/new_year_tengu_damage2.wav",
+    "new_year_tengu_die": "sounds/new_year/new_year_tengu_die.wav",
+    "new_year_event_ricecake_damage": "sounds/new_year/new_year_event_ricecake_damage.wav",
+    "new_year_kasa_attack": "sounds/new_year/new_year_kasa_attack.wav",
+    "new_year_kasa_die": "sounds/new_year/new_year_kasa_die.wav"
   },
   "bgm": {
     "field": "bgm/field.mp3",
@@ -2512,7 +2704,11 @@
     "ant_hell": "bgm/ant_hell.mp3",
     "clock_tower": "bgm/clock_tower.mp3",
     "biolab_b1": "bgm/biolab_b1.mp3",
-    "xmas": "bgm/xmas.mp3"
+    "xmas": "bgm/xmas.mp3",
+    "tur_dun01": "bgm/tur_dun01.mp3",
+    "sograt_desert": "bgm/sograt_desert.mp3",
+    "ice_dun03": "bgm/ice_dun03.mp3",
+    "new_year": "bgm/new_year.mp3"
   },
   "maps": {
     "prt_fild08": "maps/prt_fild08/map.json",
@@ -2546,7 +2742,13 @@
     "xmas_fild01": "maps/xmas_fild01/map.json",
     "gl_knt01": "maps/gl_knt01/map.json",
     "gl_prison1": "maps/gl_prison1/map.json",
-    "abyss_lake": "maps/abyss_lake/map.json"
+    "abyss_lake": "maps/abyss_lake/map.json",
+    "in_sphinx5": "maps/in_sphinx5/map.json",
+    "tur_dun01": "maps/tur_dun01/map.json",
+    "moc_fild17": "maps/moc_fild17/map.json",
+    "ice_dun03": "maps/ice_dun03/map.json",
+    "nameless_abbey": "maps/nameless_abbey/map.json",
+    "ama_fild01": "maps/ama_fild01/map.json"
   },
   "characters": {
     "bodies": {
@@ -2823,11 +3025,11 @@
       "high_priest": {
         "m": {
           "json": "parts/body_high_priest_m.json",
-          "palettes": 1
+          "palettes": 4
         },
         "f": {
           "json": "parts/body_high_priest_f.json",
-          "palettes": 1
+          "palettes": 4
         }
       },
       "sniper": {
@@ -13406,6 +13608,341 @@
         "Zealotus's egg hatches at the end of the expedition.",
         "Type: Monster Egg"
       ]
+    },
+    "9151": {
+      "name": "Phreeoni Egg",
+      "slots": 0,
+      "icon": "items/9151.png",
+      "description": [
+        "Join a successful dungeon boss hunt in Sograt Desert to receive Phreeoni’s egg at settlement if you do not own one yet.",
+        "Type: Monster Egg"
+      ]
+    },
+    "5458": {
+      "name": "Pinwheel Hat",
+      "slots": 0,
+      "icon": "items/5458.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "5575": {
+      "name": "Rice Ball Hat",
+      "slots": 0,
+      "icon": "items/5575.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "5673": {
+      "name": "Hometown Cherry Blossom",
+      "slots": 0,
+      "icon": "items/5673.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "5768": {
+      "name": "Cherry Blossom Crown",
+      "slots": 0,
+      "icon": "items/5768.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "18834": {
+      "name": "Cherry Blossom Hairpin",
+      "slots": 0,
+      "icon": "items/18834.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "19804": {
+      "name": "Red Pinwheel Hairpin",
+      "slots": 0,
+      "icon": "items/19804.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "20284": {
+      "name": "Cherry Blossom Hat",
+      "slots": 0,
+      "icon": "items/20284.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "18712": {
+      "name": "Folding Fan in Mouth",
+      "slots": 0,
+      "icon": "items/18712.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Lower",
+        "Weight: 0"
+      ]
+    },
+    "18940": {
+      "name": "Lifelike Fireworks Hat",
+      "slots": 0,
+      "icon": "items/18940.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "19806": {
+      "name": "Flashy Romantic Hairpin",
+      "slots": 0,
+      "icon": "items/19806.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "5069": {
+      "name": "Fox Mask",
+      "slots": 0,
+      "icon": "items/5069.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "5933": {
+      "name": "Crow Tengu Mask",
+      "slots": 0,
+      "icon": "items/5933.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Middle",
+        "Weight: 0"
+      ]
+    },
+    "20047": {
+      "name": "Wishing Cherry Blossom",
+      "slots": 0,
+      "icon": "items/20047.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Middle",
+        "Weight: 0"
+      ]
+    },
+    "5767": {
+      "name": "Samurai Mask",
+      "slots": 0,
+      "icon": "items/5767.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Lower",
+        "Weight: 0"
+      ]
+    },
+    "19112": {
+      "name": "Tengu Scroll",
+      "slots": 0,
+      "icon": "items/19112.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Lower",
+        "Weight: 0"
+      ]
+    },
+    "14408": {
+      "name": "New Year Capsule",
+      "slots": 0,
+      "icon": "items/14408.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "12311": {
+      "name": "Large Cherry Blossom Branch",
+      "slots": 0,
+      "icon": "items/12311.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "12018": {
+      "name": "Firecracker",
+      "slots": 0,
+      "icon": "items/12018.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "9048": {
+      "name": "Miyabi Doll Egg",
+      "slots": 0,
+      "icon": "items/9048.png",
+      "art": "items/9048_art.png",
+      "description": [
+        "An egg in which a Miyabi Doll rests. It drops in the New Year Festival.",
+        "Type: Monster Egg"
+      ]
+    },
+    "9044": {
+      "name": "Shinobi Egg",
+      "slots": 0,
+      "icon": "items/9048.png",
+      "art": "items/9048_art.png",
+      "description": [
+        "An egg in which a Shinobi rests. It drops in the New Year Festival.",
+        "Type: Monster Egg"
+      ]
+    },
+    "9152": {
+      "name": "Samurai Specter Egg",
+      "slots": 0,
+      "icon": "items/9048.png",
+      "art": "items/9048_art.png",
+      "description": [
+        "An egg in which a Samurai Specter rests. It drops in the New Year Festival.",
+        "Type: Monster Egg"
+      ]
+    },
+    "18661": {
+      "name": "Japanese Samurai Helm",
+      "slots": 0,
+      "icon": "items/18661.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "5502": {
+      "name": "Necromancer's Hood",
+      "slots": 0,
+      "icon": "items/5502.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "22891": {
+      "name": "Sealed Capsule",
+      "slots": 0,
+      "icon": "items/22891.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "7023": {
+      "name": "Blade Lost in Darkness",
+      "slots": 0,
+      "icon": "items/7023.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "6499": {
+      "name": "Shrine Amulet",
+      "slots": 0,
+      "icon": "items/6499.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "20262": {
+      "name": "Fox Ear Bell Ribbon",
+      "slots": 0,
+      "icon": "items/20262.png",
+      "description": [
+        "A New Year costume from the festival in Amatsu.",
+        "_______________________",
+        "Type: Costume",
+        "Position: Upper",
+        "Weight: 0"
+      ]
+    },
+    "14712": {
+      "name": "Wish Capsule",
+      "slots": 0,
+      "icon": "items/14712.png",
+      "description": [
+        "From the New Year Festival in Amatsu: open it with the Shrine Maiden in the plaza.",
+        "_______________________",
+        "Weight: 0"
+      ]
+    },
+    "9028": {
+      "name": "Rice Cake Egg",
+      "slots": 0,
+      "icon": "items/9028.png",
+      "art": "items/9028_art.png",
+      "description": [
+        "An egg in which a Rice Cake rests. It drops in the New Year Festival.",
+        "Type: Monster Egg"
+      ]
     }
   },
   "cards": {
@@ -15567,6 +16104,450 @@
         "Compound on: Armor",
         "Weight: 1"
       ]
+    },
+    "4099": {
+      "name": "Pasana Card",
+      "image": "cards/4099.png",
+      "description": [
+        "Armor +1.",
+        "Fire damage taken -20%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Armor",
+        "Weight: 1"
+      ]
+    },
+    "4104": {
+      "name": "Requiem Card",
+      "image": "cards/4104.png",
+      "description": [
+        "Physical damage +6%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
+    },
+    "4112": {
+      "name": "Marduk Card",
+      "image": "cards/4112.png",
+      "description": [
+        "VIT +1.",
+        "Damage taken -3%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Headgear",
+        "Weight: 1"
+      ]
+    },
+    "4126": {
+      "name": "Minorous Card",
+      "image": "cards/4126.png",
+      "description": [
+        "STR +1.",
+        "Physical damage to Large monsters +15%, bosses included.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
+    },
+    "4138": {
+      "name": "Anubis Card",
+      "image": "cards/4138.png",
+      "description": [
+        "Physical damage taken -10%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shield",
+        "Weight: 1"
+      ]
+    },
+    "4148": {
+      "name": "Pharaoh Card",
+      "image": "cards/4148.png",
+      "description": [
+        "DEX +3.",
+        "Skill cooldowns -6%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Headgear",
+        "Weight: 1"
+      ]
+    },
+    "4064": {
+      "name": "Zerom Card",
+      "image": "cards/4064.png",
+      "description": [
+        "DEX +3.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4220": {
+      "name": "Solider Card",
+      "image": "cards/4220.png",
+      "description": [
+        "Armor +3.",
+        "VIT +1.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Armor",
+        "Weight: 1"
+      ]
+    },
+    "4246": {
+      "name": "Assulter Card",
+      "image": "cards/4246.png",
+      "description": [
+        "STR +2.",
+        "Critical chance +6%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
+    },
+    "4305": {
+      "name": "Turtle General Card",
+      "image": "cards/4305.png",
+      "description": [
+        "Physical damage +12%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
+    },
+    "4311": {
+      "name": "Permeter Card",
+      "image": "cards/4311.png",
+      "description": [
+        "Armor +2.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Headgear",
+        "Weight: 1"
+      ]
+    },
+    "4315": {
+      "name": "Pest Card",
+      "image": "cards/4315.png",
+      "description": [
+        "INT +2.",
+        "Max HP +40.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Armor",
+        "Weight: 1"
+      ]
+    },
+    "4319": {
+      "name": "Freezer Card",
+      "image": "cards/4319.png",
+      "description": [
+        "Max HP +100.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shoes",
+        "Weight: 1"
+      ]
+    },
+    "4331": {
+      "name": "Heater Card",
+      "image": "cards/4331.png",
+      "description": [
+        "Critical chance +4%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4121": {
+      "name": "Phreeoni Card",
+      "image": "cards/4121.png",
+      "description": [
+        "Damage +10%.",
+        "DEX +5.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
+    },
+    "4216": {
+      "name": "Sasquatch Card",
+      "image": "cards/4216.png",
+      "description": [
+        "VIT +2.",
+        "Max HP +60.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Armor",
+        "Weight: 1"
+      ]
+    },
+    "4416": {
+      "name": "Siroma Card",
+      "image": "cards/4416.png",
+      "description": [
+        "INT +3.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4418": {
+      "name": "Gazeti Card",
+      "image": "cards/4418.png",
+      "description": [
+        "DEX +2.",
+        "Cooldowns -3%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4419": {
+      "name": "Ktullanux Card",
+      "image": "cards/4419.png",
+      "description": [
+        "INT +4.",
+        "Cooldowns -6%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Armor",
+        "Weight: 1"
+      ]
+    },
+    "4145": {
+      "name": "Beelzebub Card",
+      "image": "cards/4145.png",
+      "description": [
+        "Cast speed +15%.",
+        "Magic damage +5%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4435": {
+      "name": "Zombie Slaughter Card",
+      "image": "cards/4435.png",
+      "description": [
+        "Damage to Demi-Human monsters and players +3%.",
+        "Recover 3 HP on killing a monster.",
+        "Max HP +3%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shoes",
+        "Weight: 1"
+      ]
+    },
+    "4436": {
+      "name": "Ragged Zombie Card",
+      "image": "cards/4436.png",
+      "description": [
+        "Damage to Demi-Human monsters and players +5%.",
+        "Critical chance +3%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4437": {
+      "name": "Hell Poodle Card",
+      "image": "cards/4437.png",
+      "description": [
+        "Critical chance +2%.",
+        "Healing from meat +20%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4438": {
+      "name": "Banshee Card",
+      "image": "cards/4438.png",
+      "description": [
+        "Soul Strike, Napalm Beat and Napalm Vulcan damage +15%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Headgear",
+        "Weight: 1"
+      ]
+    },
+    "4439": {
+      "name": "Flame Skull Card",
+      "image": "cards/4439.png",
+      "description": [
+        "-30% duration of enemy stuns, silence, slows and petrification.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shield",
+        "Weight: 1"
+      ]
+    },
+    "4440": {
+      "name": "Necromancer Card",
+      "image": "cards/4440.png",
+      "description": [
+        "INT +1.",
+        "Magic damage +5%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
+    },
+    "4441": {
+      "name": "Fallen Bishop Hibram Card",
+      "image": "cards/4441.png",
+      "description": [
+        "Magic damage +6%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shoes",
+        "Weight: 1"
+      ]
+    },
+    "4286": {
+      "name": "Karakasa Card",
+      "image": "cards/4286.png",
+      "description": [
+        "Armor +1.",
+        "Every 10 seconds an umbrella blocks the next projectile.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Armor",
+        "Weight: 1"
+      ]
+    },
+    "4231": {
+      "name": "Increase Soil Card",
+      "image": "cards/4231.png",
+      "description": [
+        "Damage taken from minibosses and MVPs -5%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shield",
+        "Weight: 1"
+      ]
+    },
+    "4175": {
+      "name": "Poison Toad Card",
+      "image": "cards/4175.png",
+      "description": [
+        "Melee physical damage +8%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4215": {
+      "name": "Blazer Card",
+      "image": "cards/4215.png",
+      "description": [
+        "5% chance on hit to burn the target for 3 seconds.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4160": {
+      "name": "Firelock Soldier Card",
+      "image": "cards/4160.png",
+      "description": [
+        "Ranged physical damage +8%.",
+        "On shoes refined to +9 or higher, another +2%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shoes",
+        "Weight: 1"
+      ]
+    },
+    "4208": {
+      "name": "Miyabi Doll Card",
+      "image": "cards/4208.png",
+      "description": [
+        "INT +3.",
+        "Cold Bolt, Frost Diver, Frost Nova and Storm Gust damage +6%.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Shoes",
+        "Weight: 1"
+      ]
+    },
+    "4230": {
+      "name": "Shinobi Card",
+      "image": "cards/4230.png",
+      "description": [
+        "AGI +3.",
+        "5% chance when taking physical damage to vanish for 2 seconds.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "4282": {
+      "name": "Tengu Card",
+      "image": "cards/4282.png",
+      "description": [
+        "Meat healing +15%.",
+        "Picking up meat gives movement speed +10% for 5 seconds.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Accessory",
+        "Weight: 1"
+      ]
+    },
+    "95103": {
+      "name": "Pounded Mochi Card",
+      "image": "cards/95103.png",
+      "description": [
+        "LUK +3.",
+        "Max HP +30.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Headgear",
+        "Weight: 1"
+      ]
+    },
+    "4431": {
+      "name": "Kasa Card",
+      "image": "cards/4431.png",
+      "description": [
+        "Flee +3%.",
+        "8% chance on a physical hit to cast Lv 5 Fire Bolt.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Garment",
+        "Weight: 1"
+      ]
+    },
+    "4263": {
+      "name": "Samurai Specter Card",
+      "image": "cards/4263.png",
+      "description": [
+        "Damage +20%.",
+        "Per-second HP recovery does not work.",
+        "Every 10 seconds you lose 3% of max HP.",
+        "_______________________",
+        "Type: Card",
+        "Compound on: Weapon",
+        "Weight: 1"
+      ]
     }
   },
   "equipment": {
@@ -16258,6 +17239,82 @@
       "18903": {
         "m": "parts/equip/acc_18903_m.json",
         "f": "parts/equip/acc_18903_f.json"
+      },
+      "5022": {
+        "m": "parts/equip/acc_5022_m.json",
+        "f": "parts/equip/acc_5022_f.json"
+      },
+      "5458": {
+        "m": "parts/equip/acc_5458_m.json",
+        "f": "parts/equip/acc_5458_f.json"
+      },
+      "5575": {
+        "m": "parts/equip/acc_5575_m.json",
+        "f": "parts/equip/acc_5575_f.json"
+      },
+      "5673": {
+        "m": "parts/equip/acc_5673_m.json",
+        "f": "parts/equip/acc_5673_f.json"
+      },
+      "5768": {
+        "m": "parts/equip/acc_5768_m.json",
+        "f": "parts/equip/acc_5768_f.json"
+      },
+      "18834": {
+        "m": "parts/equip/acc_18834_m.json",
+        "f": "parts/equip/acc_18834_f.json"
+      },
+      "19804": {
+        "m": "parts/equip/acc_19804_m.json",
+        "f": "parts/equip/acc_19804_f.json"
+      },
+      "20284": {
+        "m": "parts/equip/acc_20284_m.json",
+        "f": "parts/equip/acc_20284_f.json"
+      },
+      "18712": {
+        "m": "parts/equip/acc_18712_m.json",
+        "f": "parts/equip/acc_18712_f.json"
+      },
+      "18940": {
+        "m": "parts/equip/acc_18940_m.json",
+        "f": "parts/equip/acc_18940_f.json"
+      },
+      "19806": {
+        "m": "parts/equip/acc_19806_m.json",
+        "f": "parts/equip/acc_19806_f.json"
+      },
+      "5069": {
+        "m": "parts/equip/acc_5069_m.json",
+        "f": "parts/equip/acc_5069_f.json"
+      },
+      "5933": {
+        "m": "parts/equip/acc_5933_m.json",
+        "f": "parts/equip/acc_5933_f.json"
+      },
+      "20047": {
+        "m": "parts/equip/acc_20047_m.json",
+        "f": "parts/equip/acc_20047_f.json"
+      },
+      "5767": {
+        "m": "parts/equip/acc_5767_m.json",
+        "f": "parts/equip/acc_5767_f.json"
+      },
+      "19112": {
+        "m": "parts/equip/acc_19112_m.json",
+        "f": "parts/equip/acc_19112_f.json"
+      },
+      "18661": {
+        "m": "parts/equip/acc_18661_m.json",
+        "f": "parts/equip/acc_18661_f.json"
+      },
+      "5502": {
+        "m": "parts/equip/acc_5502_m.json",
+        "f": "parts/equip/acc_5502_f.json"
+      },
+      "20262": {
+        "m": "parts/equip/acc_20262_m.json",
+        "f": "parts/equip/acc_20262_f.json"
       }
     },
     "weapons": {
@@ -16302,10 +17359,6 @@
           "1222": "parts/equip/wpn_swordsman_m_dagger.json",
           "1228": "parts/equip/wpn_swordsman_m_dagger.json",
           "1234": "parts/equip/wpn_swordsman_m_dagger.json",
-          "1250": "parts/equip/wpn_swordsman_m_dagger.json",
-          "1253": "parts/equip/wpn_swordsman_m_dagger.json",
-          "1261": "parts/equip/wpn_swordsman_m_dagger.json",
-          "1265": "parts/equip/wpn_swordsman_m_dagger.json",
           "1301": "parts/equip/wpn_swordsman_m_axe.json",
           "1302": "parts/equip/wpn_swordsman_m_axe.json",
           "1304": "parts/equip/wpn_swordsman_m_axe.json",
@@ -16387,10 +17440,6 @@
           "1222": "parts/equip/wpn_swordsman_f_dagger.json",
           "1228": "parts/equip/wpn_swordsman_f_dagger.json",
           "1234": "parts/equip/wpn_swordsman_f_dagger.json",
-          "1250": "parts/equip/wpn_swordsman_f_dagger.json",
-          "1253": "parts/equip/wpn_swordsman_f_dagger.json",
-          "1261": "parts/equip/wpn_swordsman_f_dagger.json",
-          "1265": "parts/equip/wpn_swordsman_f_dagger.json",
           "1301": "parts/equip/wpn_swordsman_f_axe.json",
           "1302": "parts/equip/wpn_swordsman_f_axe.json",
           "1304": "parts/equip/wpn_swordsman_f_axe.json",
@@ -16474,10 +17523,6 @@
           "1222": "parts/equip/wpn_knight_m_dagger.json",
           "1228": "parts/equip/wpn_knight_m_dagger.json",
           "1234": "parts/equip/wpn_knight_m_dagger.json",
-          "1250": "parts/equip/wpn_knight_m_dagger.json",
-          "1253": "parts/equip/wpn_knight_m_dagger.json",
-          "1261": "parts/equip/wpn_knight_m_dagger.json",
-          "1265": "parts/equip/wpn_knight_m_dagger.json",
           "1301": "parts/equip/wpn_knight_m_axe.json",
           "1302": "parts/equip/wpn_knight_m_axe.json",
           "1304": "parts/equip/wpn_knight_m_axe.json",
@@ -16559,10 +17604,6 @@
           "1222": "parts/equip/wpn_knight_f_dagger.json",
           "1228": "parts/equip/wpn_knight_f_dagger.json",
           "1234": "parts/equip/wpn_knight_f_dagger.json",
-          "1250": "parts/equip/wpn_knight_f_dagger.json",
-          "1253": "parts/equip/wpn_knight_f_dagger.json",
-          "1261": "parts/equip/wpn_knight_f_dagger.json",
-          "1265": "parts/equip/wpn_knight_f_dagger.json",
           "1301": "parts/equip/wpn_knight_f_axe.json",
           "1302": "parts/equip/wpn_knight_f_axe.json",
           "1304": "parts/equip/wpn_knight_f_axe.json",
@@ -16646,10 +17687,6 @@
           "1222": "parts/equip/wpn_knight_peco_m_dagger.json",
           "1228": "parts/equip/wpn_knight_peco_m_dagger.json",
           "1234": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1250": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1253": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1261": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1265": "parts/equip/wpn_knight_peco_m_dagger.json",
           "1301": "parts/equip/wpn_knight_peco_m_axe.json",
           "1302": "parts/equip/wpn_knight_peco_m_axe.json",
           "1304": "parts/equip/wpn_knight_peco_m_axe.json",
@@ -16731,10 +17768,6 @@
           "1222": "parts/equip/wpn_knight_peco_f_dagger.json",
           "1228": "parts/equip/wpn_knight_peco_f_dagger.json",
           "1234": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1250": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1253": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1261": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1265": "parts/equip/wpn_knight_peco_f_dagger.json",
           "1301": "parts/equip/wpn_knight_peco_f_axe.json",
           "1302": "parts/equip/wpn_knight_peco_f_axe.json",
           "1304": "parts/equip/wpn_knight_peco_f_axe.json",
@@ -16818,10 +17851,6 @@
           "1222": "parts/equip/wpn_crusader_m_dagger.json",
           "1228": "parts/equip/wpn_crusader_m_dagger.json",
           "1234": "parts/equip/wpn_crusader_m_dagger.json",
-          "1250": "parts/equip/wpn_crusader_m_dagger.json",
-          "1253": "parts/equip/wpn_crusader_m_dagger.json",
-          "1261": "parts/equip/wpn_crusader_m_dagger.json",
-          "1265": "parts/equip/wpn_crusader_m_dagger.json",
           "1301": "parts/equip/wpn_crusader_m_axe.json",
           "1302": "parts/equip/wpn_crusader_m_axe.json",
           "1304": "parts/equip/wpn_crusader_m_axe.json",
@@ -16903,10 +17932,6 @@
           "1222": "parts/equip/wpn_crusader_f_dagger.json",
           "1228": "parts/equip/wpn_crusader_f_dagger.json",
           "1234": "parts/equip/wpn_crusader_f_dagger.json",
-          "1250": "parts/equip/wpn_crusader_f_dagger.json",
-          "1253": "parts/equip/wpn_crusader_f_dagger.json",
-          "1261": "parts/equip/wpn_crusader_f_dagger.json",
-          "1265": "parts/equip/wpn_crusader_f_dagger.json",
           "1301": "parts/equip/wpn_crusader_f_axe.json",
           "1302": "parts/equip/wpn_crusader_f_axe.json",
           "1304": "parts/equip/wpn_crusader_f_axe.json",
@@ -16990,10 +18015,6 @@
           "1222": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "1228": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "1234": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1250": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1253": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1261": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1265": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "1301": "parts/equip/wpn_crusader_peco_m_axe.json",
           "1302": "parts/equip/wpn_crusader_peco_m_axe.json",
           "1304": "parts/equip/wpn_crusader_peco_m_axe.json",
@@ -17075,10 +18096,6 @@
           "1222": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "1228": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "1234": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1250": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1253": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1261": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1265": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "1301": "parts/equip/wpn_crusader_peco_f_axe.json",
           "1302": "parts/equip/wpn_crusader_peco_f_axe.json",
           "1304": "parts/equip/wpn_crusader_peco_f_axe.json",
@@ -17155,10 +18172,6 @@
           "1222": "parts/equip/wpn_merchant_m_dagger.json",
           "1228": "parts/equip/wpn_merchant_m_dagger.json",
           "1234": "parts/equip/wpn_merchant_m_dagger.json",
-          "1250": "parts/equip/wpn_merchant_m_dagger.json",
-          "1253": "parts/equip/wpn_merchant_m_dagger.json",
-          "1261": "parts/equip/wpn_merchant_m_dagger.json",
-          "1265": "parts/equip/wpn_merchant_m_dagger.json",
           "1301": "parts/equip/wpn_merchant_m_axe.json",
           "1302": "parts/equip/wpn_merchant_m_axe.json",
           "1304": "parts/equip/wpn_merchant_m_axe.json",
@@ -17225,10 +18238,6 @@
           "1222": "parts/equip/wpn_merchant_f_dagger.json",
           "1228": "parts/equip/wpn_merchant_f_dagger.json",
           "1234": "parts/equip/wpn_merchant_f_dagger.json",
-          "1250": "parts/equip/wpn_merchant_f_dagger.json",
-          "1253": "parts/equip/wpn_merchant_f_dagger.json",
-          "1261": "parts/equip/wpn_merchant_f_dagger.json",
-          "1265": "parts/equip/wpn_merchant_f_dagger.json",
           "1301": "parts/equip/wpn_merchant_f_axe.json",
           "1302": "parts/equip/wpn_merchant_f_axe.json",
           "1304": "parts/equip/wpn_merchant_f_axe.json",
@@ -17297,10 +18306,6 @@
           "1222": "parts/equip/wpn_thief_m_dagger.json",
           "1228": "parts/equip/wpn_thief_m_dagger.json",
           "1234": "parts/equip/wpn_thief_m_dagger.json",
-          "1250": "parts/equip/wpn_thief_m_dagger.json",
-          "1253": "parts/equip/wpn_thief_m_dagger.json",
-          "1261": "parts/equip/wpn_thief_m_dagger.json",
-          "1265": "parts/equip/wpn_thief_m_dagger.json",
           "1701": "parts/equip/wpn_thief_m_bow.json",
           "1702": "parts/equip/wpn_thief_m_bow.json",
           "1704": "parts/equip/wpn_thief_m_bow.json",
@@ -17354,10 +18359,6 @@
           "1222": "parts/equip/wpn_thief_f_dagger.json",
           "1228": "parts/equip/wpn_thief_f_dagger.json",
           "1234": "parts/equip/wpn_thief_f_dagger.json",
-          "1250": "parts/equip/wpn_thief_f_dagger.json",
-          "1253": "parts/equip/wpn_thief_f_dagger.json",
-          "1261": "parts/equip/wpn_thief_f_dagger.json",
-          "1265": "parts/equip/wpn_thief_f_dagger.json",
           "1701": "parts/equip/wpn_thief_f_bow.json",
           "1702": "parts/equip/wpn_thief_f_bow.json",
           "1704": "parts/equip/wpn_thief_f_bow.json",
@@ -17519,10 +18520,6 @@
           "1222": "parts/equip/wpn_rogue_m_dagger.json",
           "1228": "parts/equip/wpn_rogue_m_dagger.json",
           "1234": "parts/equip/wpn_rogue_m_dagger.json",
-          "1250": "parts/equip/wpn_rogue_m_dagger.json",
-          "1253": "parts/equip/wpn_rogue_m_dagger.json",
-          "1261": "parts/equip/wpn_rogue_m_dagger.json",
-          "1265": "parts/equip/wpn_rogue_m_dagger.json",
           "1701": "parts/equip/wpn_rogue_m_bow.json",
           "1702": "parts/equip/wpn_rogue_m_bow.json",
           "1704": "parts/equip/wpn_rogue_m_bow.json",
@@ -17576,10 +18573,6 @@
           "1222": "parts/equip/wpn_rogue_f_dagger.json",
           "1228": "parts/equip/wpn_rogue_f_dagger.json",
           "1234": "parts/equip/wpn_rogue_f_dagger.json",
-          "1250": "parts/equip/wpn_rogue_f_dagger.json",
-          "1253": "parts/equip/wpn_rogue_f_dagger.json",
-          "1261": "parts/equip/wpn_rogue_f_dagger.json",
-          "1265": "parts/equip/wpn_rogue_f_dagger.json",
           "1701": "parts/equip/wpn_rogue_f_bow.json",
           "1702": "parts/equip/wpn_rogue_f_bow.json",
           "1704": "parts/equip/wpn_rogue_f_bow.json",
@@ -17635,10 +18628,6 @@
           "1222": "parts/equip/wpn_blacksmith_m_dagger.json",
           "1228": "parts/equip/wpn_blacksmith_m_dagger.json",
           "1234": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1250": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1253": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1261": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1265": "parts/equip/wpn_blacksmith_m_dagger.json",
           "1301": "parts/equip/wpn_blacksmith_m_axe.json",
           "1302": "parts/equip/wpn_blacksmith_m_axe.json",
           "1304": "parts/equip/wpn_blacksmith_m_axe.json",
@@ -17705,10 +18694,6 @@
           "1222": "parts/equip/wpn_blacksmith_f_dagger.json",
           "1228": "parts/equip/wpn_blacksmith_f_dagger.json",
           "1234": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1250": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1253": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1261": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1265": "parts/equip/wpn_blacksmith_f_dagger.json",
           "1301": "parts/equip/wpn_blacksmith_f_axe.json",
           "1302": "parts/equip/wpn_blacksmith_f_axe.json",
           "1304": "parts/equip/wpn_blacksmith_f_axe.json",
@@ -17777,10 +18762,6 @@
           "1222": "parts/equip/wpn_alchemist_m_dagger.json",
           "1228": "parts/equip/wpn_alchemist_m_dagger.json",
           "1234": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1250": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1253": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1261": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1265": "parts/equip/wpn_alchemist_m_dagger.json",
           "1301": "parts/equip/wpn_alchemist_m_axe.json",
           "1302": "parts/equip/wpn_alchemist_m_axe.json",
           "1304": "parts/equip/wpn_alchemist_m_axe.json",
@@ -17847,10 +18828,6 @@
           "1222": "parts/equip/wpn_alchemist_f_dagger.json",
           "1228": "parts/equip/wpn_alchemist_f_dagger.json",
           "1234": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1250": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1253": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1261": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1265": "parts/equip/wpn_alchemist_f_dagger.json",
           "1301": "parts/equip/wpn_alchemist_f_axe.json",
           "1302": "parts/equip/wpn_alchemist_f_axe.json",
           "1304": "parts/equip/wpn_alchemist_f_axe.json",
@@ -17904,10 +18881,6 @@
           "1222": "parts/equip/wpn_ninja_m_dagger.json",
           "1228": "parts/equip/wpn_ninja_m_dagger.json",
           "1234": "parts/equip/wpn_ninja_m_dagger.json",
-          "1250": "parts/equip/wpn_ninja_m_dagger.json",
-          "1253": "parts/equip/wpn_ninja_m_dagger.json",
-          "1261": "parts/equip/wpn_ninja_m_dagger.json",
-          "1265": "parts/equip/wpn_ninja_m_dagger.json",
           "13001": "parts/equip/wpn_ninja_m_dagger.json",
           "13006": "parts/equip/wpn_ninja_m_dagger.json",
           "13007": "parts/equip/wpn_ninja_m_dagger.json",
@@ -17935,10 +18908,6 @@
           "1222": "parts/equip/wpn_ninja_f_dagger.json",
           "1228": "parts/equip/wpn_ninja_f_dagger.json",
           "1234": "parts/equip/wpn_ninja_f_dagger.json",
-          "1250": "parts/equip/wpn_ninja_f_dagger.json",
-          "1253": "parts/equip/wpn_ninja_f_dagger.json",
-          "1261": "parts/equip/wpn_ninja_f_dagger.json",
-          "1265": "parts/equip/wpn_ninja_f_dagger.json",
           "13001": "parts/equip/wpn_ninja_f_dagger.json",
           "13006": "parts/equip/wpn_ninja_f_dagger.json",
           "13007": "parts/equip/wpn_ninja_f_dagger.json",
@@ -17968,10 +18937,6 @@
           "1222": "parts/equip/wpn_archer_m_dagger.json",
           "1228": "parts/equip/wpn_archer_m_dagger.json",
           "1234": "parts/equip/wpn_archer_m_dagger.json",
-          "1250": "parts/equip/wpn_archer_m_dagger.json",
-          "1253": "parts/equip/wpn_archer_m_dagger.json",
-          "1261": "parts/equip/wpn_archer_m_dagger.json",
-          "1265": "parts/equip/wpn_archer_m_dagger.json",
           "1701": "parts/equip/wpn_archer_m_bow.json",
           "1702": "parts/equip/wpn_archer_m_bow.json",
           "1704": "parts/equip/wpn_archer_m_bow.json",
@@ -18008,10 +18973,6 @@
           "1222": "parts/equip/wpn_archer_f_dagger.json",
           "1228": "parts/equip/wpn_archer_f_dagger.json",
           "1234": "parts/equip/wpn_archer_f_dagger.json",
-          "1250": "parts/equip/wpn_archer_f_dagger.json",
-          "1253": "parts/equip/wpn_archer_f_dagger.json",
-          "1261": "parts/equip/wpn_archer_f_dagger.json",
-          "1265": "parts/equip/wpn_archer_f_dagger.json",
           "1701": "parts/equip/wpn_archer_f_bow.json",
           "1702": "parts/equip/wpn_archer_f_bow.json",
           "1704": "parts/equip/wpn_archer_f_bow.json",
@@ -18050,10 +19011,6 @@
           "1222": "parts/equip/wpn_mage_m_dagger.json",
           "1228": "parts/equip/wpn_mage_m_dagger.json",
           "1234": "parts/equip/wpn_mage_m_dagger.json",
-          "1250": "parts/equip/wpn_mage_m_dagger.json",
-          "1253": "parts/equip/wpn_mage_m_dagger.json",
-          "1261": "parts/equip/wpn_mage_m_dagger.json",
-          "1265": "parts/equip/wpn_mage_m_dagger.json",
           "1601": "parts/equip/wpn_mage_m_rod.json",
           "1602": "parts/equip/wpn_mage_m_rod.json",
           "1604": "parts/equip/wpn_mage_m_rod.json",
@@ -18088,10 +19045,6 @@
           "1222": "parts/equip/wpn_mage_f_dagger.json",
           "1228": "parts/equip/wpn_mage_f_dagger.json",
           "1234": "parts/equip/wpn_mage_f_dagger.json",
-          "1250": "parts/equip/wpn_mage_f_dagger.json",
-          "1253": "parts/equip/wpn_mage_f_dagger.json",
-          "1261": "parts/equip/wpn_mage_f_dagger.json",
-          "1265": "parts/equip/wpn_mage_f_dagger.json",
           "1601": "parts/equip/wpn_mage_f_rod.json",
           "1602": "parts/equip/wpn_mage_f_rod.json",
           "1604": "parts/equip/wpn_mage_f_rod.json",
@@ -18128,10 +19081,6 @@
           "1222": "parts/equip/wpn_wizard_m_dagger.json",
           "1228": "parts/equip/wpn_wizard_m_dagger.json",
           "1234": "parts/equip/wpn_wizard_m_dagger.json",
-          "1250": "parts/equip/wpn_wizard_m_dagger.json",
-          "1253": "parts/equip/wpn_wizard_m_dagger.json",
-          "1261": "parts/equip/wpn_wizard_m_dagger.json",
-          "1265": "parts/equip/wpn_wizard_m_dagger.json",
           "1601": "parts/equip/wpn_wizard_m_rod.json",
           "1602": "parts/equip/wpn_wizard_m_rod.json",
           "1604": "parts/equip/wpn_wizard_m_rod.json",
@@ -18166,10 +19115,6 @@
           "1222": "parts/equip/wpn_wizard_f_dagger.json",
           "1228": "parts/equip/wpn_wizard_f_dagger.json",
           "1234": "parts/equip/wpn_wizard_f_dagger.json",
-          "1250": "parts/equip/wpn_wizard_f_dagger.json",
-          "1253": "parts/equip/wpn_wizard_f_dagger.json",
-          "1261": "parts/equip/wpn_wizard_f_dagger.json",
-          "1265": "parts/equip/wpn_wizard_f_dagger.json",
           "1601": "parts/equip/wpn_wizard_f_rod.json",
           "1602": "parts/equip/wpn_wizard_f_rod.json",
           "1604": "parts/equip/wpn_wizard_f_rod.json",
@@ -18206,10 +19151,6 @@
           "1222": "parts/equip/wpn_sage_m_dagger.json",
           "1228": "parts/equip/wpn_sage_m_dagger.json",
           "1234": "parts/equip/wpn_sage_m_dagger.json",
-          "1250": "parts/equip/wpn_sage_m_dagger.json",
-          "1253": "parts/equip/wpn_sage_m_dagger.json",
-          "1261": "parts/equip/wpn_sage_m_dagger.json",
-          "1265": "parts/equip/wpn_sage_m_dagger.json",
           "1550": "parts/equip/wpn_sage_m_1550.json",
           "1553": "parts/equip/wpn_sage_m_1553.json",
           "1555": "parts/equip/wpn_sage_m_1555.json",
@@ -18249,10 +19190,6 @@
           "1222": "parts/equip/wpn_sage_f_dagger.json",
           "1228": "parts/equip/wpn_sage_f_dagger.json",
           "1234": "parts/equip/wpn_sage_f_dagger.json",
-          "1250": "parts/equip/wpn_sage_f_dagger.json",
-          "1253": "parts/equip/wpn_sage_f_dagger.json",
-          "1261": "parts/equip/wpn_sage_f_dagger.json",
-          "1265": "parts/equip/wpn_sage_f_dagger.json",
           "1550": "parts/equip/wpn_sage_f_1550.json",
           "1553": "parts/equip/wpn_sage_f_1553.json",
           "1555": "parts/equip/wpn_sage_f_1555.json",
@@ -18294,10 +19231,6 @@
           "1222": "parts/equip/wpn_hunter_m_dagger.json",
           "1228": "parts/equip/wpn_hunter_m_dagger.json",
           "1234": "parts/equip/wpn_hunter_m_dagger.json",
-          "1250": "parts/equip/wpn_hunter_m_dagger.json",
-          "1253": "parts/equip/wpn_hunter_m_dagger.json",
-          "1261": "parts/equip/wpn_hunter_m_dagger.json",
-          "1265": "parts/equip/wpn_hunter_m_dagger.json",
           "1701": "parts/equip/wpn_hunter_m_bow.json",
           "1702": "parts/equip/wpn_hunter_m_bow.json",
           "1704": "parts/equip/wpn_hunter_m_bow.json",
@@ -18334,10 +19267,6 @@
           "1222": "parts/equip/wpn_hunter_f_dagger.json",
           "1228": "parts/equip/wpn_hunter_f_dagger.json",
           "1234": "parts/equip/wpn_hunter_f_dagger.json",
-          "1250": "parts/equip/wpn_hunter_f_dagger.json",
-          "1253": "parts/equip/wpn_hunter_f_dagger.json",
-          "1261": "parts/equip/wpn_hunter_f_dagger.json",
-          "1265": "parts/equip/wpn_hunter_f_dagger.json",
           "1701": "parts/equip/wpn_hunter_f_bow.json",
           "1702": "parts/equip/wpn_hunter_f_bow.json",
           "1704": "parts/equip/wpn_hunter_f_bow.json",
@@ -18376,10 +19305,6 @@
           "1222": "parts/equip/wpn_bard_m_dagger.json",
           "1228": "parts/equip/wpn_bard_m_dagger.json",
           "1234": "parts/equip/wpn_bard_m_dagger.json",
-          "1250": "parts/equip/wpn_bard_m_dagger.json",
-          "1253": "parts/equip/wpn_bard_m_dagger.json",
-          "1261": "parts/equip/wpn_bard_m_dagger.json",
-          "1265": "parts/equip/wpn_bard_m_dagger.json",
           "1701": "parts/equip/wpn_bard_m_bow.json",
           "1702": "parts/equip/wpn_bard_m_bow.json",
           "1704": "parts/equip/wpn_bard_m_bow.json",
@@ -18420,10 +19345,6 @@
           "1222": "parts/equip/wpn_bard_f_dagger.json",
           "1228": "parts/equip/wpn_bard_f_dagger.json",
           "1234": "parts/equip/wpn_bard_f_dagger.json",
-          "1250": "parts/equip/wpn_bard_f_dagger.json",
-          "1253": "parts/equip/wpn_bard_f_dagger.json",
-          "1261": "parts/equip/wpn_bard_f_dagger.json",
-          "1265": "parts/equip/wpn_bard_f_dagger.json",
           "1701": "parts/equip/wpn_bard_f_bow.json",
           "1702": "parts/equip/wpn_bard_f_bow.json",
           "1704": "parts/equip/wpn_bard_f_bow.json",
@@ -18718,10 +19639,6 @@
           "1222": "parts/equip/wpn_crusader_m_dagger.json",
           "1228": "parts/equip/wpn_crusader_m_dagger.json",
           "1234": "parts/equip/wpn_crusader_m_dagger.json",
-          "1250": "parts/equip/wpn_crusader_m_dagger.json",
-          "1253": "parts/equip/wpn_crusader_m_dagger.json",
-          "1261": "parts/equip/wpn_crusader_m_dagger.json",
-          "1265": "parts/equip/wpn_crusader_m_dagger.json",
           "1301": "parts/equip/wpn_crusader_m_axe.json",
           "1302": "parts/equip/wpn_crusader_m_axe.json",
           "1304": "parts/equip/wpn_crusader_m_axe.json",
@@ -18803,10 +19720,6 @@
           "1222": "parts/equip/wpn_crusader_f_dagger.json",
           "1228": "parts/equip/wpn_crusader_f_dagger.json",
           "1234": "parts/equip/wpn_crusader_f_dagger.json",
-          "1250": "parts/equip/wpn_crusader_f_dagger.json",
-          "1253": "parts/equip/wpn_crusader_f_dagger.json",
-          "1261": "parts/equip/wpn_crusader_f_dagger.json",
-          "1265": "parts/equip/wpn_crusader_f_dagger.json",
           "1301": "parts/equip/wpn_crusader_f_axe.json",
           "1302": "parts/equip/wpn_crusader_f_axe.json",
           "1304": "parts/equip/wpn_crusader_f_axe.json",
@@ -18868,10 +19781,6 @@
           "1222": "parts/equip/wpn_sage_m_dagger.json",
           "1228": "parts/equip/wpn_sage_m_dagger.json",
           "1234": "parts/equip/wpn_sage_m_dagger.json",
-          "1250": "parts/equip/wpn_sage_m_dagger.json",
-          "1253": "parts/equip/wpn_sage_m_dagger.json",
-          "1261": "parts/equip/wpn_sage_m_dagger.json",
-          "1265": "parts/equip/wpn_sage_m_dagger.json",
           "1550": "parts/equip/wpn_sage_m_1550.json",
           "1553": "parts/equip/wpn_sage_m_1553.json",
           "1555": "parts/equip/wpn_sage_m_1555.json",
@@ -18911,10 +19820,6 @@
           "1222": "parts/equip/wpn_sage_f_dagger.json",
           "1228": "parts/equip/wpn_sage_f_dagger.json",
           "1234": "parts/equip/wpn_sage_f_dagger.json",
-          "1250": "parts/equip/wpn_sage_f_dagger.json",
-          "1253": "parts/equip/wpn_sage_f_dagger.json",
-          "1261": "parts/equip/wpn_sage_f_dagger.json",
-          "1265": "parts/equip/wpn_sage_f_dagger.json",
           "1550": "parts/equip/wpn_sage_f_1550.json",
           "1553": "parts/equip/wpn_sage_f_1553.json",
           "1555": "parts/equip/wpn_sage_f_1555.json",
@@ -19020,10 +19925,6 @@
           "1222": "parts/equip/wpn_hunter_m_dagger.json",
           "1228": "parts/equip/wpn_hunter_m_dagger.json",
           "1234": "parts/equip/wpn_hunter_m_dagger.json",
-          "1250": "parts/equip/wpn_hunter_m_dagger.json",
-          "1253": "parts/equip/wpn_hunter_m_dagger.json",
-          "1261": "parts/equip/wpn_hunter_m_dagger.json",
-          "1265": "parts/equip/wpn_hunter_m_dagger.json",
           "1701": "parts/equip/wpn_hunter_m_bow.json",
           "1702": "parts/equip/wpn_hunter_m_bow.json",
           "1704": "parts/equip/wpn_hunter_m_bow.json",
@@ -19060,10 +19961,6 @@
           "1222": "parts/equip/wpn_hunter_f_dagger.json",
           "1228": "parts/equip/wpn_hunter_f_dagger.json",
           "1234": "parts/equip/wpn_hunter_f_dagger.json",
-          "1250": "parts/equip/wpn_hunter_f_dagger.json",
-          "1253": "parts/equip/wpn_hunter_f_dagger.json",
-          "1261": "parts/equip/wpn_hunter_f_dagger.json",
-          "1265": "parts/equip/wpn_hunter_f_dagger.json",
           "1701": "parts/equip/wpn_hunter_f_bow.json",
           "1702": "parts/equip/wpn_hunter_f_bow.json",
           "1704": "parts/equip/wpn_hunter_f_bow.json",
@@ -19124,10 +20021,6 @@
           "1222": "parts/equip/wpn_knight_m_dagger.json",
           "1228": "parts/equip/wpn_knight_m_dagger.json",
           "1234": "parts/equip/wpn_knight_m_dagger.json",
-          "1250": "parts/equip/wpn_knight_m_dagger.json",
-          "1253": "parts/equip/wpn_knight_m_dagger.json",
-          "1261": "parts/equip/wpn_knight_m_dagger.json",
-          "1265": "parts/equip/wpn_knight_m_dagger.json",
           "1301": "parts/equip/wpn_knight_m_axe.json",
           "1302": "parts/equip/wpn_knight_m_axe.json",
           "1304": "parts/equip/wpn_knight_m_axe.json",
@@ -19209,10 +20102,6 @@
           "1222": "parts/equip/wpn_knight_f_dagger.json",
           "1228": "parts/equip/wpn_knight_f_dagger.json",
           "1234": "parts/equip/wpn_knight_f_dagger.json",
-          "1250": "parts/equip/wpn_knight_f_dagger.json",
-          "1253": "parts/equip/wpn_knight_f_dagger.json",
-          "1261": "parts/equip/wpn_knight_f_dagger.json",
-          "1265": "parts/equip/wpn_knight_f_dagger.json",
           "1301": "parts/equip/wpn_knight_f_axe.json",
           "1302": "parts/equip/wpn_knight_f_axe.json",
           "1304": "parts/equip/wpn_knight_f_axe.json",
@@ -19296,10 +20185,6 @@
           "1222": "parts/equip/wpn_knight_peco_m_dagger.json",
           "1228": "parts/equip/wpn_knight_peco_m_dagger.json",
           "1234": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1250": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1253": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1261": "parts/equip/wpn_knight_peco_m_dagger.json",
-          "1265": "parts/equip/wpn_knight_peco_m_dagger.json",
           "1301": "parts/equip/wpn_knight_peco_m_axe.json",
           "1302": "parts/equip/wpn_knight_peco_m_axe.json",
           "1304": "parts/equip/wpn_knight_peco_m_axe.json",
@@ -19381,10 +20266,6 @@
           "1222": "parts/equip/wpn_knight_peco_f_dagger.json",
           "1228": "parts/equip/wpn_knight_peco_f_dagger.json",
           "1234": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1250": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1253": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1261": "parts/equip/wpn_knight_peco_f_dagger.json",
-          "1265": "parts/equip/wpn_knight_peco_f_dagger.json",
           "1301": "parts/equip/wpn_knight_peco_f_axe.json",
           "1302": "parts/equip/wpn_knight_peco_f_axe.json",
           "1304": "parts/equip/wpn_knight_peco_f_axe.json",
@@ -19468,10 +20349,6 @@
           "1222": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "1228": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "1234": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1250": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1253": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1261": "parts/equip/wpn_crusader_peco_m_dagger.json",
-          "1265": "parts/equip/wpn_crusader_peco_m_dagger.json",
           "1301": "parts/equip/wpn_crusader_peco_m_axe.json",
           "1302": "parts/equip/wpn_crusader_peco_m_axe.json",
           "1304": "parts/equip/wpn_crusader_peco_m_axe.json",
@@ -19553,10 +20430,6 @@
           "1222": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "1228": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "1234": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1250": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1253": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1261": "parts/equip/wpn_crusader_peco_f_dagger.json",
-          "1265": "parts/equip/wpn_crusader_peco_f_dagger.json",
           "1301": "parts/equip/wpn_crusader_peco_f_axe.json",
           "1302": "parts/equip/wpn_crusader_peco_f_axe.json",
           "1304": "parts/equip/wpn_crusader_peco_f_axe.json",
@@ -19618,10 +20491,6 @@
           "1222": "parts/equip/wpn_wizard_m_dagger.json",
           "1228": "parts/equip/wpn_wizard_m_dagger.json",
           "1234": "parts/equip/wpn_wizard_m_dagger.json",
-          "1250": "parts/equip/wpn_wizard_m_dagger.json",
-          "1253": "parts/equip/wpn_wizard_m_dagger.json",
-          "1261": "parts/equip/wpn_wizard_m_dagger.json",
-          "1265": "parts/equip/wpn_wizard_m_dagger.json",
           "1601": "parts/equip/wpn_wizard_m_rod.json",
           "1602": "parts/equip/wpn_wizard_m_rod.json",
           "1604": "parts/equip/wpn_wizard_m_rod.json",
@@ -19656,10 +20525,6 @@
           "1222": "parts/equip/wpn_wizard_f_dagger.json",
           "1228": "parts/equip/wpn_wizard_f_dagger.json",
           "1234": "parts/equip/wpn_wizard_f_dagger.json",
-          "1250": "parts/equip/wpn_wizard_f_dagger.json",
-          "1253": "parts/equip/wpn_wizard_f_dagger.json",
-          "1261": "parts/equip/wpn_wizard_f_dagger.json",
-          "1265": "parts/equip/wpn_wizard_f_dagger.json",
           "1601": "parts/equip/wpn_wizard_f_rod.json",
           "1602": "parts/equip/wpn_wizard_f_rod.json",
           "1604": "parts/equip/wpn_wizard_f_rod.json",
@@ -19696,10 +20561,6 @@
           "1222": "parts/equip/wpn_bard_m_dagger.json",
           "1228": "parts/equip/wpn_bard_m_dagger.json",
           "1234": "parts/equip/wpn_bard_m_dagger.json",
-          "1250": "parts/equip/wpn_bard_m_dagger.json",
-          "1253": "parts/equip/wpn_bard_m_dagger.json",
-          "1261": "parts/equip/wpn_bard_m_dagger.json",
-          "1265": "parts/equip/wpn_bard_m_dagger.json",
           "1701": "parts/equip/wpn_bard_m_bow.json",
           "1702": "parts/equip/wpn_bard_m_bow.json",
           "1704": "parts/equip/wpn_bard_m_bow.json",
@@ -19742,10 +20603,6 @@
           "1222": "parts/equip/wpn_bard_f_dagger.json",
           "1228": "parts/equip/wpn_bard_f_dagger.json",
           "1234": "parts/equip/wpn_bard_f_dagger.json",
-          "1250": "parts/equip/wpn_bard_f_dagger.json",
-          "1253": "parts/equip/wpn_bard_f_dagger.json",
-          "1261": "parts/equip/wpn_bard_f_dagger.json",
-          "1265": "parts/equip/wpn_bard_f_dagger.json",
           "1701": "parts/equip/wpn_bard_f_bow.json",
           "1702": "parts/equip/wpn_bard_f_bow.json",
           "1704": "parts/equip/wpn_bard_f_bow.json",
@@ -19977,10 +20834,6 @@
           "1222": "parts/equip/wpn_rogue_m_dagger.json",
           "1228": "parts/equip/wpn_rogue_m_dagger.json",
           "1234": "parts/equip/wpn_rogue_m_dagger.json",
-          "1250": "parts/equip/wpn_rogue_m_dagger.json",
-          "1253": "parts/equip/wpn_rogue_m_dagger.json",
-          "1261": "parts/equip/wpn_rogue_m_dagger.json",
-          "1265": "parts/equip/wpn_rogue_m_dagger.json",
           "1701": "parts/equip/wpn_rogue_m_bow.json",
           "1702": "parts/equip/wpn_rogue_m_bow.json",
           "1704": "parts/equip/wpn_rogue_m_bow.json",
@@ -20034,10 +20887,6 @@
           "1222": "parts/equip/wpn_rogue_f_dagger.json",
           "1228": "parts/equip/wpn_rogue_f_dagger.json",
           "1234": "parts/equip/wpn_rogue_f_dagger.json",
-          "1250": "parts/equip/wpn_rogue_f_dagger.json",
-          "1253": "parts/equip/wpn_rogue_f_dagger.json",
-          "1261": "parts/equip/wpn_rogue_f_dagger.json",
-          "1265": "parts/equip/wpn_rogue_f_dagger.json",
           "1701": "parts/equip/wpn_rogue_f_bow.json",
           "1702": "parts/equip/wpn_rogue_f_bow.json",
           "1704": "parts/equip/wpn_rogue_f_bow.json",
@@ -20093,10 +20942,6 @@
           "1222": "parts/equip/wpn_blacksmith_m_dagger.json",
           "1228": "parts/equip/wpn_blacksmith_m_dagger.json",
           "1234": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1250": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1253": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1261": "parts/equip/wpn_blacksmith_m_dagger.json",
-          "1265": "parts/equip/wpn_blacksmith_m_dagger.json",
           "1301": "parts/equip/wpn_blacksmith_m_axe.json",
           "1302": "parts/equip/wpn_blacksmith_m_axe.json",
           "1304": "parts/equip/wpn_blacksmith_m_axe.json",
@@ -20163,10 +21008,6 @@
           "1222": "parts/equip/wpn_blacksmith_f_dagger.json",
           "1228": "parts/equip/wpn_blacksmith_f_dagger.json",
           "1234": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1250": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1253": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1261": "parts/equip/wpn_blacksmith_f_dagger.json",
-          "1265": "parts/equip/wpn_blacksmith_f_dagger.json",
           "1301": "parts/equip/wpn_blacksmith_f_axe.json",
           "1302": "parts/equip/wpn_blacksmith_f_axe.json",
           "1304": "parts/equip/wpn_blacksmith_f_axe.json",
@@ -20235,10 +21076,6 @@
           "1222": "parts/equip/wpn_alchemist_m_dagger.json",
           "1228": "parts/equip/wpn_alchemist_m_dagger.json",
           "1234": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1250": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1253": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1261": "parts/equip/wpn_alchemist_m_dagger.json",
-          "1265": "parts/equip/wpn_alchemist_m_dagger.json",
           "1301": "parts/equip/wpn_alchemist_m_axe.json",
           "1302": "parts/equip/wpn_alchemist_m_axe.json",
           "1304": "parts/equip/wpn_alchemist_m_axe.json",
@@ -20305,10 +21142,6 @@
           "1222": "parts/equip/wpn_alchemist_f_dagger.json",
           "1228": "parts/equip/wpn_alchemist_f_dagger.json",
           "1234": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1250": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1253": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1261": "parts/equip/wpn_alchemist_f_dagger.json",
-          "1265": "parts/equip/wpn_alchemist_f_dagger.json",
           "1301": "parts/equip/wpn_alchemist_f_axe.json",
           "1302": "parts/equip/wpn_alchemist_f_axe.json",
           "1304": "parts/equip/wpn_alchemist_f_axe.json",

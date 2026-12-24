@@ -13,6 +13,10 @@ export function isCustomAsset(path){
   return !path.split("/").some(part=>part.startsWith("."));
 }
 
+// Player news and town letters. They change no game code.
+export const ANNOUNCEMENT_FILES=["release.json","release-translations.json","mail.json"].map(file=>`${GAME_DIRECTORY}/${file}`);
+const withoutAnnouncements=entries=>entries.filter(entry=>!ANNOUNCEMENT_FILES.includes(entry.path));
+
 // Match the files staged by stage-pages.mjs, including removals and renamed assets.
 export function gameFingerprint(entries){
   if(!Array.isArray(entries))throw new Error("Missing game tree");
@@ -21,11 +25,14 @@ export function gameFingerprint(entries){
   // The script shapes the published site only where custom artwork exists.
   const inputs=entries.some(entry=>typeof entry.path==="string" && entry.type!=="tree" && isCustomAsset(entry.path))
     ?[...PUBLISHED_BUILD_INPUTS,CUSTOM_BUILD_INPUT]:PUBLISHED_BUILD_INPUTS;
+  const skillOverrides=entries.some(({path,type})=>typeof path==="string" && type!=="tree" &&
+    isCustomAsset(path) && (path.startsWith(CUSTOM_DIRECTORY+"/str/skills/") || path===CUSTOM_DIRECTORY+"/manifest.json"));
   const seen=new Set();
   for(const entry of entries){
     if(typeof entry.path!=="string")throw new Error("Invalid tree path");
     const game=entry.path.startsWith(`${GAME_DIRECTORY}/`) && !entry.path.startsWith(`${GAME_DIRECTORY}/backup-info/`);
-    if((!game && !inputs.includes(entry.path) && !isCustomAsset(entry.path)) || entry.type==="tree")continue;
+    const archive=skillOverrides && entry.path.startsWith("scripts/legacy-skill-assets/");
+    if((!game && !archive && !inputs.includes(entry.path) && !isCustomAsset(entry.path)) || entry.type==="tree")continue;
     if(entry.type!=="blob" || !["100644","100755","120000"].includes(entry.mode) || !/^[a-f0-9]{40}$/.test(entry.sha))throw new Error("Unsupported published game entry");
     if(seen.has(entry.path))throw new Error("Duplicate game path");
     seen.add(entry.path);
@@ -71,11 +78,12 @@ export async function contentPlan({get,repository,branch="main",entries}){
   if(!/^[\w.-]+\/[\w.-]+$/.test(repository))throw new Error("Invalid repository");
   const fingerprint=gameFingerprint(entries);
   const previous=await lastSuccessfulDeployment(get,repository,branch);
-  if(!previous)return {changed:true,previousSha:null,fingerprint,reason:"first publication"};
+  if(!previous)return {changed:true,announcementOnly:false,previousSha:null,fingerprint,reason:"first publication"};
   const tree=await get(`/repos/${repository}/git/trees/${previous.sha}?recursive=1`);
   if(tree.truncated!==false)throw new Error("Incomplete deployed tree; refusing to deploy");
   const changed=fingerprint!==gameFingerprint(tree.tree);
-  return {changed,previousSha:previous.sha,fingerprint,reason:changed?"published game content changed":"published game content unchanged"};
+  const announcementOnly=changed && gameFingerprint(withoutAnnouncements(entries))===gameFingerprint(withoutAnnouncements(tree.tree));
+  return {changed,announcementOnly,previousSha:previous.sha,fingerprint,reason:changed?"published game content changed":"published game content unchanged"};
 }
 
 export async function githubGet(path){

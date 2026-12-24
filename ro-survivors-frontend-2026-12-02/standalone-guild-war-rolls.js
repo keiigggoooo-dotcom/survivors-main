@@ -44,7 +44,12 @@ export function lootStats(owned){
   for(const {item,vals} of Object.values(owned)){
     const def=drops[item];
     const total=def.stack?1-vals.reduce((n,v)=>n*(1-v),1):vals.reduce((n,v)=>n+v,0);
-    for(const [k,v] of Object.entries(def.stats))stats[k]=(stats[k]??0)+v*total;
+    for(const [k,v] of Object.entries(def.stats)){
+      // The native wind artifact rounds its combined refinements to whole
+      // speed percentages before they are added to other movement bonuses.
+      const bonus=item==="g_wind"&&k==="speedMult"?Math.round(total/2)/100:v*total;
+      stats[k]=(stats[k]??0)+bonus;
+    }
   }
   return stats;
 }

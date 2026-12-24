@@ -12,6 +12,7 @@ const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"
 const chars = "ro-survivors.characters.v1";
 const account = "ro-survivors.account.v1";
 const mail = "ro-survivors.mail.v1";
+const warehouse = "ro-survivors.warehouse.v1", reserve = "ro-survivors.reserve.v1";
 let browser, page;
 try {
   const url = await new Promise((resolve, reject) => {
@@ -94,6 +95,11 @@ try {
   await enter();
   await page.evaluate(() => window.makeSaveFixture());
   await page.evaluate(key => window.testProgress.setItem(key, JSON.stringify({welcome:"read",festival:"deleted"})), mail);
+  await page.evaluate(([warehouse,reserve]) => {
+    for (const key of [warehouse,reserve]) {
+      window.testProgress.setItem(key,JSON.stringify([{uid:key,itemId:1105,cards:[4115],safe:true}]));
+    }
+  },[warehouse,reserve]);
   await checkTitleButtons();
   await page.screenshot({path:results+"/select.png"});
   assert.deepEqual(await history(), []);
@@ -107,6 +113,8 @@ try {
   const original = JSON.parse(await readFile(await (await file).path(), "utf8"));
   assert.equal(original.data[chars][0].level, 12);
   assert.deepEqual(original.data[mail], {welcome:"read",festival:"deleted"});
+  assert.equal(original.data[warehouse][0].uid,warehouse);
+  assert.equal(original.data[reserve][0].uid,reserve);
   const downloads = [];
   page.on("download", item => downloads.push(item.suggestedFilename()));
   const confirmImport = async previousLevel => {
@@ -138,6 +146,7 @@ try {
 
   await setLevel(15);
   await page.evaluate(key => window.testProgress.removeItem(key), mail);
+  await page.evaluate(key => window.testProgress.removeItem(key),warehouse);
   await click("#save-paste-code");
   await area.fill("not a code");
   await click(".save-panel button.primary");
@@ -156,6 +165,7 @@ try {
   await click(".save-panel button.primary");
   await page.locator("#npc-options .primary").waitFor();
   await confirmImport(15);
+  assert.deepEqual(await page.evaluate(key => JSON.parse(window.testProgress.getItem(key)),warehouse),original.data[warehouse]);
   assert.equal(await current(), 12);
   assert.deepEqual(await page.evaluate(key => JSON.parse(window.testProgress.getItem(key)), mail), original.data[mail]);
   assert.match((await history())[0], /匯入前.*Lv.15/);
@@ -167,6 +177,9 @@ try {
       name: "test.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(save))
     });
   };
+  await loadFile({...original,data:{...original.data,[warehouse]:Array(5001).fill(original.data[warehouse][0])}});
+  await page.locator("#npc-text").filter({hasText:"相容"}).waitFor();
+  await close();
   await loadFile({...original, data:{...original.data, invalid:1}});
   await page.locator("#npc-text").filter({hasText:"相容"}).waitFor();
   await close();
@@ -349,7 +362,7 @@ try {
     6 * 1024 * 1024);
   assert.equal(await page.evaluate(key => localStorage.getItem(key), account), null);
 
-  // Show the full roster only in the preview, even with all 15 slots occupied.
+  // Show the full roster only in the preview, even with all 20 slots occupied.
   const names = await page.evaluate(async ([key, data]) => {
     const {saveHistory} = await import("./save-history.js");
     const roster = [
@@ -358,10 +371,12 @@ try {
       ["夏日微風", "taekwon", 39], ["影丸", "ninja", 58], ["凜冬", "swordsman", 72],
       ["晨星", "mage", 88], ["米雅", "archer", 36], ["晚安波利", "acolyte", 41],
       ["海風", "merchant", 29], ["銀月", "thief", 94], ["南門見", "ninja", 12],
+      ["星塵", "mage", 45], ["白狼", "swordsman", 33], ["青葉", "archer", 57],
+      ["鈴蘭", "acolyte", 26], ["赤焰", "taekwon", 64],
     ].map(([name, job, level], slot) => ({
       ...data[key][0], slot, id: "roster-" + slot, name, job, level, equipped: {},
     }));
-    for (const [reason, count, minutes] of [["restore", 12, 1450], ["import", 14, 42], ["manual", 15, 0]]) {
+    for (const [reason, count, minutes] of [["restore", 12, 1450], ["import", 14, 42], ["manual", 20, 0]]) {
       await saveHistory({reason, savedAt:new Date(Date.now() - minutes * 60000).toISOString(),
         content:JSON.stringify({...data, [key]: roster.slice(0, count)})});
     }
@@ -369,7 +384,7 @@ try {
   }, [chars, original.data]);
   await page.setViewportSize({width:390,height:770});
   const full = await history();
-  assert.match(full[0], /角色 15 · 銀月 Lv\.94/);
+  assert.match(full[0], /角色 20 · 銀月 Lv\.94/);
   assert.ok(!full[0].includes(names[0]), "history stays compact");
   for (const [width, height] of [[390,770], [320,640]]) {
     await page.setViewportSize({width,height});

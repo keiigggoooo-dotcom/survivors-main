@@ -1,0 +1,11 @@
+.costume-list { display: grid; gap: 6px; max-height: 300px; padding: 2px; overflow-y: auto; }
+.costume-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 5px 10px; font: inherit; color: var(--ro-text); text-align: left; background: #fff; border: 1px solid var(--ro-line); border-radius: 10px; cursor: pointer; }
+.costume-option:hover:not(:disabled) { border-color: var(--ro-blue-2); }
+.costume-option.active { border-color: var(--ro-blue-2); box-shadow: 0 0 0 2px var(--ro-blue-2); }
+.costume-option:disabled { opacity: .55; cursor: not-allowed; }
+.costume-option img, .costume-none { flex: none; width: 48px; height: 48px; border-radius: 8px; background: var(--ro-panel-2); }
+.costume-none { box-sizing: border-box; border: 2px dashed var(--ro-line); }
+.costume-option b, .costume-option small { display: block; }
+.costume-effects { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.costume-effects:has(:disabled) { opacity: .55; cursor: default; }
+.stylist-window .field[hidden] { display: none; }

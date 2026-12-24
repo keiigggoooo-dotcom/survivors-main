@@ -14,6 +14,7 @@ export function createLedger(options={},live=false){
       step:live?combat.step:()=>{},
     };
   }});
+  arena.player=id=>world.players.get(id);
   arena.blow=(id,hits)=>{
     const p=world.players.get(id);
     if(!p?.ready||p.offline||!p.hp)return;

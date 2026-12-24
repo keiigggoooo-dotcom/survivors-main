@@ -18,17 +18,17 @@ test("party expeditions enforce party difficulty ceilings and tier 3+ challenge 
   assert.ok(PARTY_STAGES.includes("orc_village"));
   assert.ok(PARTY_STAGES.includes("labyrinth"));
   for(const stage of ["sunken_story","glast_heim_story","endless","__proto__",7])assert.equal(validatePartyTrip({...PARTY_DEFAULT_TRIP,stage}),null);
-  const hard={count:3,damage:1.5,hp:2,speed:1.5,events:2,bank:1,pick:1.5,pace:3,bossUp:1,totem:1,extra:"ignored"};
-  assert.deepEqual(validatePartyTrip({stage:"goblin_throne",diff:hard}),{stage:"goblin_throne",diff:{count:3,damage:1.5,hp:2,speed:1.5,events:2,bank:1,bossUp:1,totem:1,pick:1.5,pace:3}});
+  const hard={count:3.5,damage:1.5,hp:2,speed:1.5,events:2,bank:1,pick:1.5,pace:3,bossUp:1,totem:1,extra:"ignored"};
+  assert.deepEqual(validatePartyTrip({stage:"goblin_throne",diff:hard}),{stage:"goblin_throne",diff:{count:3.5,damage:1.5,hp:2,speed:1.5,events:2,bank:1,bossUp:1,totem:1,pick:1.5,pace:3}});
   // Challenge checks belong to tier 3+ stages and never apply in easy mode.
   assert.deepEqual(Object.keys(validatePartyTrip({stage:"sewer",diff:hard}).diff).filter(key=>["bossUp","totem"].includes(key)),[]);
   assert.equal(validatePartyTrip({stage:"geffen",diff:{...hard,easy:1}}).diff.bossUp,undefined);
-  for(const stage of ["pyramid","orc_village","labyrinth","glast_heim","geffen_dungeon","gl_knt01","gl_prison1"]){
+  for(const stage of ["pyramid","orc_village","labyrinth","glast_heim","geffen_dungeon","gl_knt01","gl_prison1","in_sphinx5","tur_dun01","ice_dun03"]){
     const diff={...PARTY_DEFAULT_TRIP.diff,bossUp:1,totem:1,revenge:1,caster:1,pace:3};
     assert.deepEqual(validatePartyTrip({stage,diff}),{stage,diff});
     assert.deepEqual(validatePartyTrip({stage,diff:{...diff,easy:1}}).diff,{...PARTY_DEFAULT_TRIP.diff,pace:3,easy:1});
   }
-  for(const patch of [{count:3.5},{damage:1.75},{hp:0.5},{speed:"1"},{events:NaN},{bossUp:2},{easy:true}])
+  for(const patch of [{count:3.51},{count:5},{damage:1.75},{hp:0.5},{speed:"1"},{events:NaN},{bossUp:2},{easy:true}])
     assert.equal(validatePartyTrip({stage:"geffen",diff:{...PARTY_DEFAULT_TRIP.diff,...patch}}),null);
   assert.equal(validatePartyTrip({stage:"sewer",diff:{...PARTY_DEFAULT_TRIP.diff,count:1.2000000000000002}}).diff.count,1.2);
 });

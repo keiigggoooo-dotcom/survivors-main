@@ -13,11 +13,11 @@ export function standalonePresetHelp(tr, unreadable = false) {
   );
   const n = STANDALONE_PRESET_SLOTS;
   return tr(
-    `Guarda hasta ${n} presets por personaje en este navegador. Recupera con un clic tus atributos, talentos, equipo con cartas, cosméticos, tinte y mascota.`,
-    `Save up to ${n} presets per character in this browser. Restore stats, talents, gear with cards, cosmetics, dye and pet in one click.`,
-    `每個角色可在此瀏覽器儲存 ${n} 組預設組合，一鍵換回素質、天賦、裝備與卡片、外觀、染色及寵物。`,
-    `Salve até ${n} presets por personagem neste navegador. Restaure atributos, talentos, equipamento com cartas, cosméticos, tintura e mascote com um clique.`,
-    `このブラウザーにキャラクターごとに${n}つのプリセットを保存できます。ステータス、タレント、カード付き装備、コスチューム、染料、ペットをワンクリックで戻せます。`
+    `Guarda hasta ${n} presets por personaje en este navegador. Recupera gratis tus atributos, especializaciones, talentos, sellos de habilidades, equipo con cartas, cosméticos, tinte y mascota.`,
+    `Save up to ${n} presets per character in this browser. Restore stats, specializations, talents, skill seals, gear with cards, cosmetics, dye and pet for free.`,
+    `每個角色可在此瀏覽器儲存 ${n} 組預設組合，免費換回素質、專精、天賦、技能封印、裝備與卡片、外觀、染色及寵物。`,
+    `Salve até ${n} presets por personagem neste navegador. Restaure grátis atributos, especializações, talentos, selos de habilidades, equipamento com cartas, cosméticos, tintura e mascote.`,
+    `このブラウザーにキャラクターごとに${n}つのプリセットを保存できます。ステータス、専門化、タレント、スキル封印、カード付き装備、コスチューム、染料、ペットを無料で戻せます。`
   );
 }
 

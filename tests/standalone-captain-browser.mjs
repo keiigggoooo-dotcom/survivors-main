@@ -80,14 +80,14 @@ async function checkPages(page){
   assert.equal(await page.locator('#stg-go').isDisabled(),true);
   assert.match(await page.locator('#stg-detail .stg-banner-text').innerText(),/金字塔/);
   const second=await ids();
-  assert.deepEqual(second,['pyramid','orc_village','labyrinth','glast_heim','geffen_dungeon','clock_tower','biolab_b1','gl_knt01','gl_prison1']);
+  assert.deepEqual(second,['pyramid','orc_village','labyrinth','glast_heim','geffen_dungeon','clock_tower','biolab_b1','gl_knt01','gl_prison1','in_sphinx5','tur_dun01','ice_dun03']);
   assert.deepEqual([...first,...second],await page.evaluate(()=>window.__captainTest.soloOrder()));
   await visible.last().tap();
-  assert.equal(await current(),'gl_prison1');
+  assert.equal(await current(),'ice_dun03');
   await tabs.first().tap();
   assert.equal(await current(),'prontera');
   await tabs.nth(1).tap();
-  assert.equal(await current(),'gl_prison1','remember the last card in the combined chapter');
+  assert.equal(await current(),'ice_dun03','remember the last card in the combined chapter');
   await visible.first().tap();
   await page.evaluate(()=>window.__captainTest.move(-1,0));
   assert.equal(await current(),'goblin_throne');
@@ -126,7 +126,7 @@ try{
   assert.equal(await a.page.locator('#npc-dialog .ro-title').textContent(),'組隊');
   await a.page.locator('[data-party-action="create"]').click();await a.page.locator('.party-members').waitFor();const code=await a.page.locator('#party-current-code').inputValue();
   await b.page.locator('#town-party').click();if(!await b.page.locator('.party-more').evaluate(node=>node.open))await b.page.locator('.party-more summary').click();await b.page.locator('#party-room-code').fill(code);await b.page.locator('[data-party-action="join"]').click();await b.page.locator('.party-members').waitFor();
-  await a.page.locator('[data-party-action="ready"]').click();await a.page.locator('[data-party-action="close"]').click();
+  assert.equal(await a.page.locator('[data-party-action="start"]').isDisabled(),true);await a.page.locator('[data-party-action="close"]').click();
   await talk(a);await a.page.locator('[data-captain-action="solo"]').click();await a.page.locator('[data-captain-action="cancel-solo"]').waitFor();
   assert.equal(battle.rooms.get(code).members.size,2);await a.page.locator('[data-captain-action="cancel-solo"]').click();assert.equal(battle.rooms.get(code).members.size,2);
   await a.page.locator('[data-captain-action="solo"]').click();await a.page.locator('[data-captain-action="leave-solo"]').click();await a.page.locator('#stages:not(.hidden)').waitFor();

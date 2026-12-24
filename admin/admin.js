@@ -1,5 +1,6 @@
 import {warDashboard} from "./war.js";
 import {guildOverview} from "./guilds.js";
+import {pkDashboard} from "./pk.js";
 import {createClient} from "./supabase-client.js";
 import {emblem,validGuildPixels} from "./standalone-guild-war-emblem.js";
 
@@ -13,23 +14,27 @@ const stamp=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeri
 const clock=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",
   second:"2-digit",hourCycle:"h23"});
 let client, view="pending", page=1, rows=[], selected, decision, generation=0;
-let searchTimer, busy=false, signedIn=false, warUrl, bossUrls={};
+let searchTimer, busy=false, signedIn=false, warUrl, pkUrl, bossUrls={};
 const war=warDashboard({rpc,denied:()=>logout("戰鬥管理權限已變更，請重新登入。")});
+const pk=pkDashboard({rpc,denied:()=>logout("戰鬥管理權限已變更，請重新登入。")});
 const guilds=guildOverview({rpc,denied:()=>logout("公會總覽權限已變更，請重新登入。"),
   expired:()=>logout("登入已過期，請重新登入。")});
 const sections={"emblems-page":"emblems","guilds-page":"guilds","war-page":"war",
-  "shared-boss-page":"world","boss-page":"dungeon"};
+  "shared-boss-page":"world","boss-page":"dungeon","pk-page":"pk"};
 function section(name) {
   clearTimeout(searchTimer);
   generation++;
   setBusy(false);
   for(const [id,target] of Object.entries(sections))byId(id).setAttribute("aria-pressed",String(target===name));
   war.close();
+  pk.close();
   guilds.close();
   desk.hidden=name!=="emblems";
+  byId("pk").hidden=name!=="pk";
   byId("war").hidden=!["war","world","dungeon"].includes(name);
   if(name==="emblems")void refresh();
   else if(name==="guilds")guilds.open();
+  else if(name==="pk")pk.open(pkUrl);
   else war.open(name==="war"?warUrl:bossUrls[name],name==="war"?null:name);
 }
 for(const [id,name] of Object.entries(sections))byId(id).onclick=()=>section(name);
@@ -56,8 +61,9 @@ function reset(message="") {
   generation++;
   signedIn=false;
   war.close();
+  pk.close();
   guilds.close();
-  byId("sections").hidden=byId("war").hidden=true;
+  byId("sections").hidden=byId("war").hidden=byId("pk").hidden=true;
   clearTimeout(searchTimer);
   dialog.close();
   byId("decision").reset();
@@ -349,6 +355,7 @@ async function init(){
     const config=await (await fetch("./config.json",{cache:"no-store"})).json();
     const {supabaseUrl,publishableKey}=config;
     warUrl=config.warUrl;
+    pkUrl=config.pkUrl;
     bossUrls={world:config.sharedBossUrl,dungeon:config.bossUrl};
     client=createClient(supabaseUrl,publishableKey,{
       auth:{storage:sessionStorage,storageKey,persistSession:true,detectSessionInUrl:false,autoRefreshToken:true},

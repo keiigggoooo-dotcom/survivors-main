@@ -184,3 +184,85 @@ test("adding, changing or removing custom files redeploys a fork; the README doe
   assert.notEqual(gameFingerprint([...base.slice(0,2),blob(CUSTOM_BUILD_INPUT,"d"),blob("custom-assets/cards/4001.png","d")]),mine);
   assert.ok(!isCustomAsset("custom-assets/cards/.gitkeep") && !isCustomAsset("custom-assets-old/a.png"));
 });
+
+const skillFolder="str/skills/";
+const legacyFile=file=>new URL("../scripts/legacy-skill-assets/"+file,import.meta.url);
+const legacyClip=name=>JSON.parse(readFileSync(legacyFile(name+".json")));
+const textures=clip=>clip.layers.flatMap(layer=>layer.tex);
+function withSkills(assets){
+  cpSync(new URL("../"+GAME_DIRECTORY+"/assets/"+skillFolder,import.meta.url),join(assets,skillFolder),{recursive:true});
+}
+
+test("old filenames win per skill without replacing the new defaults on a clean deployment",()=>fixture(({root,assets,custom,json})=>{
+  withSkills(assets);
+  const file=skillFolder+"mix_signum_crucis.json";
+  const mine={...legacyClip("mix_signum_crucis"),fps:36};
+  custom(file,mine);
+  custom("manifest.json",{icons:{mine:"icons/gem.png"}});
+  const staged=stagePages(join(root,"fork"),{root});
+  const read=path=>JSON.parse(readFileSync(join(staged,"assets",path)));
+  assert.deepEqual(read(file),mine);
+  const manifest=read("manifest.json");
+  assert.equal(manifest.icons.mine,"icons/gem.png");
+  assert.deepEqual(Object.keys(manifest.legacySkillAnimations),["signum_crucis"]);
+  assert.equal(manifest.legacySkillAnimations.signum_crucis.name,"mix_signum_crucis");
+  assert.equal(read("startup-packs.json").manifestHash,digest(JSON.stringify(manifest)));
+  for(const tex of textures(mine))assert.ok(existsSync(join(staged,"assets",skillFolder,tex)));
+  assert.ok(!existsSync(join(staged,"assets",skillFolder,"new_cartboost.json")));
+  assert.ok(!existsSync(join(assets,file)));
+  assert.equal(json("manifest.json").customSkillClips,undefined);
+  rmSync(join(root,"custom-assets",file));
+  const clean=stagePages(join(root,"clean"),{root});
+  assert.ok(!existsSync(join(clean,"assets",file)));
+  assert.equal(JSON.parse(readFileSync(join(clean,"assets/manifest.json"))).legacySkillAnimations,undefined);
+}));
+
+test("a legacy PNG alone restores the old pair and all its textures without overwriting custom bytes",()=>fixture(({assets,custom,apply,json})=>{
+  withSkills(assets);
+  const clip=legacyClip("mix_quake_ground"),file=skillFolder+textures(clip)[0];
+  const mine=png("custom quake");
+  custom(file,mine);
+  assert.deepEqual(apply().replaced,[file]);
+  assert.deepEqual(readFileSync(join(assets,file)),mine);
+  assert.deepEqual(Object.keys(json("manifest.json").legacySkillAnimations),["heavens_drive"]);
+  for(const name of ["mix_heavens_drive","mix_quake_ground"]){
+    const data=json(skillFolder+name+".json");
+    assert.deepEqual(data,legacyClip(name));
+    for(const tex of textures(data))assert.ok(existsSync(join(assets,skillFolder,tex)),tex);
+  }
+}));
+
+test("same-name edits and explicit layers survive archive restoration",()=>fixture(({assets,custom,apply,json})=>{
+  withSkills(assets);
+  const flight=skillFolder+"mix_shield_flight.json", mine={...legacyClip("mix_shield_flight"),fps:17};
+  custom(flight,mine);
+  const old=legacyClip("mix_endure");
+  const missing=textures(old).find(tex=>!textures(json(skillFolder+"mix_endure.json")).includes(tex));
+  assert.ok(missing);
+  custom(skillFolder+missing,png("replaced old layer"));
+  apply();
+  assert.deepEqual(json(flight),mine);
+  assert.deepEqual(json(skillFolder+"mix_shield_boomerang.json"),legacyClip("mix_shield_boomerang"));
+  assert.deepEqual(json(skillFolder+"mix_endure.json"),old);
+}));
+
+test("the legacy archive is a deployment input only for forks with skill overrides",()=>{
+  const blob=path=>({path,type:"blob",mode:"100644",sha:"2".repeat(40)});
+  const base=[blob(GAME_DIRECTORY+"/index.html"),blob("custom-assets/cards/4001.png")];
+  const archive=blob("scripts/legacy-skill-assets/mix_signum_crucis.json");
+  assert.equal(gameFingerprint(base),gameFingerprint([...base,archive]));
+  const fork=[...base,blob("custom-assets/str/skills/mix_signum_crucis.json")];
+  assert.notEqual(gameFingerprint(fork),gameFingerprint([...fork,archive]));
+});
+
+test("a shared texture is not an explicit reduced timeline",()=>fixture(({assets,custom,apply,json})=>{
+  withSkills(assets);
+  const high=textures(json(skillFolder+"lord.json"));
+  const shared=textures(json(skillFolder+"lord_min.json")).find(tex=>high.includes(tex));
+  assert.ok(shared);
+  custom(skillFolder+shared,png("custom lightning"));
+  apply();
+  const {customSkillClips}=json("manifest.json");
+  assert.ok(customSkillClips.includes("lord"));
+  assert.ok(!customSkillClips.includes("lord_min"));
+}));

@@ -1,6 +1,7 @@
 /* Keep the native RO window and stage list. Inside it the catalog flows by
    available column width, including landscape phones and browser zoom. */
-#wiki .wiki-window { width:min(1160px,calc(100vw - 20px)); height:min(780px,calc(100dvh - 18px)) }
+/* The window is zoomed by --ui, so the space it may fill is divided by it. */
+#wiki .wiki-window { width:min(1160px,calc((100vw - 20px) / var(--ui))); height:min(780px,calc((100dvh - 18px) / var(--ui))) }
 #wiki .wiki-body { grid-template-columns:minmax(218px,24%) minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden }
 #wiki .stg-side { min-width:0 }
 #wk-select { display:none }
@@ -50,6 +51,16 @@
 .wk-directory img { max-width:26px; max-height:26px; image-rendering:pixelated }
 .wk-directory .wk-emoji { font-size:18px }
 .wk-figure { white-space:nowrap }
+.wk-damage .wk-table { font-variant-numeric:tabular-nums }
+.wk-damage .wk-table td:first-child { width:28% }
+.wk-damage .wk-table td:nth-child(2) { width:23% }
+.wk-damage small { display:block; margin-top:4px; line-height:1.5; color:#51658a }
+.wk-archive[open] { display:grid; gap:8px; padding:0 8px 8px }
+@container (max-width:500px) {
+  .wk-damage .wk-table td { padding:6px 4px }
+  .wk-damage .wk-table th { padding:6px 4px; white-space:normal }
+  #wk-detail .wk-damage .wk-jump { padding:4px; overflow-wrap:anywhere }
+}
 .wk-links,.wk-filters { display:flex; gap:6px; flex-wrap:wrap; align-items:center }
 #wk-detail .wk-jump,.wk-filters button { background:#f0f5ff; padding:5px 9px; border:1px solid #c5d4f6; font-size:var(--fs-sm); border-radius:8px; line-height:1.4 }
 #wk-detail .wk-jump:hover,.wk-filters button:hover { background:#dceaff; border-color:var(--ro-blue-1) }
@@ -101,6 +112,13 @@
 #wk-detail mark { background:#ffe9a4; color:inherit; border-radius:3px }
 #wk-detail .wk-found { outline:2px solid #dca344; outline-offset:-2px; border-radius:9px }
 #wk-next { align-self:center }
+#wk-detail.wk-app { padding:0; overflow:hidden }
+#wk-detail.wk-app > * { flex:1; min-height:0 }
+#wk-detail .wk-ask { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 14px; text-align:left; color:var(--ro-blue-3); background:linear-gradient(110deg,#fffaf0,#f3f7ff); border:1px solid #dca344; border-radius:12px }
+#wk-detail .wk-ask:hover { border-color:#b97f22; background:#fff6e2 }
+#wk-detail .wk-ask span { min-width:0; overflow-wrap:anywhere }
+#wk-detail .wk-ask i { font-style:normal; font-size:24px; line-height:1 }
+#wk-detail .wk-ask small { display:block; margin-top:2px; color:#536489 }
 @container (max-width:640px) {
   .wk-directory { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .wk-featured { gap:5px }

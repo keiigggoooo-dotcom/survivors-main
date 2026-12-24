@@ -33,6 +33,72 @@ window.__presetTest={
   io(current);return v9(st(id));
  },
  change(id,str){const c=st(id);c.stats.str=str;c.talents={};c.equipped={};delete c.pet;io(c);},
+ seals(rank){
+   const account=wa();account.perks.skill_seal=rank;ad(account);
+ },
+ knight(branches,sealedSkills,advanced=false,invest=true){
+   const id="preset-knight";
+   if(!st(id))io({...OI("knight",true),id,slot:0,name:"騎士",job:"knight",promotion:"knight",
+     level:99,jobLevel:50,look:{gender:"m",hair:1,hairColor:0,cloth:0},record:II(),createdAt:Date.now()});
+   const hero=st(id);
+   // Pierce requires a spear. Switching back must restore the weapon as well as the talent.
+   if(branches.includes(1)){
+     if(!hero.inventory.some(item=>item.uid==="preset-spear"))
+       hero.inventory.push({...Lh(1402,ig(1402,4)),uid:"preset-spear",quality:4,tier:3,affixes:[]});
+     hero.equipped.weapon="preset-spear";
+   }else delete hero.equipped.weapon;
+   hero.spec=branches[0];hero.secondarySpec=branches[1];
+   hero.advancedJob=advanced?"lord_knight":undefined;
+   hero.talents={};
+   if(invest)for(const branch of branches){
+     const node=Object.values(It).find(t=>t.job==="knight"&&t.branch===branch&&t.row===0&&t.learn);
+     hero.talents[node.id]=1;
+     if(advanced)hero.talents[advancedSkillsFor(hero).find(s=>s.branch===branch).id+".mastery"]=2;
+   }
+   hero.sealedSkills=sealedSkills;
+   io(hero);
+   return this.build();
+ },
+ build(){
+   const hero=st("preset-knight"),loadout=yg(hero);
+   return {branches:chosenSpecializations(hero),talents:hero.talents,learned:loadout.learned,
+     advanced:loadout.advancedSkills,seals:hero.sealedSkills,kafra:Ho(),capacity:Yu(wa(),skillSealPerk.id)};
+ },
+ // Four katars were daggers before: old saves and presets can pair one with a shield or a second weapon.
+ oldKatars(job){
+   const id="preset-"+job;
+   io({...OI(job,true),id,slot:2,name:job,job,promotion:job==="thief"?undefined:job,level:99,jobLevel:50,
+     look:{gender:"m",hair:1,hairColor:0,cloth:0},record:II(),createdAt:Date.now()});
+   // The bag is shared, so each job brings its own three pieces.
+   const hero=st(id),ids={dagger:1207,katar:1265,shield:2104},own=name=>job+"-"+name,name=uid=>uid?.replace(job+"-","");
+   for(const [key,item] of Object.entries(ids))hero.inventory.push({...Lh(item,ig(item,4)),uid:own(key),quality:4,tier:4,affixes:[],cards:[4035]});
+   io(hero);
+   // Name a starter weapon by its item, since it has a random uid.
+   const now=()=>{const {equipped,inventory}=st(id),main=inventory.find(item=>item.uid===equipped.weapon);
+     return [ids[name(equipped.weapon)]?name(equipped.weapon):main?.itemId,name(equipped.shield)];};
+   const worn=(weapon,shield)=>{
+     const all=Tn();all.find(h=>h.id===id).equipped={weapon:own(weapon),shield:own(shield)};sd(all);
+     return [...now(),Object.keys(ids).every(key=>st(id).inventory.find(item=>item.uid===own(key))?.cards[0]===4035)];};
+   const preset=(weapon,shield)=>{const c=st(id),notes=w9(c,{...v9(c),e:{weapon:[own(weapon),ids[weapon]],shield:[own(shield),ids[shield]]}});
+     return [...now(),notes.length];};
+   return {saves:[worn("katar","shield"),worn("dagger","katar"),worn("dagger","shield")],
+     presets:[preset("katar","shield"),preset("dagger","katar"),preset("dagger","shield")]};
+ },
+ async expedition(){
+   cl();
+   await Zi(st("preset-knight"),undefined,An,"prontera");
+   await W.world3d.whenReady();
+   Es.ticker.stop();
+   const result={seals:W.sealedSkills,cards:W.freshChoices().map(card=>card.id)};
+   cl();
+   return result;
+ },
+ async legacy(slot,otherJob=false){
+   const id="preset-knight",data=v9(st(id));
+   if(otherJob)data.j="swordsman";
+   else delete data.sealedSkills;
+   await OB(id,slot,data);
+ },
  ready(){Es.ticker.stop();Gt.hide();},
  serverMode(){isStandaloneGame=()=>false;},
  async serverRequests(){
@@ -77,6 +143,7 @@ try {
   await open("preset-alice");
   assert.equal(await page.locator("#ps-list [data-save]").count(), 5);
   assert.match(await page.locator("#ps-note").innerText(), /5 組預設組合/);
+  assert.match(await page.locator("#ps-note").innerText(), /專精.*技能封印/);
 
   await context.setOffline(true);
   for (const slot of [0, 1, 2, 3, 4]) {
@@ -139,6 +206,86 @@ try {
   assert.deepEqual(await page.evaluate(() => window.__presetTest.list("preset-alice")), []);
   assert.equal((await page.evaluate(() => window.__presetTest.list("preset-bob"))).length, 1);
   report.characterIsolationClearAndDeletion = true;
+
+  const knight = (...args) => page.evaluate(args => window.__presetTest.knight(...args), args);
+  const build = () => page.evaluate(() => window.__presetTest.build());
+  const save = async slot => {
+    await page.locator(`#ps-list [data-save='${slot}']`).click();
+    await page.locator(`#ps-list [data-load='${slot}']:enabled`).waitFor();
+  };
+  const load = async slot => {
+    await page.locator(`#ps-list [data-load='${slot}']`).click();
+    return build();
+  };
+  await page.evaluate(() => window.__presetTest.seals(3));
+  const rider = await knight([0], ["magnum", "bash", "endure"]);
+  assert.ok(rider.learned.includes("brandish_spear"));
+  await open("preset-knight");
+  await save(0);
+  const spear = await knight([1], []);
+  await save(1);
+  assert.match(await page.locator("#ps-list .ps-row").nth(1).innerText(), /未封印技能/);
+  assert.deepEqual(await load(0), rider, "restore the saved branch, skills and seal order for free");
+  assert.deepEqual(await load(1), spear, "an explicitly empty list clears seals");
+  await close();
+
+  const dual = await knight([1,0], ["provoke", "bash"], true);
+  assert.equal(dual.advanced.length, 2);
+  await open("preset-knight");
+  await save(2);
+  await knight([0,2], ["sword_dance"], true);
+  await close();
+  await page.reload({waitUntil:"domcontentloaded"});
+  await ready();
+  await page.setViewportSize({width:375,height:667});
+  await open("preset-knight");
+  const summary = await page.locator("#ps-list .ps-row").nth(2).innerText();
+  assert.match(summary, /長矛.*騎兵/);
+  assert.match(summary, /挑釁.*狂擊/);
+  assert.ok(await page.locator("#ps-list").evaluate(list => list.scrollWidth <= list.clientWidth));
+  assert.deepEqual(await load(2), dual, "switch both branches in saved order and restore mastery unlocks");
+  await close();
+  await page.setViewportSize({width:1280,height:900});
+  const run = await page.evaluate(() => window.__presetTest.expedition());
+  assert.deepEqual(run.seals, dual.seals);
+  for (const id of [...dual.advanced, "pierce", "brandish_spear"]) assert.ok(run.cards.includes(id), id);
+  for (const id of [...dual.seals, "auto_counter"]) assert.ok(!run.cards.includes(id), id);
+  await open("preset-knight");
+  assert.deepEqual(await load(0), rider, "a single-branch build releases a stale second branch");
+  assert.deepEqual(await load(2), dual);
+  const unspent = await knight([2], ["bash"], true, false);
+  await save(3);
+  await load(2);
+  assert.deepEqual(await load(3), unspent, "remember a chosen specialization even before spending points");
+  await close();
+
+  await page.evaluate(() => window.__presetTest.legacy(4));
+  await knight([0,1], ["provoke"], true);
+  await open("preset-knight");
+  assert.match(await page.locator("#ps-list .ps-row").nth(4).innerText(), /保留目前的技能封印/);
+  assert.deepEqual(await load(4), {...unspent, seals:["provoke"]}, "old presets leave current seals alone");
+  await page.evaluate(() => window.__presetTest.seals(1));
+  assert.deepEqual(await load(0), {...rider, capacity:1, seals:["magnum"]}, "respect unlocked slots");
+  assert.match(await page.locator("#ps-note").innerText(), /部分技能封印無法套用/);
+  const regular = await knight([2], ["endure"]);
+  assert.deepEqual(await load(2), regular, "a regular knight cannot gain a second specialization");
+  assert.match(await page.locator("#ps-note").innerText(), /無法使用預設的專精/);
+  await close();
+  await page.evaluate(() => window.__presetTest.legacy(4,true));
+  const current = await knight([0], ["bash"]);
+  await open("preset-knight");
+  assert.deepEqual(await load(4), current, "old job presets cannot change the new job's build or seals");
+  await close();
+  report.specializationsAndSeals = true;
+  assert.deepEqual(await page.evaluate(() => window.__presetTest.oldKatars("assassin")), {
+    saves: [["katar", undefined, true], ["dagger", undefined, true], ["dagger", "shield", true]],
+    presets: [["katar", undefined, 1], ["dagger", undefined, 1], ["dagger", "shield", 0]],
+  }, "the main weapon stays, the other piece goes back to the bag");
+  for (const job of ["thief", "rogue"]) assert.deepEqual(await page.evaluate(job => window.__presetTest.oldKatars(job), job), {
+    saves: [[1201, "shield", true], ["dagger", undefined, true], ["dagger", "shield", true]],
+    presets: [[1201, "shield", 1], ["dagger", undefined, 1], ["dagger", "shield", 0]],
+  }, `${job}: a katar goes back to the bag and is never replaced by bare hands`);
+  report.oldKatarSavesAndPresets = true;
 
   await open("preset-bob");
   // A full browser storage disk must show failure, never a false success.

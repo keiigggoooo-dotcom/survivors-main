@@ -1,3 +1,4 @@
+import { uiText } from "../../standalone-ui-text.js";
 import {
   PARTY_LIMIT, PARTY_HOST_MESSAGES, PARTY_TO_HOST, partyText, partyStageAllowed,
   validatePartyProfile, validatePartyTrip, validateBattleData, validateSharedPartyLoot,
@@ -207,7 +208,7 @@ export function createRoom() {
   }
   return {
     add(send) {
-      if (closed || seats.size >= MAX_PLAYERS) throw Error("房間已滿或已關閉。");
+      if (closed || seats.size >= MAX_PLAYERS) throw Error(uiText("房間已滿或已關閉。"));
       const p = { id: ++sequence, send, present: false, lastChat: 0, stats: stats() };
       seats.set(p.id, p);
       return {

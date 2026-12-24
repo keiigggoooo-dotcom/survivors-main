@@ -1,4 +1,6 @@
 import {serveGuildWarRecords} from "./guild-war-records.mjs";
+import {battleEntryFromEnv, createBattleEntry} from "./battle-entry.mjs";
+import {battleArtifacts} from "./battle-artifacts.mjs";
 import {guildWarFromEnv,mountGuildWar} from "./guild-war-socket.mjs";
 import {createDuelMatch} from "./duel-match.mjs";
 import {DUEL_CAPABILITY,isDuel} from "../ro-survivors-frontend-2026-12-02/standalone-duel-protocol.js";
@@ -9,14 +11,17 @@ import {createPvpQueue} from "./pvp-queue.mjs";
 import {PVP_LIMIT,PVP_TRIP,PVP_TEAM_SIZES,PVP_RULES,PVP_RULES_VERSION,PVP_CAPABILITY,pvpRules,pvpTeamSize,pvpRoomLimit} from "../ro-survivors-frontend-2026-12-02/standalone-pvp-protocol.js";
 import {partyClientAddress} from "./party-address.mjs";
 import { createWorldBossArena, mountWorldBossArena } from "./world-boss-arena.mjs";
+import { createPkArena, mountPkArena } from "./pk-arena.mjs";
+import { pkPower } from "../ro-survivors-frontend-2026-12-02/extensions/pk-arena/protocol.js";
 import { ARENA_CAP } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-arena-protocol.js";
 import {createWorldBoss} from "./world-boss.mjs";
-import {validWorldBossRequest,validWorldBossRankClaim,WORLD_BOSS_STREAM_SECS} from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
+import { NAMES as ITEM_NAMES } from "./pk-arena-data.mjs";
+import {BOSSES,validWorldBossRequest,validWorldBossRankClaim,WORLD_BOSS_STREAM_SECS} from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
-import { isRaidStage, partyRoomLimit, partyRoomMinimum, PARTY_VERSION, PARTY_LIMIT, PARTY_MAX_PACKET, PARTY_DEFAULT_TRIP, PARTY_HOST_MESSAGES, PARTY_TO_HOST, PARTY_WORLD_BOSS_STAGE, PARTY_SHARED_BOSS_STAGE, partyDecider,
+import { isRaidStage, partyRoomLimit, partyTripLimit, RAID_LIMIT, partyRoomMinimum, PARTY_VERSION, PARTY_LIMIT, PARTY_MAX_PACKET, PARTY_DEFAULT_TRIP, PARTY_HOST_MESSAGES, PARTY_TO_HOST, PARTY_WORLD_BOSS_STAGE, PARTY_SHARED_BOSS_STAGE, PARTY_PK_ARENA_STAGE, partyDecider,
   validatePartyProfile, validatePartyTrip, validateBattleData, validateSharedPartyLoot, validRoomCode, partyText } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
 // An allowed origin is exact ("https://ro.example.com") or wildcards only its
@@ -54,11 +59,19 @@ const streamState = view => view && JSON.stringify({now:view.now,active:view.act
   disabled:view.disabled,change:view.scheduleChanges?.[0],
   event:view.event&&(({top,feed,...event})=>event)(view.event)});
 
-export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,sharedBossArena=null,worldBossIdentity=anonymousWorldBossIdentity,trustedProxies=[],origins=[],allowLocal=true,maxRooms=32,reconnectMs=30000,runReconnectMs=180000,closeGraceMs=3000,roomLifetimeMs=6*60*60*1000,now=Date.now,rateNow=now,log=()=>{}}={}) {
+export function createPartyServer({battleEntry=null,guildWar=null,artifactService=guildWar,worldBoss=null,sharedBoss=null,sharedBossArena=null,pkArena=null,worldBossIdentity=anonymousWorldBossIdentity,trustedProxies=[],origins=[],allowLocal=true,maxRooms=32,reconnectMs=30000,runReconnectMs=180000,closeGraceMs=3000,roomLifetimeMs=6*60*60*1000,now=Date.now,rateNow=now,log=()=>{}}={}) {
   if(!Number.isInteger(maxRooms)||maxRooms<1||maxRooms>1024)throw new RangeError("MAX_ROOMS must be an integer between 1 and 1024");
   if(!allowLocal&&!origins.length)throw new Error("ALLOWED_ORIGINS is required in production");
   const rooms = new Map(), limits = new Map(), redirects = new Map(), cancelledQuick = new Map(), listed = partyOriginMatcher(origins);
   const townStreams = new Map();
+  const entry = battleEntry && createBattleEntry({now:rateNow,...battleEntry});
+  const protection = entry ? {battleEntry:{accounts:entry.accountsEnabled}} : {};
+  function currentEvent(mode) {
+    const boss = mode==="world" ? sharedBoss : worldBoss;
+    // A restored hunt keeps its original boss until the next event.
+    const view = boss?.view();
+    return view?.active ? view.event : null;
+  }
   const clientAddress = partyClientAddress(trustedProxies,log);
   const allowedOrigin = origin => listed(origin) || allowLocal && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(origin ?? "");
   const opaque = () => randomBytes(24).toString("base64url");
@@ -74,7 +87,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     if (member.ws.bufferedAmount > PARTY_MAX_PACKET * 2) { member.ws.close(PARTY_CLOSE.slow,"slow connection"); return false; }
     member.ws.send(JSON.stringify(message));return true;
   }
-  const memberView = member => ({mid:member.mid,name:member.profile.name,look:member.profile.look,...member.team!==undefined?{team:member.team}:{}});
+  const memberView = member => ({mid:member.mid,name:member.profile.name,look:member.profile.look,...member.costume?{artifact:member.costume}:{},...member.team!==undefined?{team:member.team}:{}});
   const hostFor = (room,member) => room.mode==="pvp" ? room.hosts[member.team] : room.host;
   const teammates = (room,member) => [...room.members.values()].filter(other=>room.mode!=="pvp"||other.team===member.team);
   const teamBroadcast = (room,member,message,except=0) => {for(const other of teammates(room,member))if(other.mid!==except)send(other,message);};
@@ -85,8 +98,10 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     return true;
   }
   const view = room => ({id:room.monitorId,v:room.version,code:room.code,phase:room.phase,leader:room.leader,host:room.host,
-    trip:room.trip,run:room.run,...room.warWaiting?{warWaiting:true}:{},...room.quickQueue?{quickQueue:room.quickQueue}:{},...room.quick?{quick:true}:{},...room.mode==="pvp"?{mode:"pvp",pvpRulesVersion:PVP_RULES_VERSION,pvpRules:pvpRules(room),teamSize:pvpTeamSize(room),hosts:room.hosts,pvp:room.pvp?.view()}: {},members:[...room.members.values()].map(member => ({...memberView(member),online:live(member),ready:member.ready,...member.hunting?{hunting:true}:{},
-      ...isRaidStage(room.trip.stage) && member.raidTank && (member.ready || room.phase==="running") ? {raidTank:true} : {}}))});
+    trip:room.trip,run:room.run,...room.seats?{seats:room.seats}:{},...room.warWaiting?{warWaiting:true}:{},...room.quickQueue?{quickQueue:room.quickQueue}:{},...room.quick?{quick:true}:{},...room.mode==="pvp"?{mode:"pvp",pvpRulesVersion:PVP_RULES_VERSION,pvpRules:pvpRules(room),teamSize:pvpTeamSize(room),hosts:room.hosts,pvp:room.pvp?.view()}: {},members:[...room.members.values()].map(member => ({...memberView(member),online:live(member),ready:member.ready,...member.hunting?{hunting:true,where:member.hunting.stage}:{},
+      ...isRaidStage(room.trip.stage) && member.raidTank && (member.ready || room.phase==="running") ? {raidTank:true} : {},
+      // What decides the PK arena's level, for everyone to see before they leave.
+      ...room.trip.stage===PARTY_PK_ARENA_STAGE && member.ready ? {power:member.power} : {}}))});
   const broadcast = (room,message,except=0) => {for(const member of room.members.values())if(member.mid!==except)send(member,message);};
   const announce = room => broadcast(room,{t:"room",room:view(room)});
   const active = room => [...room.members.values()].filter(member => member.running && live(member));
@@ -155,7 +170,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
   function remove(room, member) {
     const queuedParty=!!room.quickQueue&&room.members.size>1;
     if (!room.members.delete(member.mid)) return;
-    if(member.ticket)sharedBossArena?.release(member.ticket);
+    if(member.ticket)groundOf(member)?.release(member.ticket);
     if(queuedParty)queue.cancel(room);
     member.running=false;
     teamBroadcast(room,member,{t:"runLeave",mid:member.mid});
@@ -184,11 +199,22 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
   // The shared world boss is fought on the arena's map, not in this room. Every
   // member gets a ticket for the same map and plays there on their own, while the
   // room waits in the lobby: whoever comes home first keeps the party.
-  function sendOff(member,ticket){member.ready=false;member.ticket=ticket;member.hunting={id:opaque(),ticket};}
+  // The PK arena takes a party the same way.
+  const grounds={
+    [PARTY_SHARED_BOSS_STAGE]:{arena:sharedBossArena,open:()=>!!sharedBossArena&&!!sharedBoss?.view().active,error:"shared_boss_"},
+    [PARTY_PK_ARENA_STAGE]:{arena:pkArena,open:()=>!!pkArena,error:"pk_arena_"},
+  };
+  const groundOf=member=>grounds[member.ground]?.arena;
+  const playing=member=>!!member.hunting&&!!groundOf(member)?.playing(member.hunting.ticket);
+  function sendOff(member,stage,ticket){member.ready=false;member.ground=stage;member.ticket=ticket;member.hunting={id:opaque(),stage,ticket};}
   function startHunt(room) {
-    const members=[...room.members.values()],{tickets,error}=sharedBossArena.reserve(room.monitorId,members.length);
-    if(error)return "shared_boss_"+error;
-    members.forEach((member,i)=>{member.ready=false;sendOff(member,tickets[i]);});
+    const {stage,code}=room.trip,{arena,error:prefix}=grounds[stage];
+    const members=[...room.members.values()];
+    // Someone whose last ticket was for the other map gives that place up.
+    for(const member of members)if(member.ticket&&member.ground!==stage)groundOf(member)?.release(member.ticket);
+    const {tickets,error}=arena.reserve(room.monitorId,members.length,code,Math.max(...members.map(member=>member.power??0)));
+    if(error)return prefix+error;
+    members.forEach((member,i)=>sendOff(member,stage,tickets[i]));
     // The ticket goes first: a member still at the gate who sees their own hunt in
     // the room reports being back from it.
     for(const member of members)send(member,{t:"hunt",hunt:member.hunting});
@@ -196,14 +222,20 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     return null;
   }
   // Back to teammates who are still fighting, without waiting for the whole party.
-  function rejoinHunt(room,member) {
-    if(!sharedBossArena||!sharedBoss.view().active)return "shared_boss_closed";
-    if(member.hunting)return "hunting";
+  function rejoinHunt(room,member,power) {
+    // Nobody can leave for another map while someone is out, so all are on the same one.
     // Someone who closed the game keeps the flag until their slot expires.
-    if(![...room.members.values()].some(other=>other.hunting&&(live(other)||sharedBossArena.playing(other.hunting.ticket))))return "nobody_hunting";
-    const {ticket,error}=sharedBossArena.renew(room.monitorId,member.ticket);
-    if(error)return "shared_boss_"+(error==="full"?"mates_full":error);
-    sendOff(member,ticket);
+    const mate=[...room.members.values()].find(other=>other!==member&&other.hunting&&(live(other)||playing(other)));
+    const stage=mate?.ground??(grounds[room.trip.stage]?room.trip.stage:PARTY_SHARED_BOSS_STAGE),{arena,open,error:prefix}=grounds[stage];
+    if(!open())return prefix+"closed";
+    if(member.hunting)return "hunting";
+    if(!mate)return "nobody_hunting";
+    // A member who joined after the party left takes a new place on that map.
+    if(!member.ticket&&room.members.size>partyTripLimit(room.trip))return "party_too_large";
+    if(member.ticket&&member.ground!==stage){groundOf(member)?.release(member.ticket);member.ticket=null;}
+    const {ticket,error}=arena.renew(room.monitorId,member.ticket,pkPower(power)??undefined);
+    if(error)return prefix+(error==="full"?"mates_full":error);
+    sendOff(member,stage,ticket);
     send(member,{t:"hunt",hunt:member.hunting});
     announce(room);
     return null;
@@ -214,7 +246,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     const other=room.members.get(mid);
     if(!other)return "member_gone";
     // Their party connection can drop alone while they still fight on the shared map.
-    if(live(other)||other.hunting&&sharedBossArena?.playing(other.hunting.ticket))return "member_online";
+    if(live(other)||playing(other))return "member_online";
     log(`party removed room=${room.code} mid=${other.mid} by=${member.mid} phase=${room.phase}`);
     remove(room,other);
     return null;
@@ -264,9 +296,13 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     if(waiting)for(const m of room.members.values())m.ready=false;
     announce(room);
   }
-  const war=guildWar && mountGuildWar(guildWar,{allowedOrigin,limited,clientAddress,rateNow,warRoom,warWaiting});
+  const artifacts=artifactService&&battleArtifacts(artifactService);
+  const fair=room=>room.mode==="pvp"&&pvpRules(room)==="fair";
+  const war=guildWar && mountGuildWar(guildWar,{entry,allowedOrigin,limited,clientAddress,rateNow,warRoom,warWaiting,artifacts});
   // The world boss is fought on shared maps (server/world-boss-arena.mjs).
-  const arena=sharedBoss && sharedBossArena && mountWorldBossArena(sharedBossArena,{identity:worldBossIdentity,allowedOrigin,limited,clientAddress});
+  const arena=sharedBoss && sharedBossArena && mountWorldBossArena(sharedBossArena,{entry,identity:worldBossIdentity,allowedOrigin,limited,clientAddress});
+  // Player against player, with everyone's own character (server/pk-arena.mjs).
+  const pk=pkArena && mountPkArena(pkArena,{entry,allowedOrigin,limited,clientAddress,artifacts});
   // Two separate events with the same routes: the dungeon boss under the original
   // address and the world boss (BOSS_MODES in standalone-world-boss-protocol.js).
   const bossEvents=[
@@ -282,7 +318,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
       origin==="https://"+request.headers.host;
     // A separate dashboard origin cannot join rooms, play, or redeem game
     // tickets. Each admin read/write consumes a new, short-lived capability.
-    const manager=path==="/guild-war/control"?guildWar?.arena:bossEvents.find(event=>path===event.path+"/control")?.boss;
+    const manager=path==="/guild-war/control"?guildWar?.arena:path==="/pk-arena/control"?pkArena:bossEvents.find(event=>path===event.path+"/control")?.boss;
     const admin=!!manager?.manage && !!guildWar?.redeemAdmin;
     const adminOrigin=admin && (origin===guildWar.adminOrigin && !!origin ||
       allowLocal && allowedOrigin(origin));
@@ -292,6 +328,20 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     response.setHeader("Access-Control-Allow-Methods","GET, POST, OPTIONS");response.setHeader("Access-Control-Allow-Headers","content-type");
     if(request.method==="OPTIONS"){response.writeHead(204);response.end();return;}
     const json=(status,value)=>{response.writeHead(status,{"content-type":"application/json; charset=utf-8"});response.end(JSON.stringify(value));};
+    if(path==="/battle-entry"){
+      if(!entry||request.method!=="POST")return json(404,{error:"missing"});
+      const ip=clientAddress(request);
+      if(limited("entry:"+ip,1,120,60000))return json(429,{error:"rate"});
+      try{
+        const value=await body(request);
+        if(value?.action==="device")return json(200,{device:entry.device()});
+        if(value?.action==="leave"){entry.release(value.entry,ip);return json(200,{ok:true});}
+        if(value?.action!=="enter")return json(400,{error:"bad_request"});
+        if(value.mode==="pk"&&!pk||value.mode==="guild"&&!war)return json(409,{error:"battle_closed"});
+        const answer=await entry.enter(value,ip,origin,currentEvent);
+        return json(answer.error?409:200,answer);
+      }catch(error){return json(error.code==="bad_request"?400:503,{error:"battle_failed"});}
+    }
     if(admin){
       if(request.method!=="POST")return json(405,{error:"method"});
       if(limited("war-admin:"+clientAddress(request),1,60,60000))return json(429,{error:"rate"});
@@ -307,12 +357,19 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
     if(request.method==="GET" && path==="/guild-war"){
       if(!war)return json(404,{error:"disabled"});
       if(limited("war:status:"+clientAddress(request),1,120,60000))return json(429,{error:"rate"});
-      return json(200,war.status());
+      return json(200,{...war.status(),...protection});
     }
     if(path.startsWith("/guild-war/")){
       if(!war||request.method!=="GET")return json(404,{error:"missing"});
       if(limited("war:records:"+clientAddress(request),1,120,60000))return json(429,{error:"rate"});
       return serveGuildWarRecords(path,params,response,war,json,log);
+    }
+    if(request.method==="GET" && path==="/pk-arena"){
+      if(!pk)return json(404,{error:"disabled"});
+      if(limited("pk:status:"+clientAddress(request),1,120,60000))return json(429,{error:"rate"});
+      // war: milliseconds until the running guild war is over. The gate calls players together then.
+      const siege=war?.status();
+      return json(200,{...pk.status(),...protection,war:siege?.open?Math.max(0,siege.end-now()):null});
     }
     if(request.method==="GET" && path==="/town/stream"){
       if(townStreams.size>=5000){json(503,{error:"capacity"});return;}
@@ -330,7 +387,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
         createdAt:new Date(room.createdAt).toISOString(),
         ageSeconds:Math.max(0,Math.floor((at-room.createdAt)/1000)),
       }));
-      json(200,{ok:true,v:PARTY_VERSION,...war?{guildWar:true}:{},worldBoss:!!worldBoss,sharedBoss:!!sharedBoss,...arena?{sharedBossArena:arena.status()}:{},limit:PARTY_LIMIT,modes:["coop","pvp"],quickPvp:true,pvpLimit:PVP_LIMIT,pvpTeamSizes:PVP_TEAM_SIZES,pvpRules:PVP_RULES,pvpRulesVersion:PVP_RULES_VERSION,pvpStage:PVP_TRIP.stage,rooms:roomDetails.length,roomDetails});return;
+      json(200,{ok:true,v:PARTY_VERSION,...protection,...war?{guildWar:true}:{},worldBoss:!!worldBoss,sharedBoss:!!sharedBoss,...arena?{sharedBossArena:arena.status()}:{},...pk?{pkArena:pk.status()}:{},limit:PARTY_LIMIT,modes:["coop","pvp"],quickPvp:true,pvpLimit:PVP_LIMIT,pvpTeamSizes:PVP_TEAM_SIZES,pvpRules:PVP_RULES,pvpRulesVersion:PVP_RULES_VERSION,pvpStage:PVP_TRIP.stage,rooms:roomDetails.length,roomDetails});return;
     }
     // Boss events: GET is the public status; POST asks for one's own standing
     // and may carry a report of hunt points (server/world-boss.mjs).
@@ -353,7 +410,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
       if(request.method!=="GET" || !hunt.boss?.history){json(404,{error:"missing"});return;}
       try {
         if(huntPath==="/records"){
-          recordsPage??=readFileSync(new URL("./world-boss-records.html",import.meta.url),"utf8");
+          recordsPage??=readFileSync(new URL("./world-boss-records.html",import.meta.url),"utf8").replace("{{names}}",()=>JSON.stringify(ITEM_NAMES));
           response.writeHead(200,{"Content-Type":"text/html; charset=utf-8","X-Content-Type-Options":"nosniff",
             "Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
           response.end(recordsPage.replaceAll("{{event}}",hunt.name));return;
@@ -382,17 +439,18 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
         const ask=validWorldBossRequest({kind:value?.kind,id:value?.id});
         if(!ask||typeof value.id!=="string"||typeof value.eventId!=="string"||!historyEventId.test(value.eventId)||typeof value.run!=="string"||!historyRunId.test(value.run))fail("bad_request");
         const key=await worldBossIdentity(ask,request);if(!key)fail("unauthorized");
+        if(entry&&!entry.report(value,hunt.path==="/world-boss"?"dungeon":"world",clientAddress(request),{final:true,claim:true}))return json(409,{error:"battle_expired"});
         const ok=hunt.boss.history.receive(value.eventId,key,value.run,value.loot);
         json(ok?200:400,{ok});
       }catch(error){json(errors[error.code]??503,{error:errors[error.code]?error.code:"unavailable"});}
       return;
     }
-    if(huntPath==="" || huntPath==="/rank-reward"){
+    if(huntPath==="" || huntPath==="/rank-reward" || huntPath==="/participation"){
       const {boss,extra}=hunt;
       try{
-        if(!boss)fail("missing");
-        const claim=huntPath==="/rank-reward";
-        if(!claim && request.method==="GET"){json(200,{...boss.view(),...extra()});return;}
+        if(!boss||!entry&&huntPath==="/participation")fail("missing");
+        const claim=huntPath!=="";
+        if(!claim && request.method==="GET"){json(200,{...boss.view(),...extra(),...protection});return;}
         if(request.method!=="POST")fail("missing");
         const wait=limited(`${hunt.limit}${claim?"-rank":""}:${clientAddress(request)}`,1,600,60000);
         if(wait){
@@ -403,14 +461,25 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
         const validate=claim?validWorldBossRankClaim:validWorldBossRequest;
         const value=await body(request),ask=validate(value);if(!ask)fail("bad_request");
         const key=await worldBossIdentity(ask,request);if(!key)fail("unauthorized");
+        if(entry&&(claim||ask.run||value.trackRun||value.liveRun||value.entry)){
+          const mode=hunt.path==="/world-boss"?"dungeon":"world";
+          const ip=clientAddress(request);
+          if(!entry.report(value,mode,ip,{final:boss.defeated,claim,boss:ask.boss})){
+            // A shared map may be reconnecting. Keep the original unsent batch
+            // for retry, but never count damage while its transport is absent.
+            const seat=entry.lookup(value.entry,mode,ip);
+            if(mode==="world"&&seat?.joined&&!seat.socket)return json(503,{error:"unavailable"});
+            return json(409,{error:"battle_expired"});
+          }
+        }
         if(claim){
-          const reward=boss.claimRankReward({...ask,key});
+          const reward=huntPath==="/participation"?boss.claimParticipation({...ask,key}):boss.claimRankReward({...ask,key});
           json(reward.status==="unavailable"?503:200,reward);return;
         }
         const tracked=typeof value.trackRun==="string"&&historyRunId.test(value.trackRun)
           &&(!ask.run||ask.run===value.trackRun)&&boss.registerRun(key,value.trackRun,value.eventId);
         const result=ask.run?boss.report({...ask,key}):null;
-        json(200,{...boss.view(key),...extra(),...tracked?{tracked:true}:{},...result?{report:result}:{}});
+        json(200,{...boss.view(key,undefined,ask.boss),...extra(),...protection,...tracked?{tracked:true}:{},...result?{report:result}:{}});
       }catch(error){json(errors[error.code] ?? 500,{error:error.code ?? "internal"});}
       return;
     }
@@ -445,7 +514,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
         if(value.mode==="pvp"&&value.pvpRules==="character"&&!value.capabilities.includes("pvp-character-v1"))fail("upgrade_required");
         const trip=validatePartyTrip(value.mode==="pvp"?PVP_TRIP:value.trip ?? PARTY_DEFAULT_TRIP);if(!trip)fail("bad_request");
         let code;do{code=Array.from(randomBytes(6),n=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[n%32]).join("");}while(rooms.has(code));
-        const room={code,monitorId:randomUUID(),version,mode:value.mode??"coop",pvpRules:value.mode==="pvp"?value.pvpRules??"fair":undefined,teamSize:value.mode==="pvp"?value.teamSize??2:undefined,hosts:{},phase:"lobby",trip,leader:1,host:1,nextMid:1,members:new Map(),createdAt:now(),run:null,final:null,loot:new Map()};
+        const room={code,monitorId:randomUUID(),version,mode:value.mode??"coop",pvpRules:value.mode==="pvp"?value.pvpRules??"fair":undefined,teamSize:value.mode==="pvp"?value.teamSize??2:undefined,...value.mode!=="pvp"&&value.seats===RAID_LIMIT?{seats:RAID_LIMIT}:{},hosts:{},phase:"lobby",trip,leader:1,host:1,nextMid:1,members:new Map(),createdAt:now(),run:null,final:null,loot:new Map()};
         const member=add(room,profile);member.capabilities=value.capabilities;if(quick)room.quickRequestId=value.requestId;rooms.set(code,room);
         if(quick){const error=queue.enqueue(room,member,value.teamSize??2,{initial:true});if(error){rooms.delete(code);fail(error);}}
         json(201,credentials(room,member));return;
@@ -465,19 +534,22 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
   const sockets=new WebSocketServer({noServer:true,maxPayload:PARTY_MAX_PACKET,perMessageDeflate:false});
   server.on("upgrade",(request,socket,head)=>{
     if(arena&&new URL(request.url,"http://localhost").pathname==="/shared-boss/socket")return arena.upgrade(request,socket,head);
+    if(pk&&new URL(request.url,"http://localhost").pathname==="/pk-arena/socket")return pk.upgrade(request,socket,head);
     if(war&&new URL(request.url,"http://localhost").pathname==="/guild-war/socket")return war.upgrade(request,socket,head);
     if(new URL(request.url,"http://localhost").pathname!=="/socket" || !allowedOrigin(request.headers.origin) || sockets.clients.size>=maxRooms*PVP_LIMIT*2){
       socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");socket.destroy();return;
     }
     sockets.handleUpgrade(request,socket,head,ws=>sockets.emit("connection",ws,request));
   });
-  sockets.on("connection",ws=>{
+  sockets.on("connection",(ws,request)=>{
+    const ip=clientAddress(request);
     let room=null,member=null;
     ws.on("error",()=>{});
     const helloTimer=setTimeout(()=>ws.close(1008,"hello timeout"),5000);helloTimer.unref();
     ws.on("close",(code,reason)=>{
       clearTimeout(helloTimer);
       if(room&&member){
+        if(member.ws===ws)delete member.costume;
         if(member.ws===ws)log(`party disconnect room=${room.code} mid=${member.mid} code=${code} reason=${String(reason).replace(/[^\x20-\x7e]/g,"?").slice(0,64)||"-"} phase=${room.phase}${room.leader===member.mid?" leader":""}${room.host===member.mid?" host":""}`);
         disconnected(room,member,ws);
       }
@@ -512,16 +584,22 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
         if((room.quick||room.quickQueue)&&(!Array.isArray(packet.capabilities)||!packet.capabilities.includes("pvp-quick-v1"))){
           ws.send(JSON.stringify({t:"error",error:"upgrade_required"}));ws.close(1008,"upgrade required");return;
         }
+        const inDungeon=entry&&room.phase==="running"&&room.trip.stage===PARTY_WORLD_BOSS_STAGE;
+        if(inDungeon&&entry.lookup(candidate.dungeon?.entry,"dungeon",ip)?.member!==candidate.token){
+          ws.send(JSON.stringify({t:"error",error:"battle_expired"}));ws.close(1008,"expired");return;
+        }
         // A valid reconnect fences a half-open transport without allocating a new slot.
         const previous=candidate.ws;
+        delete candidate.costume;
+        if(entry)ws.entryIp=ip;
         member=candidate;member.everConnected=true;member.capabilities=Array.isArray(packet.capabilities)?packet.capabilities.filter(c=>typeof c==="string").slice(0,16):[];member.ws=ws;member.disconnectedAt=0;member.lastSeenAt=now();member.away=false;
         if(previous&&previous!==ws)previous.close(PARTY_CLOSE.replaced,"replaced");
         // again:true: a finished room can return to the lobby. away:true: this
         // service accepts foreground reports.
         if(war&&room.mode==="coop")ws.warKey=opaque();
         // A member whose connection was down at the start still has a ticket to use.
-        const hunt=member.hunting&&arena&&sharedBossArena.unused(member.hunting.ticket)?{hunt:member.hunting}:{};
-        clearTimeout(helloTimer);send(member,{t:"welcome",me:member.mid,room:view(room),...hunt,warKey:ws.warKey,reconnectMs,runReconnectMs:graceOf({phase:"running"}),again:true,away:true,quickPvp:true,pvpRulesVersion:PVP_RULES_VERSION});announce(room);return;
+        const hunt=member.hunting&&groundOf(member)?.unused(member.hunting.ticket)?{hunt:member.hunting}:{};
+        clearTimeout(helloTimer);send(member,{t:"welcome",me:member.mid,room:view(room),...protection,...inDungeon?{dungeon:member.dungeon}:{},...artifacts&&fair(room)?{battlePass:true}:{},...hunt,warKey:ws.warKey,reconnectMs,runReconnectMs:graceOf({phase:"running"}),again:true,away:true,quickPvp:true,pvpRulesVersion:PVP_RULES_VERSION});announce(room);return;
       }
       if(member.ws!==ws){
         if(packet.t==="leave"&&member.movedTo){const next=member.movedTo;if(!next.member.ws&&rooms.get(next.room.code)===next.room)remove(next.room,next.member);}
@@ -530,6 +608,14 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
       if(limited(`messages:${member.token}`,1,240,1000) || limited(`bytes:${member.token}`,raw.length,2097152,1000)){ws.close(PARTY_CLOSE.rate,"rate limit");return;}
       member.lastSeenAt=now();
       const reject=reason=>send(member,{t:"error",error:reason});
+      if(packet.t==="battlePass"){
+        // Fair PvP only receives a verified costume. No bonus in the build,
+        // monster stream, team reports, or scoring service.
+        if(artifacts&&fair(room))void artifacts.claim(ws,packet.token,
+          ()=>member.ws===ws&&live(member)&&room.members.get(member.mid)===member,
+          item=>{if(member.ws===ws){member.costume=item;announce(room);}});
+        return;
+      }
       if(packet.t==="ping"){send(member,{t:"pong",at:packet.at});return;}
       if(packet.t==="leave"){remove(room,member);queue.match();ws.close(1000,"left");return;}
       if(room.warWaiting&&["ready","start","trip","pvpQueue","rejoin","kick"].includes(packet.t))return reject("war_wait");
@@ -619,7 +705,7 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
       if(room.phase!=="lobby")return reject("already_running");
       if(packet.t==="rejoin"||packet.t==="kick"){
         if(room.quickQueue)return reject("quick_wait");
-        const refused=packet.t==="kick"?removeOffline(room,member,packet.mid):room.mode==="pvp"?"nobody_hunting":rejoinHunt(room,member);
+        const refused=packet.t==="kick"?removeOffline(room,member,packet.mid):room.mode==="pvp"?"nobody_hunting":rejoinHunt(room,member,packet.power);
         if(refused)reject(refused);
         return;
       }
@@ -634,19 +720,40 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
         if(member.mid!==room.leader)return reject("leader_only");
         if(room.mode==="pvp")return reject("bad_trip");
         const trip=validatePartyTrip(packet.trip);if(!trip)return reject("bad_trip");
-        if(room.members.size>partyRoomLimit({trip}))return reject("party_too_large");
+        if(room.members.size>partyTripLimit(trip))return reject("party_too_large");
         room.trip=trip;for(const other of room.members.values())other.ready=false;
       }else if(packet.t==="ready"){
+        if(entry&&room.trip.stage===PARTY_WORLD_BOSS_STAGE&&packet.ready===true){
+          const seat=entry.lookup(packet.entry,"dungeon",ip);
+          if(!seat||seat.eventId!==currentEvent("dungeon")?.id)return reject("battle_expired");
+          if(seat.member&&seat.member!==member.token)return reject("battle_device");
+          seat.member=member.token;
+          member.dungeon={entry:seat.token,run:seat.run,eventId:seat.eventId,pid:seat.pid};
+        }
         member.ready=packet.ready===true;member.hunting=null;
+        // Without it (a click just before the leader chose the PK arena) the member is asked again.
+        if(room.trip.stage===PARTY_PK_ARENA_STAGE)member.ready&&=(member.power=pkPower(packet.power))!==null;
         if(isRaidStage(room.trip.stage))member.raidTank=member.ready && packet.raidTank===true;
       }else if(packet.t==="start"){
         if(member.mid!==room.leader)return reject("leader_only");
+        if(room.mode!=="pvp"&&room.members.size>partyTripLimit(room.trip))return reject("party_too_large");
         // The shared pool can close while the party readies up or between runs.
-        if(room.trip.stage===PARTY_WORLD_BOSS_STAGE&&!worldBoss?.view().active)return reject("world_boss_closed");
-        if(room.trip.stage===PARTY_SHARED_BOSS_STAGE&&!(arena&&sharedBoss.view().active))return reject("shared_boss_closed");
+        const dungeon=room.trip.stage===PARTY_WORLD_BOSS_STAGE?currentEvent("dungeon"):null;
+        if(room.trip.stage===PARTY_WORLD_BOSS_STAGE&&BOSSES[dungeon?.boss]?.stage!==room.trip.stage)return reject("world_boss_closed");
+        const ground=grounds[room.trip.stage];
+        if(ground&&!ground.open())return reject(ground.error+"closed");
         if((room.mode==="pvp"&&(room.members.size!==pvpRoomLimit(room)||[0,1].some(team=>[...room.members.values()].filter(m=>m.team===team).length!==pvpTeamSize(room)))) ||
            room.members.size<partyRoomMinimum(room) || [...room.members.values()].some(other=>!other.ready || !live(other)))return reject("not_ready");
-        if(room.trip.stage===PARTY_SHARED_BOSS_STAGE){
+        if(entry&&dungeon){
+          const eventId=dungeon.id;
+          for(const other of room.members.values()){
+            const seat=entry.lookup(other.dungeon?.entry,"dungeon",other.ws?.entryIp);
+            if(!seat||seat.eventId!==eventId||seat.member!==other.token){
+              other.ready=false;announce(room);return reject("battle_expired");
+            }
+          }
+        }
+        if(ground){
           const refused=startHunt(room);if(refused)return reject(refused);
           return;
         }
@@ -658,9 +765,13 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
   let streamTicks=0;
   const pvpTick=setInterval(()=>{for(const room of rooms.values())if(room.phase==="running")room.pvp?.tick();},100);pvpTick.unref();
   const sweep=setInterval(()=>{
+    entry?.sweep();
     for(const room of rooms.values()){
       if(now()-room.createdAt>roomLifetimeMs){for(const member of room.members.values())member.ws?.close(1008,"room expired");rooms.delete(room.code);continue;}
       for(const member of room.members.values()){
+        if(entry&&room.phase==="lobby"&&room.trip.stage===PARTY_WORLD_BOSS_STAGE&&member.ready&&live(member)){
+          entry.holdReady(member.dungeon?.entry,member.ws.entryIp,member.token);
+        }
         if(live(member)&&now()-member.lastSeenAt>15000)member.ws.terminate();
         else if(live(member)&&now()-member.lastSeenAt>5000)member.ws.ping();
         else if(!live(member)&&member.disconnectedAt>0&&now()-member.disconnectedAt>graceOf(room,member)){
@@ -699,8 +810,10 @@ export function createPartyServer({guildWar=null,worldBoss=null,sharedBoss=null,
       clearInterval(sweep);
       clearInterval(pvpTick);
       unsubscribeWar?.();
+      artifacts?.close();
       war?.close();
       arena?.close();
+      pk?.close();
       clearInterval(worldBossSave);
       clearInterval(worldBossStream);
       for(const unsubscribe of unsubscribeBosses)unsubscribe?.();
@@ -730,11 +843,13 @@ if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))
     times:env[name+"_TIMES"]==="always"?"always":env[name+"_TIMES"]?env[name+"_TIMES"].split(",").map(time=>time.trim()).filter(time=>/^\d{2}:\d{2}$/.test(time)):undefined,
     minutes:env[name+"_MINUTES"]?Number(env[name+"_MINUTES"]):undefined,
     firstPool:env[name+"_FIRST_POOL"]?Number(env[name+"_FIRST_POOL"]):undefined,
+    prizes:env[name+"_PRIZES"]!=="off",
     file:env[name+"_FILE"]||null,log:message=>console.log(message)});
   const worldBoss=bossFromEnv("WORLD_BOSS","dungeon"),sharedBoss=bossFromEnv("SHARED_BOSS","world");
   const trustedProxies=(env.PARTY_TRUSTED_PROXIES??"").split(",").map(ip=>ip.trim()).filter(Boolean);
   const sharedBossArena=sharedBoss&&createWorldBossArena({worldBoss:sharedBoss,cap:Number(env.SHARED_BOSS_CAP||ARENA_CAP)});
-  const app=createPartyServer({guildWar:guildWarFromEnv(env),worldBoss,sharedBoss,sharedBossArena,trustedProxies,origins:(process.env.ALLOWED_ORIGINS??"").split(",").map(origin=>origin.trim()).filter(Boolean),allowLocal:process.env.NODE_ENV!=="production",maxRooms:Number(process.env.MAX_ROOMS??32),log:message=>console.log(message)});
+  const pkArena=env.PK_ARENA==="off"?null:createPkArena({...env.PK_ARENA_CAP?{cap:Number(env.PK_ARENA_CAP)}:{},file:env.PK_ARENA_FILE||null,log:message=>console.log(message)});
+  const app=createPartyServer({battleEntry:battleEntryFromEnv(env),guildWar:guildWarFromEnv(env),worldBoss,sharedBoss,sharedBossArena,pkArena,trustedProxies,origins:(process.env.ALLOWED_ORIGINS??"").split(",").map(origin=>origin.trim()).filter(Boolean),allowLocal:process.env.NODE_ENV!=="production",maxRooms:Number(process.env.MAX_ROOMS??32),log:message=>console.log(message)});
   const address=await app.listen(Number(process.env.PORT??8787),process.env.HOST??"127.0.0.1");console.log(`Party room service listening at ${address}`);
   for(const signal of ["SIGTERM","SIGINT"])process.once(signal,()=>app.close().then(()=>process.exit(0)));
 }

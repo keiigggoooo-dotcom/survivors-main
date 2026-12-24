@@ -1,8 +1,8 @@
 import { advancedSkillsFor } from "./standalone-advanced-skills.js";
 import { glastAdvancement, hasGlastAdvancement } from "./standalone-glast-heim-story.js";
 
-// These skills inherit the buff upgrade list but consume charges or heal instantly.
-const untimedBuffs = new Set(["safety_wall", "kaupe", "potion_pitcher"]);
+// This skill inherits the buff upgrade list but heals instantly.
+const untimedBuffs = new Set(["potion_pitcher"]);
 
 function promotedRecipe(id, definition, advanced) {
   const weapon = definition.create();

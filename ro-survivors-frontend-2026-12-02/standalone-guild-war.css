@@ -49,6 +49,19 @@
   opacity:1;filter:none;background:#dce5f3;color:#354e72;border-color:#a5b6d1;
   box-shadow:none;text-shadow:none;font-variant-numeric:tabular-nums;
 }
+#guild-war .war-step-short { display:none; }
+#guild-war .war-record-stats { width:100%;font-variant-numeric:tabular-nums; }
+#guild-war .war-record .war-shortfall { color:#9d3b2c; }
+#guild-war .war-stats { display:contents; }
+#guild-war .war-stats .prim-btn { font-weight:900; }
+#guild-war .war-stats .cp-reset-row { margin:10px 0 0;padding-inline:0;bottom:-16px;background:#f6f8ff; }
+@media(min-width:801px){
+  #guild-war:not(.panel-window):has(.war-stats) { width:min(1060px,96vw);height:min(790px,95dvh); }
+}
+@media(max-width:700px){
+  #guild-war .war-stats .radar svg { max-width:184px; }
+  #guild-war .war-stats .cp-reset-row .muted { display:none; }
+}
 #guild-war .war-summary h3 { font-size:15px;color:#294e87;margin:10px 0 6px; }
 #guild-war .war-items { display:flex;gap:6px;flex-wrap:wrap; }
 #guild-war .war-items span {
@@ -268,16 +281,22 @@
   #guild-war .war-round { padding-block:6px; }
   #guild-war .war-current,#guild-war .war-upcoming:not([hidden]) { padding:5px 9px;gap:6px;font-size:12px; }
   #guild-war .war-current b { padding:3px 7px;gap:4px; }
-  #guild-war nav { padding-top:6px;gap:4px; }
-  #guild-war nav button { padding-inline:3px;min-height:38px;font-size:12px; }
+  #guild-war nav { padding-top:6px; }
   #guild-war .war-gear { flex-wrap:wrap;gap:4px; }
   #guild-war .war-gear > b { width:100%; }
   #guild-war .war-options { flex-basis:100%;gap:5px; }
-  #guild-war nav { display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto auto;gap:3px; }
+  #guild-war nav { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px; }
   #guild-war.panel-window nav button, #guild-war:not(.panel-window) nav button {
-    min-width:0;padding-inline:4px;font-size:clamp(11px,3.4vw,13px);
+    min-width:0;min-height:38px;padding-inline:4px;font-size:clamp(11px,3.4vw,13px);
   }
-  #guild-war .war-step-number { display:none; }
+  #guild-war:is(:lang(en),:lang(es),:lang(pt)) nav {
+    display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;
+  }
+  #guild-war:is(:lang(en),:lang(es),:lang(pt)) nav button {
+    flex-shrink:0;min-width:max-content;padding-inline:7px;
+  }
+  #guild-war nav .war-step-full { display:none; }
+  #guild-war nav .war-step-short { display:inline; }
   #guild-war .war-current-kit { gap:3px 10px;padding:7px 9px; }
   #guild-war .war-current-kit span { font-size:13px; }
   #guild-war .war-record { grid-template-columns:22px minmax(0,1fr) auto;gap:7px;min-height:66px;padding:9px 2px; }
@@ -433,3 +452,19 @@ body:has(#guild-war-hud) #picker .pk-head {
     padding:19px 6px 6px;grid-template-columns:auto 1fr;
   }
 }
+
+/* The locked rival sits below the metal's own bar. On phones it goes under the war
+   buttons and pushes the buffs down. */
+#hud #war-target { top:calc(max(10px,env(safe-area-inset-top)) + 152px); }
+html.phone-ui #hud { --war-below:200px; }
+html.phone-ui #hud:has(.war-metal-wait:not([hidden])) { --war-below:228px; }
+html.phone-ui #hud:has(#guild-war-capture) { --war-below:260px; }
+@media (orientation:landscape) {
+  html.phone-ui #hud { --war-below:142px; }
+  html.phone-ui #hud:has(.war-metal-wait:not([hidden])) { --war-below:170px; }
+}
+html.phone-ui #hud #war-target {
+  top:calc(var(--ph-top) + var(--war-below));left:var(--ph-left);transform:none;
+  width:min(260px,62vw);box-sizing:border-box;padding:5px 8px;
+}
+html.phone-ui #hud:has(#war-target:not([hidden])) #buffs { top:calc(var(--ph-top) + var(--war-below) + 62px); }

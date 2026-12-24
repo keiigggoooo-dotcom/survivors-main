@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import {TOWN_PLAZA_LAYOUT,townPlazaPosition,soloLaunchBlock,requestSoloLaunch} from './standalone-town-services.js';
 import {QUICK_PARTY_PACE} from './standalone-town-quick-party.js';
 // A second entrance to existing expedition and party flows. The NPC is local

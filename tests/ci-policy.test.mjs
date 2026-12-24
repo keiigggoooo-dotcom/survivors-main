@@ -233,7 +233,7 @@ test("routing keeps each job and check on the same runs as before the workflow w
 
 test("Validate compares content before choosing tests and deployment",async()=>{
   for(const changed of [true,false]){
-    const result=await ciValidate(context({eventName:"workflow_dispatch"}),{content:async()=>({changed,reason:"test",previousSha:null}),readiness:async()=>[{branch:"main"}],changedFiles:never});
+    const result=await ciValidate(context({eventName:"workflow_dispatch"}),{content:async()=>({changed,reason:"test",previousSha:null}),readiness:async()=>[{branch:"main"}],database:async()=>({}),changedFiles:never});
     assert.deepEqual([result.fullTests,result.deploy,result.gameChanged],[changed,changed,changed]);
   }
   const fork=await ciValidate(context({repository:"a/fork",eventName:"push",ref:"refs/heads/published"}),{content:async()=>({changed:true,reason:"test"}),readiness:never,changedFiles:never});
@@ -253,9 +253,25 @@ test("Validate stops on a failed comparison, unreleased maintenance, or a releas
   await assert.rejects(ciValidate(context({eventName:"workflow_dispatch",ref:"refs/heads/dev"}),{content:async()=>({changed:true}),readiness:async()=>{throw new Error("main 有發布版本以外的提交");},changedFiles:never}),/main 有發布版本以外的提交/);
 });
 
+test("a release waits for the account database, while announcements and forks do not",async()=>{
+  const run=(input,plan,database)=>ciValidate(context({eventName:"workflow_dispatch",ref:"refs/heads/dev",...input}),{content:async()=>({changed:true,...plan}),readiness:async()=>[],database,changedFiles:never});
+  const outdated=async()=>{throw new Error("請依序套用 server/game-security.sql");};
+  assert.equal((await run({},{},async()=>({"game-security.sql":1}))).deploy,true);
+  await assert.rejects(run({},{},outdated),/game-security\.sql/);
+  await assert.rejects(run({inputs:{skip_full_tests:"true"}},{},outdated),/game-security\.sql/);
+  // Neither an announcement nor unchanged content reads the database.
+  assert.equal((await run({},{announcementOnly:true},never)).deploy,true);
+  assert.equal((await run({},{changed:false},never)).deploy,false);
+  assert.equal((await run({repository:"a/fork",ref:"refs/heads/main",eventName:"push"},{},never)).deploy,true);
+  // A push to dev publishes nothing, so it only warns.
+  const push=await run({eventName:"push"},{},outdated);
+  assert.equal(push.deploy,false);
+  assert.ok(push.log.some(line=>/^::warning::.*game-security\.sql/.test(line)));
+});
+
 test("only an explicit manual fast-deployment input skips full tests",async()=>{
   for(const [eventName,value,fullTests] of [["workflow_dispatch","true",false],["workflow_dispatch",true,false],["workflow_dispatch","false",true],["push","true",true]]){
-    const result=await ciValidate(context({eventName,inputs:{skip_full_tests:value}}),{content:async()=>({changed:true}),readiness:async()=>[],changedFiles:never});
+    const result=await ciValidate(context({eventName,inputs:{skip_full_tests:value}}),{content:async()=>({changed:true}),readiness:async()=>[],database:async()=>({}),changedFiles:never});
     assert.equal(result.fullTests,fullTests,`${eventName} ${value}`);
   }
 });

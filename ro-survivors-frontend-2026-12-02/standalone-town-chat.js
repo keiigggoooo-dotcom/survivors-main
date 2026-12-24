@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import {rememberTownChat,recentTownChat,nativeTownMessage} from "./standalone-town-chat-feed.js";
 import { CHAT_INTERVAL, MAX_CHAT_LENGTH, cleanText } from "./standalone-town-protocol.js";
 import { keepChatAboveKeyboard } from "./standalone-chat-keyboard.js";
@@ -170,7 +170,8 @@ export function createNativeTownChat({ lobby, createChat, getNetwork, name, guil
     chat.chBtn.disabled = !connected && !member && !partyKey;
     input.setAttribute("aria-label", mode === "guild" ? uiText("公會聊天訊息") : mode === "party" ? uiText("組隊聊天訊息") : uiText("聊天訊息"));
     input.placeholder = mode === "guild" ? uiText("傳給公會成員…") : mode === "party" ? (online ? uiText("傳給隊友…") : uiText("隊伍重新連線中…"))
-      : !connected ? uiText("正在連線，請稍候…") : mode === "whisper" ? uiText("點玩家名字，或用 /w \"玩家名稱\" 訊息") : uiText("Enter 聊天，寫下想說的話…");
+      : !connected ? uiText("正在連線，請稍候…") : mode === "whisper" ? uiText("點玩家名字，或用 /w \"玩家名稱\" 訊息")
+      : root.closest(".phone-ui") ? uiText("輸入訊息…") : uiText("Enter 聊天，寫下想說的話…");
   }
   function channelChanged(channel) {
     if (!chat) return;

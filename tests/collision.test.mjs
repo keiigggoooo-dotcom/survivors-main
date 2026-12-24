@@ -6,6 +6,7 @@ import { createCollisionLoader, EnemyCollisions, WasmGrid } from "../ro-survivor
 const root = new URL("../ro-survivors-frontend-2026-12-02/build/", import.meta.url);
 const bytes = await readFile(new URL("collision.wasm", root));
 const module = await WebAssembly.compile(bytes);
+const expectedCapacity = 8192;
 const main = await readFile(new URL("main-B5fPZH1M.js", root), "utf8");
 
 // Use the actual archived JS grid as the oracle, including its counting-sort
@@ -59,7 +60,7 @@ test("shipped standalone module is small and has no external imports", () => {
   assert.deepEqual(WebAssembly.Module.imports(module), []);
   assert.ok(bytes.length < 16384);
   const grid = new WasmGrid(module);
-  assert.equal(grid.capacity, 4096);
+  assert.equal(grid.capacity, expectedCapacity);
   assert.ok(grid.api.memory.buffer.byteLength <= 1024 * 1024);
 });
 
@@ -153,7 +154,7 @@ test("position bindings stay out of saves and detach when switching back to JS",
 test("seeded dense and sparse populations match bit-for-bit over repeated updates", () => {
   let seed = 0xc0111de;
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-  for (const size of [1, 40, 100, 300, 500, 1000, 4096]) {
+  for (const size of [1, 40, 100, 300, 500, 1000, 4096, expectedCapacity]) {
     for (const side of [280, 2900]) {
       const list = Array.from({length: size}, (_, i) =>
         body((random() - .5) * side, (random() - .5) * side, i % 39 ? 6 + random() * 23 : 45,
@@ -176,9 +177,20 @@ test("world-local memory, JS capacity fallback and recovery on the next supporte
   one.build(a);
   assert.equal(one.active, false);
   a.enemies.forEach(assertPlain);
-  a.enemies = Array.from({length: 4097}, () => body(0, 0));
+  a.enemies = Array.from({length: expectedCapacity}, () => body(0, 0));
   one.build(a);
-  assert.equal(one.active, false);
+  assert.ok(one.active);
+  // A mid-tick summon can still use the extra slot at full capacity.
+  const summon = body(8, 0);
+  a.enemies.push(summon);
+  one.separate(a, expectedCapacity, summon);
+  assert.ok(one.active && summon.x > 8);
+  one.build(a);
+  assert.ok(!one.active && !one.failed);
+  assertPlain(a.enemies[0]);
+  a.enemies.pop();
+  one.build(a);
+  assert.ok(one.active);
   a.enemies = [body(0, 0), body(8, 0)];
   one.build(a);
   two.build(b);
@@ -213,7 +225,7 @@ test("oversized populations restore writable coordinates and can resume Rust wit
   const first = body(0, 0);
   c.positionInitializer(first);
   first.x = 25;
-  const g = game([first, ...Array.from({ length: 4096 }, () => body(0, 0))]);
+  const g = game([first, ...Array.from({ length: expectedCapacity }, () => body(0, 0))]);
   c.build(g);
   assert.ok(!c.active && !c.failed);
   assertPlain(first);

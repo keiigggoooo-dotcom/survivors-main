@@ -1,0 +1,1350 @@
+{
+  "2.17.1": {
+    "en": [
+      "[New] Talk to the Shrine Maiden in Fountain Plaza or at the South Gate to enter the New Year Festival solo or with a South Gate party. There are no entry requirements. Monsters are Lv. 95–99.",
+      "[New] Defeat Kasa solo for a 20% chance to face the Samurai Specter. Use a Shrine Amulet on entry to guarantee the encounter. Parties always face it without spending an amulet.",
+      "[Change] The Festival Host now handles both the Lantern Festival and the Lutie Snow Festival. Check monsters and drops, depart or open “Capsules & collection” from the list.",
+      "[Improvement] The smith now shows 24 items per page to reduce lag with large inventories. Refining keeps your page and scroll position. Turning the page doesn’t interrupt continuous refining.",
+      "[Improvement] Area bonuses increase Spear Boomerang’s hit area without enlarging the spear. The wider the area, the more golden the spear becomes. On Medium or High effects quality, a golden glow shows the hit area."
+    ],
+    "es": [
+      "[Nuevo] Habla con la Doncella del santuario en la Plaza de la Fuente o en la Puerta Sur para entrar al Festival de Año Nuevo en solitario o con un grupo de la Puerta Sur. No hay requisitos de entrada. Los monstruos son de nivel 95–99.",
+      "[Nuevo] Al derrotar a Kasa en solitario, hay un 20% de probabilidad de que aparezca el Samurai Specter. Usa un amuleto del santuario al entrar para garantizar su aparición. En grupo siempre aparece sin consumir amuletos.",
+      "[Cambio] La Anfitriona del Festival ahora da acceso al Festival de los Faroles y al Festival de la Nieve de Lutie. Desde la lista puedes consultar monstruos y botín, partir o abrir «Gacha y colección».",
+      "[Mejora] El herrero muestra 24 objetos por página para reducir las pausas con inventarios grandes. Al refinar se mantienen la página y la posición de desplazamiento. Pasar de página no interrumpe el refinamiento continuo.",
+      "[Mejora] Las bonificaciones de área de Lanza bumerán amplían la zona de impacto sin agrandar la lanza. Cuanto mayor sea el área, más dorada se verá. Con efectos en calidad media o alta, un halo dorado marca la zona de impacto."
+    ],
+    "pt-BR": [
+      "[Novo] Fale com a Donzela do Santuário na Praça da Fonte ou no Portão Sul para entrar no Festival de Ano-Novo sozinho ou com um grupo do Portão Sul. Não há requisitos de entrada. Os monstros são de nível 95–99.",
+      "[Novo] Ao derrotar Kasa em uma partida solo, você tem 20% de chance de encontrar o Samurai Specter. Use um Amuleto do Santuário ao entrar para garantir o encontro. Em grupo, ele sempre aparece sem consumir amuletos.",
+      "[Ajuste] A Anfitriã do Festival agora dá acesso ao Festival das Lanternas e ao Festival da Neve em Lutie. Na lista, confira os monstros e os drops, entre na fase ou abra “Cápsulas e coleção”.",
+      "[Melhoria] O ferreiro agora mostra 24 equipamentos por página para reduzir a lentidão com inventários grandes. O refino mantém a página e a posição de rolagem. Mudar de página não interrompe o refino contínuo.",
+      "[Melhoria] Os bônus de área de Lança Bumerangue aumentam a área de acerto sem ampliar a lança. Quanto maior a área, mais dourada fica a lança. Com os efeitos em qualidade média ou alta, um brilho dourado indica a área de acerto."
+    ],
+    "ja": [
+      "[新規] アマツ年越し祭　噴水広場か南門で神社の巫女に話しかけると、ソロまたは南門のパーティーで参加できます。入場条件はありません。モンスターは Lv 95–99 です。",
+      "[新規] 怨霊武士　ソロでカーサを倒すと20%の確率で出現します。入場時に神社のお守りを使うと必ず出現します。パーティーではお守りを消費せずに必ず出現します。",
+      "[調整] お祭りの入口　灯籠祭りとルティエの雪夜祭は、どちらも祭りの案内人から参加できます。一覧でモンスターやドロップを確認し、そのまま出発するか「ガチャとコレクション」を開けます。",
+      "[改善] 鍛冶屋　装備が多いときの動作を軽くするため、一覧をページごとに24件ずつ表示するようにしました。精錬後もページとスクロール位置を維持します。ページを切り替えても連続精錬は止まりません。",
+      "[改善] スピアブーメラン　範囲ボーナスで槍の画像が大きくならず、当たり判定だけが広がります。範囲が広いほど槍が金色に近づき、エフェクト品質が「中」「高」のときは金色の光で命中範囲を示します。"
+    ]
+  },
+  "2.17.0": {
+    "en": [
+      "[New] Visit Kafra in Fountain Plaza or at the South Gate to deposit or withdraw gear in batches. Your characters share 1,000 bag slots and 5,000 warehouse slots. Equipped gear takes no space.",
+      "[Change] New gear drops go to the warehouse when your bag is full. A warning appears when 100 or fewer slots remain across both. Once both are full, any new gear that won’t fit is sold automatically, even rare gear.",
+      "[New] Open Character → Cards to see your Card Album progress based on the cards you currently own, including socketed cards. Tap a card to see its effects and where to get it.",
+      "[New] At the smith, spend 100,000 Kafra Points to reroll a skill or basic attack damage bonus on Legendary or Relic gear. You can keep the original bonus after seeing the roll. The fee is nonrefundable.",
+      "[New] At the Skill Testing Ground, test basic attacks alone or with attack or support skills. DPS is listed separately. New targets include Elite Poring and Mastering (MVP).",
+      "[New] In solo battles, tap the diamond under Auto and choose Mini to see drops as small cards. MVP cards and pet eggs get special animations and stay pinned for 8 seconds.",
+      "[New] In Guild War, tap an enemy player to lock on and tap again to approach. Press Tab to cycle through enemy players on screen. When locked onto the Emperium, targeted skills prioritize it while it’s in range.",
+      "[New] On the main site, go to Cloud save → Delete account and confirm with the code sent to your email. Your account and cloud saves will be permanently deleted and cannot be recovered.",
+      "[Change] Guild War and the PK Arena now use the expedition formula for max HP. For first and second jobs, max HP percentage bonuses now apply after VIT. Fixed a bug that could lower max HP after a transcendent job change.",
+      "[Improvement] The Online count at the South Gate now includes signed-in players who are on solo expeditions or in menus.",
+      "[Improvement] The magnet on the minimap now appears above markers for drops, teammates and bosses.",
+      "[Fix] Guild War and World Boss battles reconnect automatically if updates stop arriving. Return on the same device with the same character to reclaim your spot."
+    ],
+    "es": [
+      "[Nuevo] Habla con Kafra en la Plaza de la Fuente o la Puerta Sur para guardar o retirar equipo en lotes. Tus personajes comparten 1.000 espacios de mochila y 5.000 de almacén. El equipo puesto no ocupa espacio.",
+      "[Cambio] Si la mochila está llena, el equipo nuevo pasa al almacén. Recibirás un aviso cuando queden 100 espacios o menos entre ambos. Si se llenan los dos, se venderá automáticamente todo el equipo nuevo que no quepa, incluso el raro.",
+      "[Nuevo] En Personaje → Cartas, el álbum muestra tu progreso según las cartas que tienes, incluidas las engarzadas. Toca una carta para ver sus efectos y cómo conseguirla.",
+      "[Nuevo] En el herrero, «Cambiar habilidad» cuesta 100.000 puntos Kafra y permite volver a sortear la bonificación de daño de habilidad o ataque básico del equipo legendario o Relic. Puedes conservar la original al ver el resultado. El coste no se reembolsa.",
+      "[Nuevo] En el Campo de pruebas puedes probar ataques básicos solos o con habilidades de ataque o apoyo. El DPS se muestra por separado. Ahora puedes elegir como objetivo a Poring élite o Mastering (MVP).",
+      "[Nuevo] En solitario, toca el rombo de «Auto» y elige «Breve» para ver el botín en tarjetas. Las cartas MVP y los huevos de mascota tienen animaciones propias y quedan fijados arriba durante 8 segundos.",
+      "[Nuevo] En la guerra de gremios, toca a un rival para fijarlo y vuelve a tocarlo para acercarte. Tab cambia entre jugadores enemigos visibles. Si fijas el Emperium, las habilidades dirigidas le dan prioridad mientras esté a su alcance.",
+      "[Nuevo] En el sitio principal, ve a Partida en la nube → Eliminar cuenta y confirma con el código que recibirás por correo electrónico. Tu cuenta y tus partidas en la nube se eliminarán de forma permanente y no podrás recuperarlas.",
+      "[Cambio] La guerra de gremios y la Arena PK usan la fórmula de HP máximo de las expediciones. En la primera y segunda clase, el bono porcentual de HP se aplica después del multiplicador de VIT. Se corrigió la pérdida de HP máximo al pasar a la segunda clase avanzada.",
+      "[Mejora] El contador «En línea» de la Puerta Sur también incluye a quienes han iniciado sesión y están en una expedición en solitario o en los menús.",
+      "[Mejora] En el minimapa, el imán aparece sobre los marcadores de botín, compañeros y jefes.",
+      "[Arreglo] La guerra de gremios y el jefe mundial se reconectan automáticamente si dejan de recibir datos. Vuelve con el mismo personaje en el mismo dispositivo para recuperar tu plaza."
+    ],
+    "pt-BR": [
+      "[Novo] Fale com a Kafra na Praça da Fonte ou no Portão Sul para guardar ou retirar equipamentos em lote. Seus personagens compartilham 1.000 espaços na mochila e 5.000 no armazém. Itens equipados não ocupam espaço.",
+      "[Ajuste] Quando a mochila enche, os novos equipamentos vão para o armazém. Um aviso aparece quando restam 100 espaços ou menos no total. Se ambos estiverem cheios, todos os equipamentos novos que não couberem serão vendidos automaticamente, inclusive os raros.",
+      "[Novo] Em Personagem → Cartas, o álbum mostra o progresso com base nas cartas que você possui, inclusive as inseridas nos equipamentos. Toque na carta para ver seus efeitos e como obtê-la.",
+      "[Novo] No ferreiro, use “Trocar habilidade” por 100.000 pontos Kafra para sortear novamente o bônus de dano de habilidade ou ataque básico de equipamentos lendários ou Relic. Você pode manter o bônus original após ver o resultado. A taxa não é devolvida.",
+      "[Novo] No Teste de habilidades, experimente ataques básicos sozinhos ou com habilidades de ataque ou suporte. O DPS aparece separado. Os novos alvos são Poring de elite e Mastering (MVP).",
+      "[Novo] Em batalhas solo, toque no losango em “Auto” e selecione “Breve” para ver os drops em cartões. Cartas MVP e ovos de mascote têm animações próprias e ficam no topo por 8 segundos.",
+      "[Novo] Na guerra de guildas, toque em um adversário para fixar o alvo e toque de novo para se aproximar. Tab alterna entre jogadores inimigos visíveis. Ao mirar no Emperium, as habilidades direcionadas dão prioridade a ele enquanto estiver ao alcance.",
+      "[Novo] No site principal, acesse Save na nuvem → Excluir conta e confirme com o código recebido por e-mail. Sua conta e seus saves na nuvem serão excluídos permanentemente e não poderão ser recuperados.",
+      "[Ajuste] A guerra de guildas e a Arena PK usam a fórmula de HP máximo das expedições. Na primeira e segunda classes, o bônus percentual de HP é aplicado após o multiplicador de VIT. Corrigida a queda de HP máximo ao avançar para a segunda classe transcendente.",
+      "[Melhoria] O contador “Online” do Portão Sul agora inclui os jogadores conectados que estão em expedições solo ou nos menus.",
+      "[Melhoria] No minimapa, o ícone do ímã aparece sobre os marcadores de drops, aliados e chefes.",
+      "[Correção] A guerra de guildas e as batalhas contra o chefe mundial tentam se reconectar se pararem de receber dados. Volte com o mesmo personagem no mesmo dispositivo para recuperar sua vaga."
+    ],
+    "ja": [
+      "[新規] 噴水広場と南門のカプラで装備をまとめて出し入れできます。同一アカウントの全キャラクターでバッグ1,000枠と倉庫5,000枠を共有します。装備中の品は枠を使いません。",
+      "[調整] バッグに入らない新しいドロップ装備は自動で倉庫に入ります。空きが合計100枠以下になると警告が出ます。両方が満杯になると、入りきらない新しい装備はレア品も含めて自動売却されます。",
+      "[新規] 「キャラクター → カード」のカードアルバムで、装備に挿したカードを含む現在の所持状況と収集率を確認できます。カードをタップすると効果と入手方法が表示されます。",
+      "[新規] 鍛冶屋の「スキル再抽選」では10万カプラポイントで伝説・Relic装備のスキルまたは通常攻撃のダメージボーナスを引き直せます。結果を見て元の効果を残せますが、費用は戻りません。",
+      "[新規] スキルテスト場で通常攻撃を単独で、または攻撃・支援スキルと組み合わせて試せます。DPSは別々に表示されます。標的にエリートポリンとマスターリング（MVP）を追加しました。",
+      "[新規] ソロ戦闘で「自動」のひし形をタップし、「簡易表示」を選ぶとドロップ品が小さなカードで表示されます。MVPカードとペットの卵は専用の演出付きで8秒間上部に固定されます。",
+      "[新規] ギルド戦で敵プレイヤーをタップするとロックし、もう一度タップすると近づきます。Tabで画面内の敵プレイヤーを切り替えられます。エンペリウムをロックすると対象指定スキルは射程内のエンペリウムを優先します。",
+      "[新規] 公式サイトの「クラウドセーブ → アカウントを削除」で、メールに届いた認証コードを使って削除を確定できます。アカウントとクラウドセーブは完全に削除され、復元できません。",
+      "[調整] ギルド戦とPKアリーナの最大HPを遠征と同じ計算式に変更しました。一次職と二次職の最大HPの割合ボーナスはVIT倍率と乗算されます。上位二次職への転職後に最大HPが減る不具合も修正しました。",
+      "[改善] 南門の「オンライン」人数に、ログイン中でソロ遠征をしているプレイヤーやメニューを開いているプレイヤーも含まれるようになりました。",
+      "[改善] ミニマップの磁石アイコンが、ドロップ品、仲間、ボスのマーカーより手前に表示されます。",
+      "[修正] ギルド戦やワールドボス戦でデータが一定時間届かないと自動で再接続します。同じ端末で同じキャラクターを使えば元の参加枠に戻れます。"
+    ]
+  },
+  "2.16.0": {
+    "en": [
+      "[New] On expeditions, check the top left for card cooldowns in seconds and the Osiris card’s auto-revive status. Tap the arrow to collapse the row or a card to see what triggers it.",
+      "[New] Guild War uses your character’s Base Lv to calculate stat points and copies all six stats by default. After leaving the battle, you can switch to another character on the same account.",
+      "[Change] Higher difficulties now grant more Base EXP in Nameless Island Abbey and Abyss Lake Underground Cave. All 8 monster types in the Abbey also grant more EXP.",
+      "[Change] The Beelzebub card now grants +5 cooldown reduction. The Necromancer card’s INT bonus rises from +1 to +4.",
+      "[Change] With Free Falcon, each basic hit has a base 15% chance to trigger a falcon attack. Every 3 points of LUK, including gear bonuses, raise that chance by 1 percentage point.",
+      "[Change] Each point of INT from dishes or stat allocation adds 2% poison damage to physical skills. Gear INT is excluded. Physical classes with poison skills can now find INT Dishes in chests.",
+      "[Change] Star Gladiators and Soul Linkers with Quick Spin start new expeditions with Lv.1 Tornado Kick.",
+      "[Change] Guild War’s standard two-handed weapons now have higher physical ATK. The sword has 70, the spear 74 and the axe 78.",
+      "[Fix] Jur, Katar, Infiltrator and Bloody Roar are once again two-handed katars exclusive to Assassins and Assassin Crosses. Weapons and shields you can no longer equip return to your inventory.",
+      "[Fix] Stalkers can now copy Back Stab and Graffiti with Preserve. Copied poison clouds deal 65% damage. Damage from Intimidate and Caltrops is now credited correctly."
+    ],
+    "es": [
+      "[Nuevo] En las expediciones, arriba a la izquierda verás la recarga de las cartas en segundos y el estado de la resurrección automática de la carta de Osiris. Toca la flecha para ocultar la fila o una carta para ver cómo se activa.",
+      "[Nuevo] En la guerra de gremios, los puntos de atributo dependen del nivel base de tu personaje. Por defecto se copian sus seis atributos. Tras salir de la batalla, puedes cambiar a otro personaje de la misma cuenta.",
+      "[Cambio] A mayor dificultad, más EXP base en la Abadía de la Isla sin Nombre y la Cueva subterránea del Lago del Abismo. Los 8 tipos de monstruos de la abadía también dan más EXP.",
+      "[Cambio] La carta de Belcebú ahora otorga +5 de reducción de recarga. La bonificación de INT de la carta de Necromancer sube de +1 a +4.",
+      "[Cambio] Con Halcón libre, cada golpe básico tiene una probabilidad base del 15% de activar el ataque del halcón. Cada 3 puntos de LUK, incluidos los del equipo, suman 1 punto porcentual.",
+      "[Cambio] Cada punto de INT de platos o asignado al personaje aumenta un 2% el daño de veneno de las habilidades físicas. No cuenta la INT del equipo. Las clases físicas con habilidades que envenenan también pueden encontrar platos de INT en cofres.",
+      "[Cambio] Los Star Gladiator y Soul Linker con Giro rápido empiezan las expediciones nuevas con Patada tornado de nivel 1.",
+      "[Cambio] En la guerra de gremios, las armas reglamentarias de dos manos ganan ataque físico. La espada sube a 70, la lanza a 74 y el hacha a 78.",
+      "[Arreglo] Jur, Katar, Infiltrator y Bloody Roar vuelven a ser katares de dos manos exclusivos de Asesinos y Assassin Cross. Las armas y los escudos que ya no puedas equipar vuelven a la mochila.",
+      "[Arreglo] Preservar ya copia Puñalada trasera y Grafiti. La nube venenosa copiada causa el 65% del daño. Se corrigió la atribución del daño de Intimidar y Abrojos."
+    ],
+    "pt-BR": [
+      "[Novo] Nas expedições, o canto superior esquerdo mostra a recarga das cartas em segundos e o estado da ressurreição automática da carta de Osíris. Toque na seta para recolher a barra ou na carta para ver como ativá-la.",
+      "[Novo] Na guerra de guildas, os pontos de atributo dependem do nível de base do seu personagem. Por padrão, os seis atributos dele são copiados. Ao sair da batalha, você pode trocar de personagem na mesma conta.",
+      "[Ajuste] Quanto maior a dificuldade, mais EXP de base na Abadia da Ilha sem Nome e na Caverna Subterrânea do Lago do Abismo. Os 8 tipos de monstros da abadia também dão mais EXP.",
+      "[Ajuste] A carta de Belzebu agora concede +5 de redução de recarga. O bônus de INT da carta de Necromante passou de +1 para +4.",
+      "[Ajuste] Com Falcão Livre, cada acerto de ataque básico tem uma chance base de 15% de fazer o falcão atacar. A cada 3 pontos de LUK, incluindo os bônus dos equipamentos, a chance sobe 1 ponto percentual.",
+      "[Ajuste] Cada ponto de INT obtido com pratos ou distribuído pelo jogador aumenta em 2% o dano de veneno das habilidades físicas. A INT dos equipamentos não conta. Classes físicas com habilidades que envenenam também podem achar pratos de INT nos baús.",
+      "[Ajuste] Mestres Taekwon e Espiritualistas com Giro Rápido começam novas expedições com Chute do Tornado no nível 1.",
+      "[Ajuste] Na guerra de guildas, as armas padrão de duas mãos ganharam ataque físico. A espada passou para 70, a lança para 74 e o machado para 78.",
+      "[Correção] Jur, Katar, Infiltrador e Rugido Sangrento voltam a ser katares de duas mãos exclusivos de Mercenários e Algozes. Armas e escudos que você não pode mais equipar voltam à mochila.",
+      "[Correção] Preservar já copia Apunhalar e Graffiti. A nuvem de veneno copiada causa 65% do dano. Corrigimos a atribuição do dano de Rapto e Estrepes."
+    ],
+    "ja": [
+      "[新規] 遠征中は画面の左上にカードのクールタイムの残り秒数と、オシリスカードの自動復活の状態を表示します。左の矢印で折りたたみ、カードをタップすると発動条件を確認できます。",
+      "[新規] ギルド戦では出撃キャラクターのBase Lvに応じてステータスポイントが決まり、初期設定ではそのキャラクターの6つのステータスを引き継ぎます。退場後は同じアカウントの別キャラクターに切り替えられます。",
+      "[調整] 名もなき島の修道院とアビスレイク地下洞窟では難易度が高いほどBase EXPが増えます。修道院のモンスター全8種の経験値も増えました。",
+      "[調整] ベルゼブブカードにクールタイム短縮+5を追加しました。ネクロマンサーカードのINT補正は+1から+4に上がりました。",
+      "[調整] ハンターの「自由な鷹」で通常攻撃の命中時に鷹が自動攻撃する基本確率は15%です。装備補正を含むLUKが3増えるごとに発動率が1ポイント上がります。",
+      "[調整] 料理とステータス振り分けで得たINTに応じて、物理スキルの毒ダメージが1ポイントあたり2%増えます。装備のINTは対象外です。毒を与えるスキルを持つ物理職も宝箱からINT料理を入手できます。",
+      "[調整] 「速攻スピン」を習得した拳聖とソウルリンカーは、新しい遠征の開始時から「旋風蹴り」Lv.1を使えます。",
+      "[調整] ギルド戦の支給武器の物理攻撃力を、両手剣は70、両手槍は74、両手斧は78に引き上げました。",
+      "[修正] ジュル、カタール、インフィルトレイター、ブラッディロアをアサシンとアサシンクロス専用の両手カタールに戻しました。装備できなくなった武器や盾はバッグに戻ります。",
+      "[修正] チェイサーの「プリザーブ」でバックスタブとグラフィティを複製できます。複製した毒霧の威力を65%にし、インティミデイトとマキビシのダメージ集計を修正しました。"
+    ]
+  },
+  "2.15.1": {
+    "en": [
+      "[Change] The cost of a Card Gacha draw has gone from 10 cards to 40 loose cards and 500,000 Kafra Points. Each draw gives you 1 random card.",
+      "[Improvement] Sort cards by quantity, GS for your current class or tier. Use “Fill” to add copies of the same card up to 40 in total. Tap a card image to preview its effects.",
+      "[Improvement] “Exclude MVPs” removes any MVP cards you’ve selected for the draw. You can still draw MVP cards at the same odds."
+    ],
+    "es": [
+      "[Cambio] El coste de cada tirada de la Máquina de cartas pasa de 10 cartas a 40 cartas sueltas y 500.000 puntos Kafra. Recibes 1 carta al azar.",
+      "[Mejora] Ordena las cartas por cantidad, GS de tu clase actual o nivel T. Pulsa «Llenar» para añadir copias de la misma carta hasta llegar a 40. Toca la imagen de una carta para ver sus efectos.",
+      "[Mejora] Al marcar «Excluir MVP», se quitan de la selección las cartas MVP que habías elegido. Puedes seguir obteniendo cartas MVP con la misma probabilidad."
+    ],
+    "pt-BR": [
+      "[Ajuste] O custo de cada sorteio na Máquina de cartas passou de 10 cartas para 40 cartas não equipadas e 500.000 pontos Kafra. Você recebe 1 carta aleatória.",
+      "[Melhoria] Ordene as cartas por quantidade, GS da sua classe atual ou nível T. Toque em “Encher” para adicionar cópias da mesma carta até completar 40. Toque na imagem de uma carta para ver seus efeitos.",
+      "[Melhoria] A opção “Excluir MVP” retira da seleção as cartas MVP que você já escolheu. A chance de ganhar cartas MVP continua a mesma."
+    ],
+    "ja": [
+      "[調整] カードガチャの費用がカード10枚から、装備に挿していないカード40枚と50万カプラポイントに変わりました。ランダムで1枚獲得できます。",
+      "[改善] 所持枚数、現在の職業でのGS、ティアのいずれかでカードを並べ替えられます。「補充」で合計40枚まで同じカードを追加できます。カードの画像をタップすると効果を確認できます。",
+      "[改善] 「MVPを除外」にチェックを入れると、選択済みのMVPカードが投入リストから外れます。MVPカードは引き続き同じ確率で出現します。"
+    ]
+  },
+  "2.15.0": {
+    "en": [
+      "[New] Nameless Island Abbey (Lv 95–99) is a large expedition for 1–5 players with no entry requirements. Explore 3 floors, face the MVP Beelzebub and collect 8 new cards.",
+      "[New] At the Card Gacha in Fountain Plaza or the South Gate, trade 10 cards for 1 random card. Every card has the same odds, including MVP cards. There’s no pity system.",
+      "[New] At Base Lv 99, a blue and white aura appears at your feet in the South Gate and Fountain Plaza. Turn off effects to hide it.",
+      "[Change] When a basic attack triggers Divest Weapon through Reflex Divest, the target takes an extra 60% of that attack’s damage.",
+      "[Improvement] The combat panel, party skill list and results now show separate DPS for the original skill and the Stalker’s Preserve copy. The copy still hits at 65% power.",
+      "[Improvement] In Guild War, Emergency Call now revives fallen guild members faster, right where they fell.",
+      "[Fix] Each hit of Heaven’s Drive, Thunderstorm, Arrow Rain, Flaming Petals and Ore Discovery now reaches every enemy in the area at that moment. Damage per hit is unchanged.",
+      "[Fix] With the right talents, Back Stab, New Moon Kick and the Knight’s and Crusader’s charge skills now reset their cooldowns even when they kill on cast.",
+      "[Fix] With New Moon, each of Full Moon Kick’s 2 hits now deals 30% extra damage. Area bonuses on affected skills work even without splash damage.",
+      "[Fix] Poison bonuses no longer affect burn damage. Chain Hunt keeps the remaining time when it transfers a mark. With Hunting Order, killing a marked target resets the falcon’s targeting cooldown."
+    ],
+    "es": [
+      "[Nuevo] La Abadía de la Isla sin Nombre (Nv. 95–99) es una gran expedición para 1–5 jugadores sin requisitos de entrada. Recorre 3 plantas, enfréntate al MVP Belcebú y reúne 8 cartas nuevas.",
+      "[Nuevo] En la Máquina de cartas de la Plaza de la Fuente o la Puerta Sur, cambia 10 cartas por 1 al azar. Todas tienen la misma probabilidad, incluidas las MVP. No hay premio garantizado.",
+      "[Nuevo] Al alcanzar el nivel base 99, aparece un aura azul y blanca a tus pies en la Puerta Sur y la Plaza de la Fuente. Desactiva los efectos para ocultarla.",
+      "[Cambio] Cuando Despojo reflejo activa Despojar arma, el objetivo original recibe un daño adicional del 60% del daño de ese ataque básico.",
+      "[Mejora] El panel de combate, la lista de habilidades del grupo y los resultados separan el DPS de la habilidad original y el de la copia de Preservar. La copia mantiene el 65% de la potencia.",
+      "[Mejora] En la guerra de gremios, Llamada de emergencia ahora revive más rápido a los miembros del gremio en el lugar donde cayeron.",
+      "[Arreglo] Cada golpe de Impulso celestial, Tormenta eléctrica, Aguacero de flechas, Pétalos llameantes y Hallar mineral alcanza a todos los enemigos que estén en el área en ese momento. El daño por golpe no cambia.",
+      "[Arreglo] Con los talentos correspondientes, Puñalada trasera, Patada de luna nueva y las cargas de caballeros y cruzados reinician su tiempo de reutilización incluso si matan al activarse.",
+      "[Arreglo] Con Luna nueva, los 2 golpes de Patada de luna llena reciben el 30% de daño adicional. Las bonificaciones de alcance de las habilidades afectadas ya funcionan sin daño por salpicadura.",
+      "[Arreglo] Las bonificaciones de veneno ya no aumentan el daño por quemadura. Cacería en cadena conserva el tiempo restante al transferir la marca. Con Orden de caza, matar al objetivo marcado reinicia la espera del halcón para buscar otro."
+    ],
+    "pt-BR": [
+      "[Novo] A Abadia sem Nome (Nv. 95–99) é uma grande expedição para 1–5 jogadores, sem requisitos de entrada. Explore 3 andares, enfrente o MVP Belzebu e colete 8 novas cartas.",
+      "[Novo] Na Máquina de cartas da Praça da Fonte ou do Portão Sul, troque 10 cartas por 1 aleatória. Todas têm a mesma chance, inclusive as MVP. Não há prêmio garantido.",
+      "[Novo] Ao atingir o nível de base 99, uma aura azul e branca aparece aos seus pés no Portão Sul e na Praça da Fonte. Desative os efeitos para ocultá-la.",
+      "[Ajuste] Quando Remoção Reflexa ativa Remover Arma, o alvo original sofre dano adicional equivalente a 60% do dano daquele ataque básico.",
+      "[Melhoria] O painel de combate, a lista de habilidades do grupo e os resultados mostram separadamente o DPS da habilidade original e o da cópia de Preservar. A cópia mantém 65% da potência.",
+      "[Melhoria] Na guerra de guildas, Chamado de Emergência agora revive os membros da guilda mais rápido no local onde caíram.",
+      "[Correção] Cada golpe de Fúria da Terra, Tempestade de Raios, Chuva de Setas, Pétalas Flamejantes e Encontrar Minério agora acerta todos os inimigos que estiverem na área naquele momento. O dano por golpe não mudou.",
+      "[Correção] Com os talentos correspondentes, Apunhalar, Eclipse Lunar e as investidas de Cavaleiros e Templários reiniciam a recarga mesmo ao eliminar um inimigo no instante da ativação.",
+      "[Correção] Com Lua Nova, os 2 golpes de Chute Lunar recebem o bônus de 30% de dano. Os bônus de alcance das habilidades afetadas já funcionam mesmo sem o efeito de dano em área.",
+      "[Correção] Bônus de veneno não aumentam mais o dano de queimadura. Caçada em Cadeia preserva o tempo restante ao transferir a marca. Com Ordem de Caça, eliminar o alvo marcado zera a recarga da busca do falcão por outro alvo."
+    ],
+    "ja": [
+      "[新規] 大型遠征「名もなき島の修道院」（Lv 95～99）が登場。1～5人で挑戦でき、入場条件はありません。全3フロアを進み、MVPのベルゼブブに挑んで、新カード8種を集めましょう。",
+      "[新規] 噴水広場と南門のカードガチャでは、カード10枚でランダムに1枚引けます。MVPカードを含めて各カードの排出率は同じで、天井はありません。",
+      "[新規] Base Lv 99になると、南門と噴水広場で足元に青白いオーラが現れます。エフェクトをオフにすると非表示になります。",
+      "[調整] 「反射のストリップ」で「ストリップウェポン」が発動すると、通常攻撃の対象にその攻撃のダメージの60%を追加で与えます。",
+      "[改善] 戦闘パネル、パーティーのスキル一覧、リザルトで、元のスキルとチェイサーの「プリザーブ」で複製したスキルのDPSを個別に表示します。複製時の威力は65%のままです。",
+      "[改善] ギルド戦の「緊急招集」で、倒れたメンバーがその場で復活するまでの時間を短縮しました。",
+      "[修正] ヘヴンズドライブ、サンダーストーム、アローレイン、紅炎華、鉱石発見が、攻撃のたびにその時点で範囲内にいる敵全員に当たるようになりました。各ヒットのダメージは変わりません。",
+      "[修正] 対応するタレントを取得すると、バックスタブ、朔月脚、ナイトとクルセイダーの突進スキルで発動直後に敵を倒した場合も、クールタイムがリセットされます。",
+      "[修正] 「新月」取得時、満月脚の2回の攻撃にそれぞれ30%のダメージボーナスが適用されます。一部スキルの範囲拡大も、飛散効果なしで反映されます。",
+      "[修正] 毒のボーナスが燃焼ダメージに適用される問題を修正しました。「連鎖する狩り」はマークを移す際に残り時間を引き継ぎ、「狩りの号令」はマークした敵を倒すと鷹の索敵クールタイムをリセットします。"
+    ]
+  },
+  "2.14.1": {
+    "en": [
+      "[Change] Phreeoni is now the World Boss. Scores, rankings and prizes stay separate for each hunt. Get out of the red zone before his bite hits everyone inside.",
+      "[Fix] Safety Wall in Guild War and PK Arena lasts until it blocks 3 hits, or 5 with Eternal Wall.",
+      "[Change] Guild War entries and reconnects start in a corner. Stay on the field to revive in place. Leaving keeps the countdown and does not restore spent revives.",
+      "[Change] World Boss, Dungeon Boss, PK Arena and Guild War share one entry limit. Only one character per account or browser can fight at a time. Your spot is held for 60 seconds after a disconnect. Players sharing a network may need to complete a human verification check.",
+      "[Improvement] Update the game before entering. Guests can still join World Boss, Dungeon Boss and PK Arena. Guild War requires guild membership."
+    ],
+    "es": [
+      "[Cambio] Phreeoni es el nuevo jefe mundial. Cada cacería tiene sus propios puntos, clasificación y premios. Su mordisco alcanza a todos en la zona roja.",
+      "[Arreglo] En guerra de gremios y Arena PK, Safety Wall dura hasta bloquear 3 golpes, o 5 con Muro eterno.",
+      "[Cambio] Al entrar o reconectarte en la guerra de gremios apareces en una esquina. Si te quedas, revives donde caíste. Salir no reinicia la cuenta ni recupera resurrecciones.",
+      "[Cambio] Jefe mundial, jefe de mazmorra, Arena PK y guerra de gremios comparten un límite de un personaje por cuenta o navegador a la vez. Si te desconectas, se reserva tu plaza durante 60 segundos. Si compartes red, quizá debas completar una verificación.",
+      "[Mejora] Actualiza el juego antes de entrar. Los invitados pueden seguir luchando contra ambos jefes y en la Arena PK. Para la guerra de gremios debes pertenecer a un gremio."
+    ],
+    "pt-BR": [
+      "[Ajuste] Phreeoni é o novo chefe mundial. Cada caçada tem pontuação, classificação e prêmios separados. A mordida atinge todos na área vermelha.",
+      "[Correção] Na guerra de guildas e na Arena PK, Safety Wall dura até bloquear 3 golpes, ou 5 com a melhoria final.",
+      "[Ajuste] Ao entrar ou se reconectar na guerra de guildas, você aparece em um canto. Se ficar, revive onde caiu. Sair mantém a contagem e não repõe ressurreições usadas.",
+      "[Ajuste] Chefe mundial, chefe de masmorra, Arena PK e guerra de guildas compartilham o limite de um personagem por conta ou navegador de cada vez. Se você se desconectar, sua vaga fica reservada por 60 segundos. Quem compartilha a rede pode precisar passar por uma verificação.",
+      "[Melhoria] Atualize o jogo antes de entrar. Visitantes ainda podem enfrentar os dois chefes e participar da Arena PK. A guerra de guildas exige participação em uma guilda."
+    ],
+    "ja": [
+      "[調整] ワールドボスにフリオニが登場！討伐点、順位、報酬はダンジョンボスと別です。赤い範囲内の全員が噛みつきの対象になります。",
+      "[修正] ギルド戦と PK 場のセイフティウォールは3回防ぐまで持続し、最終才能で5回になります。",
+      "[調整] ギルド戦の入場・再接続時は四隅のいずれかから開始します。場内に残るとその場で復活します。退出しても待ち時間と復活回数はリセットされません。",
+      "[調整] ワールドボス、ダンジョンボス、PK 場、ギルド戦を通じて、同じアカウントまたはブラウザーから同時に参戦できるのは1キャラクターまでです。切断後は60秒間、参加枠を確保します。同じ回線を使っている場合は認証を求められることがあります。",
+      "[改善] 入場前にゲームを更新してください。ゲストも引き続き両ボスと PK 場に参加できます。ギルド戦にはギルドへの所属が必要です。"
+    ]
+  },
+  "2.14.0": {
+    "en": [
+      "[New] Visit the Chronicler of Deeds in the Fountain Plaza or at the South Gate and choose “Skill seals”. Slots cost 10, 20 and 30 deed points in that order. You can also seal starting skills granted by talents.",
+      "[New] Before a large expedition, choose “Right away” or “Save up”. The party leader chooses for the group. With “Save up”, press “Upgrade” or B to open chests first, then pick upgrade cards.",
+      "[Improvement] Loading a Kafra preset now switches specializations and restores talents and skill seals for free. Older presets keep your current seals until you save them again.",
+      "[Change] We increased the damage of 37 second-job skills and 29 advanced skills. The increases also apply in guild wars and the PK Arena. See Wiki → Balance changes for each multiplier. First-job skills and healing are unchanged.",
+      "[Change] Equipping a katar doubles total critical chance for Assassins and Assassin Crosses, up to 100%. Critical damage is unchanged.",
+      "[Change] In guild wars and the PK Arena, each point of VIT reduces stun duration by 1%. At 100 VIT you’re immune. While stunned, stars appear over your head and you can’t move, attack or use skills.",
+      "[Fix] Deity splash damage now hits enemies around the main target for 10 single-target skills, including New Moon Kick and Back Stab.",
+      "[Fix] The PK Arena now counts the second gem in T3 and T4 Relic gear and correctly applies bonuses from affected equipment, cards and pets.",
+      "[Fix] “Damage taken” in Run stats now includes the reductions from Assumptio and Hermode’s Rod. Actual damage reduction is unchanged.",
+      "[Fix] The Stylist now shows the correct dye swatches after advancing. Dyes are available for male, female and mounted appearances across all 13 advanced jobs."
+    ],
+    "es": [
+      "[Nuevo] Habla con el Cronista de hazañas en la Plaza de la Fuente o la Puerta Sur y elige «Sellos». Las casillas cuestan 10, 20 y 30 puntos de hazaña, en ese orden. También puedes sellar las habilidades iniciales que otorgan los talentos.",
+      "[Nuevo] Antes de partir en una gran expedición, elige «Al momento» o «Acumular». En grupo decide el líder. Con «Acumular», pulsa «Mejorar» o B para abrir primero los cofres y después elegir las cartas de mejora.",
+      "[Mejora] Al cargar un preset de Kafra puedes cambiar de especialización y recuperar tus talentos y sellos gratis. Los presets antiguos conservan tus sellos actuales hasta que vuelvas a guardarlos.",
+      "[Cambio] Aumentó el daño de 37 habilidades de segunda clase y 29 avanzadas. El aumento también se aplica en la guerra de gremios y la Arena PK. Consulta los multiplicadores en Wiki → Cambios de equilibrio. Las habilidades de primera clase y la curación no cambian.",
+      "[Cambio] Los Asesinos y Assassin Cross que equipan un katar duplican su probabilidad total de crítico hasta un máximo del 100%. El daño crítico no cambia.",
+      "[Cambio] En la guerra de gremios y la Arena PK, cada punto de VIT reduce la duración del aturdimiento un 1%. Con 100 de VIT eres inmune. Mientras estás aturdido, ves estrellas sobre tu cabeza y no puedes moverte, atacar ni usar habilidades.",
+      "[Arreglo] El daño de área de la deidad ya alcanza a los enemigos cercanos al objetivo principal en 10 habilidades de objetivo único, entre ellas Patada de luna nueva y Puñalada trasera.",
+      "[Arreglo] La Arena PK ya toma en cuenta la segunda gema de las Reliquias T3 y T4 y calcula correctamente las bonificaciones de los equipos, cartas y mascotas afectados.",
+      "[Arreglo] El daño recibido en las estadísticas de la partida ya refleja las reducciones de Assumptio y Hermode’s Rod. La reducción real no cambia.",
+      "[Arreglo] El estilista ya muestra la paleta de la clase avanzada correcta. Se completaron los tintes de las apariencias masculinas, femeninas y con montura de las 13 clases avanzadas."
+    ],
+    "pt-BR": [
+      "[Novo] Fale com o Cronista de Feitos na Praça da Fonte ou no Portão Sul e escolha “Selos”. Os espaços custam 10, 20 e 30 pontos de feitos, nessa ordem. Você também pode selar as habilidades iniciais concedidas por talentos.",
+      "[Novo] Antes de partir para uma grande expedição, escolha “Na hora” ou “Acumular”. Em grupo, o líder decide. Com “Acumular”, pressione “Melhorar” ou B para abrir os baús antes de escolher as cartas de melhoria.",
+      "[Melhoria] Carregar um preset da Kafra agora permite trocar de especialização e restaurar talentos e selos de habilidades de graça. Presets antigos mantêm seus selos atuais até você salvá-los de novo.",
+      "[Ajuste] Aumentamos o dano de 37 habilidades de segunda classe e 29 avançadas. O aumento também vale no Cerco e na Arena PK. Confira os multiplicadores na Wiki → Ajustes de equilíbrio. As habilidades de primeira classe e a cura continuam iguais.",
+      "[Ajuste] Mercenários e Algozes com katar têm o dobro da chance total de crítico, até o limite de 100%. O dano crítico continua igual.",
+      "[Ajuste] No Cerco e na Arena PK, cada ponto de VIT reduz o tempo de atordoamento em 1%. Com 100 de VIT, você fica imune. Durante o atordoamento, estrelas aparecem sobre a cabeça e você não pode se mover, atacar nem usar habilidades.",
+      "[Correção] O dano em área da Divindade agora atinge os inimigos ao redor do alvo principal em 10 habilidades de alvo único, incluindo Eclipse Lunar e Apunhalar.",
+      "[Correção] A Arena PK agora conta a segunda gema das Relíquias T3 e T4 e calcula corretamente os bônus dos equipamentos, cartas e mascotes afetados.",
+      "[Correção] O dano recebido em Atributos da partida agora inclui a redução de Assumptio e Bastão de Hermod. A redução real continua igual.",
+      "[Correção] O estilista agora exibe as cores da classe avançada correta. Completamos as opções de tingimento dos visuais masculinos, femininos e de montaria das 13 classes avançadas."
+    ],
+    "ja": [
+      "[新規] 噴水広場か南門の「偉業の記録者」で「スキル封印」を選べます。封印枠の解放に必要な実績ポイントは順に10、20、30です。タレントで習得する初期スキルも封印できます。",
+      "[新規] 大型遠征では出発前に「すぐに」か「ためる」を選べます。パーティーではリーダーが設定します。「ためる」なら「強化」ボタンかBキーで宝箱を先に開け、その後で強化カードを選べます。",
+      "[改善] カプラのプリセットを読み込むと、無料で専門を切り替え、タレントとスキル封印を復元できます。古いプリセットでは現在の封印が維持され、保存し直すと封印も記録されます。",
+      "[調整] 二次職のスキル37種と上位二次職のスキル29種のダメージを引き上げました。ギルド戦とPKアリーナにも同じ調整を適用しました。各倍率は「Wiki → バランス調整」で確認できます。一次職スキルと回復量は変わりません。",
+      "[調整] アサシンとアサシンクロスはカタール装備時に合計クリティカル率が倍になり、上限は100%です。クリティカルダメージは変わりません。",
+      "[調整] ギルド戦とPKアリーナではVIT一点につきスタン時間が1%短縮され、VITが100に達するとスタンを無効化できます。スタン中は頭上に星が出て、移動、通常攻撃、スキルの使用ができません。",
+      "[修正] 朔月脚やバックスタブなど単体攻撃スキル10種で、神格の範囲ダメージが主対象の周囲の敵にも正しく入るようになりました。",
+      "[修正] PKアリーナでT3・T4のレリック装備の二つ目の宝石が反映されない問題と、一部の装備、カード、ペットのボーナス計算を修正しました。",
+      "[修正] ランのステータスの被ダメージに、アスムプティオとヘルモードの杖の軽減効果が反映されます。実際の軽減量は変わりません。",
+      "[修正] 転職後もスタイリストに転職前の服の色見本が表示される問題を修正し、上位二次職13職の男女と騎乗時の染色をそろえました。"
+    ]
+  },
+  "2.13.0": {
+    "en": [
+      "[New] Ice Dungeon (T4, Lv. 90–95): defeat the Turtle General on Turtle Island with your chosen character and reach GS 730 to face Ktullanux solo or in a party.",
+      "[New] In the guild menu’s chest tab, the guild leader can spend 25 guild merit points to open 1 Artifact Material Chest.",
+      "[New] Guild leaders can use materials to forge 5 types of artifacts. Each member can borrow 1 at a time for 2 hours at no cost. Artifact bonuses apply in expeditions, guild wars and the PK Arena.",
+      "[Change] Regular expeditions: you can now set “Number of enemies” up to 500% solo or 350% in a party.",
+      "[Change] The bonuses for second-job and advanced second-job skills in regular expeditions now also apply in guild wars. When the castle changes hands, everyone’s accumulated respawn delay resets.",
+      "[Change] Zealotus, Aliza and Alice are now closer in height when they follow you as pets.",
+      "[Improvement] At the South Gate, click the gear or press Esc to open settings. Set “Effect quality” to “Off” to hide skill and hit effects and damage numbers. Ground warnings, enemy arrows and loot stay visible."
+    ],
+    "es": [
+      "[Nuevo] Cueva de Hielo (T4, nv. 90–95): derrota al General Tortuga en Isla Tortuga con el personaje que vayas a usar y alcanza 730 GS para enfrentarte a Ktullanux a solas o en grupo.",
+      "[Nuevo] En la pestaña de cofres del gremio, el líder puede gastar 25 puntos de mérito para abrir 1 cofre de materiales de artefactos.",
+      "[Nuevo] El líder del gremio puede usar materiales para forjar 5 tipos de artefactos. Cada miembro puede pedir prestado 1 a la vez, gratis, durante 2 horas. Las bonificaciones se aplican en las expediciones, la guerra de gremios y la Arena PK.",
+      "[Cambio] Expediciones normales: el límite de «Número de enemigos» sube al 500% en solitario y al 350% en grupo.",
+      "[Cambio] Las habilidades de segunda clase y de segunda clase avanzada reciben ahora en la guerra de gremios las mismas bonificaciones que ya tenían en las expediciones normales. Cuando el castillo cambia de manos, se reinicia para todos el tiempo de espera acumulado para reaparecer.",
+      "[Cambio] Las mascotas Zealotus, Aliza y Alice ahora tienen una altura más parecida cuando te siguen.",
+      "[Mejora] En la Puerta Sur, pulsa el engranaje o la tecla Esc para abrir los ajustes. Elige «No» en «Calidad de los efectos» para ocultar los efectos de habilidades e impactos y las cifras de daño. Seguirás viendo los avisos del suelo, las flechas enemigas y el botín."
+    ],
+    "pt-BR": [
+      "[Novo] Caverna de Gelo (T4, Nv. 90–95): derrote o General Tartaruga na Ilha das Tartarugas com o personagem que vai usar e alcance 730 de GS para enfrentar Ktullanux a sós ou em grupo.",
+      "[Novo] Na aba de baús do clã, o líder pode gastar 25 pontos de mérito para abrir 1 baú de materiais de artefatos.",
+      "[Novo] O líder do clã pode usar materiais para forjar 5 tipos de artefatos. Cada membro pode pegar emprestado 1 artefato por vez, de graça, por 2 horas. Os bônus valem nas expedições, no Cerco e na Arena PK.",
+      "[Ajuste] Expedições normais: o limite de “Número de inimigos” subiu para 500% no modo solo e 350% em grupo.",
+      "[Ajuste] As habilidades de segunda classe e de segunda classe avançada agora recebem no Cerco os mesmos bônus que já tinham nas expedições normais. Quando o castelo muda de mãos, o tempo de espera acumulado para renascer volta a zero para todos.",
+      "[Ajuste] Os mascotes Zealotus, Aliza e Alice agora têm alturas mais parecidas ao seguir você.",
+      "[Melhoria] No Portão Sul, toque na engrenagem ou pressione Esc para abrir as configurações. Selecione “Desl.” em “Qualidade dos efeitos” para ocultar efeitos de habilidades e impactos e os números de dano. Os avisos no chão, as flechas inimigas e o saque continuam visíveis."
+    ],
+    "ja": [
+      "[新規] 氷の洞窟（T4、Lv 90–95）：出撃するキャラクターでタートルアイランドのタートルジェネラルを倒し、GS 730 に達すると、ソロでもパーティーでもクトルラナックスに挑めます。",
+      "[新規] ギルドマスターは「ギルド → 宝箱」で戦功25ポイントを使って神器素材の宝箱を1箱開けられます。",
+      "[新規] ギルドマスターは素材を使って5種類の神器を鍛造できます。メンバーは同時に1個まで、2時間無料で借りられます。神器のボーナスは遠征、ギルド戦、PKアリーナで有効です。",
+      "[調整] 通常遠征：「敵の数」の上限がソロで500%、パーティーで350%になりました。",
+      "[調整] 通常遠征で適用されていた二次職・上位二次職スキルのボーナスが、ギルド戦でも有効になりました。城の占領ギルドが変わると、全員の復活待ち時間の累積がリセットされます。",
+      "[調整] ペットのジェルツシュ、エリザ、アリスがついてくるときの身長をほぼ同じにそろえました。",
+      "[改善] 南門の設定：歯車をタップするかEscキーを押すと設定が開きます。「エフェクトの品質」を「オフ」にすると、スキルとヒットの演出、ダメージ数値を非表示にできます。地面の警告、敵の矢、ドロップは引き続き表示されます。"
+    ]
+  },
+  "2.12.0": {
+    "en": [
+      "[New] In South Gate chat on mobile, tap the blue paper plane to the right of the emoji button to send a message. You can still send it from the keyboard.",
+      "[Change] Your Phreeoni pet now grants +2% critical chance and +2 LUK at Neutral, rising to +4% critical chance and +4 LUK at Loyal. This applies to pets you already own.",
+      "[Change] For world and dungeon bosses, only the player who lands the final hit sees the MVP effect overhead and hears the victory sound. Everyone in the hunt still sees the final hit announcement.",
+      "[Fix] Fixed a freeze after defeating an MVP that could send you straight to the results screen. If the effect fails, the game skips it so you can still pick up loot.",
+      "[Fix] Endless Tower saves no longer duplicate your entire inventory. Loading an older save removes extra copies while keeping your items, score and saved progress."
+    ],
+    "es": [
+      "[Nuevo] En el chat de la Puerta Sur en móviles, toca el avión de papel azul a la derecha del botón de emojis para enviar mensajes. También puedes usar el teclado.",
+      "[Cambio] La mascota Phreeoni ahora da +2% de probabilidad de crítico y +2 LUK en estado Neutral. En Leal da +4% de crítico y +4 LUK. También se aplica si ya la tienes.",
+      "[Cambio] Al derrotar a un jefe mundial o de mazmorra, solo quien da el último golpe ve el efecto MVP sobre su personaje y oye el sonido de victoria. Todos los participantes siguen viendo el aviso del último golpe.",
+      "[Arreglo] Corregimos un bloqueo al derrotar a un MVP que podía llevarte directamente a los resultados. Si falla la animación, se omite y puedes seguir recogiendo el botín.",
+      "[Arreglo] La Torre Sin Fin ya no duplica todo el inventario al guardar. Al cargar una partida anterior se eliminan las copias sobrantes y se conservan tus objetos, tu puntuación y tu progreso."
+    ],
+    "pt-BR": [
+      "[Novo] No chat do Portão Sul pelo celular, toque no avião de papel azul à direita do botão de emojis para enviar mensagens. Você também pode usar o teclado.",
+      "[Ajuste] Phreeoni dá +2% de chance de crítico e +2 de LUK quando Neutro e +4% de crítico e +4 de LUK quando Leal. Vale também para quem já tem o mascote.",
+      "[Ajuste] Contra chefes mundiais e de masmorra, só quem dá o golpe final vê o efeito MVP e ouve o som de vitória. Todos ainda veem o aviso do golpe final.",
+      "[Correção] Corrigimos um travamento ao derrotar um MVP que podia levar você direto aos resultados. Se a animação falhar, o jogo pula o efeito e você ainda pode recolher os itens.",
+      "[Correção] Os saves da Torre sem Fim não duplicam mais o inventário inteiro. Ao carregar um save antigo, o jogo remove as cópias extras e mantém seus itens, sua pontuação e seu progresso."
+    ],
+    "ja": [
+      "[新規] スマホ版の南門チャットでは、絵文字ボタンの右にある青い紙飛行機をタップして送信できます。キーボードからも引き続き送信できます。",
+      "[調整] ペットのフリオニは親密度が「中立」でクリティカル率 +2%・LUK +2、「忠誠」でクリティカル率 +4%・LUK +4 になりました。すでに仲間にしたフリオニにも適用されます。",
+      "[調整] ワールドボスとダンジョンボスでは、とどめを刺したプレイヤーだけに頭上のMVP演出と勝利の効果音が流れます。誰がとどめを刺したかは引き続き参加者全員に表示されます。",
+      "[修正] MVPを倒した後に画面が固まり、そのままリザルト画面に移る問題を修正しました。演出の再生に失敗してもアニメーションをスキップし、引き続きアイテムを拾えます。",
+      "[修正] エンドレスタワーのセーブデータに所持品が重複して保存される問題を修正しました。古いデータを読み込むと余分なコピーだけが削除され、所持品、スコア、中断した地点は保持されます。"
+    ]
+  },
+  "2.11.0": {
+    "en": [
+      "[New] Talk to the PK Arena Manager at Prontera South Gate to fight solo or in a party of 2–3. Public rooms open daily from 20:30 to 23:00 (Taiwan time). To battle friends at any time, enter the same room code, regardless of Gearscore.",
+      "[New] Phreeoni has arrived in the Sograt Desert as a dungeon boss.",
+      "[New] Sign in with a registered account to ask the AI librarian in the Traditional Chinese Wiki about monster drops. You can use monster nicknames and ask follow-up questions. Each account can ask up to 15 questions a day.",
+      "[Improvement] Updated the effects of 105 skills, including Storm Gust, Lord of Vermilion and Sonic Blow. Damage, range and hit timing are unchanged.",
+      "[Improvement] More efficient pathfinding and rendering help battles run smoothly when the screen fills with monsters.",
+      "[Improvement] Past updates now come in Traditional Chinese, English, Spanish, Brazilian Portuguese and Japanese. We also translated missing text for large expeditions and party messages.",
+      "[Fix] On unstable connections, the game could mistake a resubmitted save for progress from another device and ask you to return to the title screen mid-battle. This has been fixed.",
+      "[New] When you defeat an MVP, “MVP” flashes above your character with fireworks and a victory sound.",
+      "[Improvement] The Traditional Chinese version now uses consistent terms for regular monsters, elites, minibosses and MVPs. On skills and cards, “boss” covers minibosses and MVPs."
+    ],
+    "es": [
+      "[Nuevo] Habla con el Encargado de la Arena PK en la Puerta Sur de Prontera para luchar a solas o en grupos de 2 o 3. Las salas públicas abren a diario de 20:30 a 23:00 (hora de Taiwán). Con el mismo código de sala puedes luchar con amigos a cualquier hora, sin límite de GS.",
+      "[Nuevo] Phreeoni llega al Desierto de Sograt como jefe de mazmorra.",
+      "[Nuevo] Inicia sesión con una cuenta registrada y pregunta al bibliotecario con IA de la Wiki en chino tradicional qué botín suelta cada monstruo. Puedes usar apodos de monstruos y hacer preguntas de seguimiento. Cada cuenta puede hacer hasta 15 preguntas al día.",
+      "[Mejora] Actualizamos los efectos de 105 habilidades, entre ellas Storm Gust, Lord of Vermilion y Sonic Blow. El daño, el alcance y el momento del impacto siguen igual.",
+      "[Mejora] Se redujeron los cálculos necesarios para trazar las rutas de los monstruos y dibujar los combates, lo que mejora la fluidez cuando hay muchos monstruos en pantalla.",
+      "[Mejora] Las notas de todas las versiones ya están en chino tradicional, inglés, español, portugués de Brasil y japonés. Completamos las traducciones de grandes expediciones y mensajes de grupo.",
+      "[Arreglo] Con mala conexión, el juego ya no confunde el reenvío de tu partida con el progreso de otro dispositivo ni te pide volver al inicio en pleno combate.",
+      "[Nuevo] Al derrotar a un MVP, verás las letras MVP y fuegos artificiales sobre tu personaje y oirás un sonido de victoria.",
+      "[Mejora] En chino tradicional se unificaron las categorías de monstruos normales, élites, minijefes y MVP. En habilidades y cartas, «jefe» incluye a minijefes y MVP."
+    ],
+    "pt-BR": [
+      "[Novo] Fale com o Gerente da Arena PK no Portão Sul de Prontera para lutar a sós ou em grupos de 2 ou 3. As salas públicas abrem todo dia das 20:30 às 23:00 (horário de Taiwan). Com o mesmo código de sala, amigos podem se enfrentar a qualquer hora, sem limite de GS.",
+      "[Novo] Phreeoni chegou ao Deserto de Sograt como chefe de masmorra.",
+      "[Novo] Entre com uma conta cadastrada para perguntar ao bibliotecário com IA da Wiki em chinês tradicional quais itens cada monstro deixa cair. Você pode usar apelidos de monstros e continuar a conversa. Cada conta pode fazer até 15 perguntas por dia.",
+      "[Melhoria] Atualizamos os efeitos de 105 habilidades, como Nevasca, Ira de Thor e Lâminas Destruidoras. O dano, o alcance e o momento do impacto continuam iguais.",
+      "[Melhoria] O jogo faz menos cálculos para definir as rotas dos monstros e desenhar as batalhas. Isso ajuda a manter o combate fluido mesmo com muitos monstros na tela.",
+      "[Melhoria] Todas as notas de atualização estão em chinês tradicional, inglês, espanhol, português do Brasil e japonês. Completamos as traduções de grandes expedições e mensagens de grupo.",
+      "[Correção] Com a conexão instável, o jogo já não confunde o reenvio do save com o progresso de outro dispositivo nem pede para voltar ao início em plena batalha.",
+      "[Novo] Ao derrotar um MVP, você verá as letras MVP e fogos de artifício acima do seu personagem e ouvirá um som de vitória.",
+      "[Melhoria] Padronizamos os termos para monstros comuns, elites, minichefes e MVPs em chinês tradicional. Nas habilidades e cartas, “chefe” inclui minichefes e MVPs."
+    ],
+    "ja": [
+      "[新規] プロンテラ南門の「PKアリーナ管理人」に話しかけると、ソロまたは2～3人のパーティーで参戦できます。公開ルームは毎日20:30～23:00（台湾時間）に開放されます。友達と同じルーム番号を入力すれば、戦力に関係なくいつでも対戦できます。",
+      "[新規] ソグラト砂漠にダンジョンボスのフリオニが登場しました。",
+      "[新規] 登録アカウントでログインすると、繁体字中国語版のWikiでAI司書にモンスターの通称を使ってドロップ品を尋ねたり、続けて質問したりできます。アカウントごとに毎日15問まで質問できます。",
+      "[改善] ストームガスト、ロードオブヴァーミリオン、ソニックブローなど、105種類のスキルのエフェクトを更新しました。ダメージ、範囲、命中のタイミングに変更はありません。",
+      "[改善] モンスターの経路探索と戦闘画面の描画にかかる負荷を軽減しました。モンスターが多い場面でも動きがより滑らかになります。",
+      "[改善] 過去の更新情報をすべて繁体字中国語、英語、スペイン語、ブラジルポルトガル語、日本語で読めるようになりました。大型遠征とパーティーメッセージの未翻訳部分も翻訳しました。",
+      "[修正] 通信が不安定なときに、再送したセーブデータを別の端末の進行状況と誤認し、戦闘中にタイトル画面に戻るよう促すメッセージが表示される問題を修正しました。",
+      "[新規] MVPを倒すとキャラクターの頭上にMVPの文字と花火が現れ、勝利の効果音が鳴ります。",
+      "[改善] 繁体字中国語版のモンスター表記を「通常モンスター」「エリート」「中ボス」「MVP」に統一しました。スキルやカードの説明にある「ボス」には中ボスとMVPの両方が含まれます。"
+    ]
+  },
+  "2.10.0": {
+    "en": [
+      "[New] Turtle Island (T4, Lv. 84–90): defeat the Pharaoh in Sphinx Dungeon B5 and reach GS 690 to face the Turtle General solo or with a party.",
+      "[Change] Acid Demonstration: now targets bosses in range first, then elites, instead of always going for the nearest monster. Its total damage is about 68% higher against bosses and 20% higher against other enemies. Guild siege damage is unchanged.",
+      "[Change] Spear Boomerang and Pierce: now require a one-handed or two-handed spear. They are no longer offered while you use a sword.",
+      "[Fix] Spear Boomerang: the spear no longer flies sideways. Its tip now points in the direction of flight.",
+      "[Improvement] Switching devices: when you return after leaving the game in the background or locking your phone, it continues automatically. Another device also takes over automatically, without the constant prompts.",
+      "[Fix] Cloud saves: creating a 16th character no longer stops cloud sync for the whole account."
+    ],
+    "es": [
+      "[Nuevo] Isla Tortuga (T4, nv. 84–90): derrota al Faraón en la Mazmorra de la Esfinge B5 y alcanza 690 GS para enfrentarte al General Tortuga a solas o en grupo.",
+      "[Cambio] Acid Demonstration: ahora apunta primero a los jefes a su alcance y después a los élites, en lugar de ir siempre a por el monstruo más cercano. Su daño total aumenta cerca de un 68% contra jefes y un 20% contra los demás enemigos. El daño en la guerra de gremios no cambia.",
+      "[Cambio] Lanza bumerán y Perforar: ahora requieren una lanza de una o dos manos. Ya no aparecen si usas una espada.",
+      "[Arreglo] Lanza bumerán: la lanza ya no vuela de lado. Ahora la punta sigue la dirección del vuelo.",
+      "[Mejora] Cambio de dispositivo: si vuelves después de dejar el juego en segundo plano o bloquear el móvil, la partida continúa automáticamente. Al cambiar de dispositivo, el nuevo también toma el control automáticamente, sin avisos constantes.",
+      "[Arreglo] Guardado en la nube: crear el personaje número 16 ya no detiene la sincronización de toda la cuenta."
+    ],
+    "pt-BR": [
+      "[Novo] Ilha das Tartarugas (T4, Nv. 84–90): derrote o Faraó na Masmorra da Esfinge B5 e alcance 690 de GS para enfrentar o General Tartaruga a sós ou em grupo.",
+      "[Ajuste] Bomba Ácida: agora mira primeiro nos chefes ao alcance e depois nos elites, em vez de sempre ir para o monstro mais próximo. O dano total aumentou cerca de 68% contra chefes e 20% contra os demais inimigos. O dano na Guerra de Clãs não mudou.",
+      "[Ajuste] Lança Bumerangue e Perfurar: agora exigem uma lança de uma ou duas mãos. Essas habilidades não aparecem mais para quem usa espada.",
+      "[Correção] Lança Bumerangue: a lança não voa mais de lado. Agora a ponta acompanha a direção do voo.",
+      "[Melhoria] Troca de dispositivo: ao voltar ao jogo depois de deixá-lo em segundo plano ou bloquear a tela do celular, a partida continua automaticamente. Ao trocar de dispositivo, o novo também assume a sessão automaticamente, sem abrir avisos o tempo todo.",
+      "[Correção] Save na nuvem: criar o 16º personagem não interrompe mais a sincronização de toda a conta."
+    ],
+    "ja": [
+      "[新規] タートルアイランド（T4、Lv 84–90）：スフィンクスダンジョン B5 でファラオを倒し、GS 690 に到達すると、ソロでもパーティーでもタートルジェネラルに挑戦できます。",
+      "[調整] Acid Demonstration：いちばん近いモンスターではなく、射程内のボス、次にエリートを優先して狙うようになりました。合計ダメージはボスに対して約 68%、その他の敵に対して 20% 上がります。ギルド戦でのダメージは変わりません。",
+      "[調整] スピアブーメランとピアース：片手槍か両手槍の装備が必要になりました。剣を使っているときは候補に出なくなります。",
+      "[修正] スピアブーメラン：槍が横向きのまま飛ぶ表示を直しました。穂先が飛ぶ方向を向くようになります。",
+      "[改善] 端末の切り替え：スマホでゲームをバックグラウンドにしたり画面をロックしたりしても、戻ると自動で再開します。別の端末に移ったときも自動で引き継がれ、確認画面が何度も出ることはなくなりました。",
+      "[修正] クラウドセーブ：16 人目のキャラクターを作ると、アカウント全体のクラウド同期が止まる問題を直しました。"
+    ]
+  },
+  "2.9.0": {
+    "en": [
+      "[New] Sphinx Dungeon B5 (T4, Lv. 76–84): defeat Zealotus in the Glast Heim Underprison 2F and reach GS 650 to challenge the Pharaoh solo or with a party. There are also 7 new cards.",
+      "[New] Star Gladiator and Soul Linker awakening: finish the Glast Heim rescue to awaken, raise the Job Lv. cap to 100 and choose a second specialization. Characters who already finished it awaken automatically. Taekwon kicks and the skills of both classes also deal much more damage.",
+      "[New] Abyss Lake Nightmare difficulty: stronger than Hard and with better drop rates. Bosses also teleport next to whoever holds their threat.",
+      "[New] Movement skill switch: you can turn off auto-cast for 7 skills that move your character, such as Shadow Step, Back Stab and Charge Attack. On a computer, click the skill icon or press F. On a phone, hold the icon.",
+      "[Improvement] Parties: up to 5 members. With more than 3, only large expeditions are available. In a large expedition, the ring around each member's nameplate shows threat, and red marks the one the boss is chasing.",
+      "[Change] Guild war: the Emperium has slightly more HP and now starts to recover after 8 seconds without being hit.",
+      "[Change] Safety Wall and Kaupe: upgrades no longer offer duration, which had no effect. The Eternal Wall talent now lets Safety Wall block 2 more hits. In the guild war it keeps its original effect.",
+      "[Fix] High CPU usage: the login and character screens use far less CPU on computers and phones. Decorative background animations stop, and the wandering monsters stay.",
+      "[Improvement] Character screen: character slots increased from 15 to 20.",
+      "[Improvement] Wiki: a new “Skill affixes” chapter shows which skills gear can roll for each class.",
+      "[Fix] Save notice: if you only play on one phone, “the cloud save loads when you return to the title screen” no longer appears by mistake.",
+      "[Soon] Dungeon boss: Maya will close soon. For now you can still challenge her as usual.",
+      "[Soon] Merit: guild war merit will be exchangeable for items and materials to craft server-certified gear."
+    ],
+    "es": [
+      "[Nuevo] Mazmorra de la Esfinge B5 (T4, nv. 76–84): derrota a Zealotus en la Prisión Subterránea de Glast Heim 2F y alcanza 650 GS para enfrentarte al Faraón a solas o en grupo. También hay 7 cartas nuevas.",
+      "[Nuevo] Despertar de Star Gladiator y Soul Linker: completa el rescate de Glast Heim para despertar, subir el límite de Job Lv a 100 y elegir una segunda especialización. Quien ya lo completó despierta automáticamente. Las patadas de Taekwon y las habilidades de ambas clases también hacen mucho más daño.",
+      "[Nuevo] Dificultad Pesadilla del Lago del Abismo: más dura que Difícil y con más botín. Los jefes también se teletransportan junto a quien tiene su amenaza.",
+      "[Nuevo] Interruptor de habilidades de movimiento: puedes desactivar el uso automático de 7 habilidades que mueven al personaje, como Shadow Step, Back Stab o Charge Attack. En el ordenador, haz clic en el icono o pulsa F. En el móvil, mantén pulsado el icono.",
+      "[Mejora] Grupos: hasta 5 miembros. Con más de 3 solo se puede ir a grandes expediciones. En ellas, el anillo de cada miembro muestra la amenaza y el rojo señala a quién persigue el jefe.",
+      "[Cambio] Guerra de gremios: el Emperium tiene algo más de HP y empieza a recuperarse tras 8 segundos sin recibir golpes.",
+      "[Cambio] Safety Wall y Kaupe: las mejoras ya no ofrecen duración, que no tenía efecto. El talento Muro eterno permite ahora que Safety Wall bloquee 2 golpes más. En la guerra de gremios mantiene su efecto original.",
+      "[Arreglo] Uso alto de CPU: las pantallas de inicio de sesión y de personajes consumen mucha menos CPU en ordenador y móvil. Las animaciones decorativas del fondo se detienen y los monstruos que pasean se mantienen.",
+      "[Mejora] Selección de personaje: los espacios suben de 15 a 20.",
+      "[Mejora] Wiki: el nuevo capítulo «Afijos de habilidad» muestra qué habilidades pueden salir en el equipo de cada clase.",
+      "[Arreglo] Aviso de guardado: si solo juegas en un móvil, ya no aparece por error que la partida de la nube se cargará al volver al inicio.",
+      "[Próximamente] Jefe de mazmorra: Maya cerrará pronto. Por ahora puedes seguir desafiándola.",
+      "[Próximamente] Mérito: el mérito de la guerra de gremios se podrá cambiar por objetos y materiales para crear equipo certificado por el servidor."
+    ],
+    "pt-BR": [
+      "[Novo] Masmorra da Esfinge B5 (T4, Nv. 76–84): derrote Zealotus na Prisão Subterrânea de Glast Heim 2F e alcance 650 de GS para enfrentar o Faraó a sós ou em grupo. Há também 7 novas cartas.",
+      "[Novo] Despertar de Mestre Taekwon e Espiritualista: conclua o resgate em Glast Heim para despertar, elevar o nível máximo de classe para 100 e escolher uma segunda especialização. Quem já concluiu o resgate desperta automaticamente. Os chutes de Taekwon e as habilidades de Mestre Taekwon e Espiritualista agora causam muito mais dano.",
+      "[Novo] Lago do Abismo no modo Pesadelo: os inimigos são mais fortes e as chances de saque são maiores que no modo Difícil. Os chefes também podem se teleportar para perto de quem gera mais ameaça.",
+      "[Novo] Habilidades de movimento: você pode desativar o uso automático de 7 habilidades, entre elas Passo das Sombras, Apunhalar e Avanço Ofensivo. No computador, clique no ícone da habilidade ou pressione F. No celular, toque e segure o ícone.",
+      "[Melhoria] Grupos: agora cabem até 5 jogadores. Grupos com mais de 3 jogadores só podem participar de grandes expedições. Nelas, o contorno da placa com o nome de cada jogador indica a ameaça. O vermelho mostra quem o chefe está perseguindo.",
+      "[Ajuste] Guerra de Clãs: o HP do Emperium aumentou um pouco. Ele começa a recuperar HP após 8 segundos sem sofrer ataques.",
+      "[Ajuste] Escudo Mágico e Kaupe: ao melhorar essas habilidades, a opção de aumentar a duração deixou de aparecer, pois não tinha efeito. O talento Muralha Eterna agora permite que o Escudo Mágico bloqueie mais 2 golpes. Na Guerra de Clãs, o talento mantém o efeito original.",
+      "[Correção] Uso da CPU: as telas de login e seleção de personagem agora consomem bem menos CPU no computador e no celular. As animações decorativas do fundo ficam paradas, mas os monstros continuam andando.",
+      "[Melhoria] Seleção de personagem: o número de espaços para personagens aumentou de 15 para 20.",
+      "[Melhoria] Wiki: consulte o novo capítulo “Afixos de habilidade” para ver quais habilidades podem aparecer nos equipamentos de cada classe.",
+      "[Correção] Save na nuvem: quem joga em um único celular deixou de receber por engano o aviso “Volte à tela inicial para carregar o save da nuvem.”",
+      "[Em breve] Chefe de masmorra: o desafio contra Maya será encerrado em breve. Por enquanto, você ainda pode enfrentá-la normalmente.",
+      "[Em breve] Mérito: você poderá trocar o Mérito da Guerra de Clãs por itens e materiais para criar equipamentos certificados pelo servidor."
+    ],
+    "ja": [
+      "[新規] スフィンクスダンジョン B5（T4、Lv 76–84）：グラストヘイム地下監獄 2F でジェルツシュを倒し、GS 650 に到達すると、ソロでもパーティでもファラオに挑戦できます。カードも7種追加しました。",
+      "[新規] 拳聖とソウルリンカーの覚醒：グラストヘイムの救出を終えると覚醒し、Job Lv 上限が 100 になり、2つ目の専門を選べます。救出済みのキャラクターは自動で覚醒します。テコンの蹴りと両職業のスキルのダメージも大きく上がりました。",
+      "[新規] アビスレイクのナイトメア難易度：ハードより強く、ドロップ率も高くなります。ボスはヘイトを持つ人のそばへ瞬間移動もします。",
+      "[新規] 移動スキルの切り替え：シャドウステップ、バックスタブ、チャージアタックなど、キャラクターが動く7スキルの自動発動をオフにできます。PC はスキルアイコンをクリックするか F キー、スマホはアイコンを長押しします。",
+      "[改善] パーティ：最大5人になりました。3人を超えると大型遠征だけを選べます。大型遠征では名札の輪がヘイトを示し、赤はボスが追っている人です。",
+      "[調整] ギルド戦：エンペリウムの HP が少し増え、8秒間攻撃されないと回復が始まるようになりました。",
+      "[調整] セイフティウォールとカウプ：効果のなかった持続時間が強化候補に出なくなりました。天賦「永遠の壁」はセイフティウォールが防ぐ回数を2回増やす効果に変わりました。ギルド戦では元の効果のままです。",
+      "[修正] CPU 使用率：ログイン画面とキャラクター選択画面の CPU 使用率を、PC でもスマホでも大きく下げました。背景の装飾アニメーションは止まり、歩くモンスターは残ります。",
+      "[改善] キャラクター選択：キャラクター枠が 15 から 20 に増えました。",
+      "[改善] Wiki：新しい章「スキル接辞」で、職業ごとに装備へ付くスキルを調べられます。",
+      "[修正] セーブ通知：スマホ1台だけで遊んでいるときに「トップへ戻るとクラウドセーブを読み込みます」と誤って出ることがなくなりました。",
+      "[予告] ダンジョンボス：マヤはまもなく終了します。今はまだ通常どおり挑戦できます。",
+      "[予告] 戦功：ギルド戦の戦功をアイテムや素材と交換し、サーバー認証装備を作れるようになります。"
+    ]
+  },
+  "2.8.0": {
+    "en": [
+      "[New] Large expedition (test), Abyss Lake underground cave: enter from the Special Dungeon with 1–5 players and no entry requirement. Face Acidus, Hydrolancer and Detardeurus, one per floor. Choose from three difficulties and 1× to 3× speed. Nothing is saved midway, so closing the page loses this run's gains.",
+      "[New] Tank stance: in large expeditions the boss chases whoever has the most threat. Any class can turn the stance on before departing: 5× threat and 15% less damage taken, but 20% less damage dealt. The Swordsman line's Provoke and the Blacksmith's Crazy Uproar also draw the boss for 5 seconds.",
+      "[New] Abyss Lake cards: 9 new cards. The Detardeurus Card reduces magic damage by 10%, and taking magic damage has a 5% chance to make you immune to it for 2 seconds.",
+      "[Change] Advanced skills: 31 attack skills have at least 1.5 times their base damage. See “Wiki” → “Balance changes” for each one. The guild war is not affected and will get new mechanics in a few days.",
+      "[Improvement] Jeweler: craft several gems at once. Each rolls its own quality at the same odds. The socket tab no longer stutters when you own a lot of gear.",
+      "[Improvement] Special dungeon menu: now a scrolling list with your last dungeon already selected.",
+      "[Improvement] Battle speed: solo battles at 2× and 3× run more smoothly. If a phone keeps struggling, frame rate and resolution drop automatically, and return at 1× speed or after the battle."
+    ],
+    "es": [
+      "[Nuevo] Gran expedición (prueba), cueva del Lago del Abismo: entra desde la Mazmorra Especial con 1–5 jugadores y sin requisitos. Enfréntate a Acidus, Hydrolancer y Detardeurus, uno por piso. Elige entre tres dificultades y velocidad ×1 a ×3. No se guarda a mitad: si cierras la página, pierdes lo ganado en esa partida.",
+      "[Nuevo] Postura de tanque: en las grandes expediciones el jefe persigue a quien tiene más amenaza. Cualquier clase puede activarla antes de salir: amenaza ×5 y 15% menos de daño recibido, pero 20% menos de daño infligido. Provoke, de la rama Swordsman, y Crazy Uproar, del Blacksmith, también atraen al jefe 5 segundos.",
+      "[Nuevo] Cartas del Lago del Abismo: 9 cartas nuevas. La carta de Detardeurus reduce un 10% el daño mágico y, al recibirlo, da un 5% de probabilidad de ser inmune a él durante 2 segundos.",
+      "[Cambio] Habilidades avanzadas: 31 habilidades de ataque tienen al menos 1,5 veces su daño base. Consulta cada una en «Wiki» → «Cambios de equilibrio». No afecta a la guerra de gremios, que tendrá mecánicas nuevas en unos días.",
+      "[Mejora] Joyero: puedes crear varias gemas a la vez. Cada una tira su calidad con la misma probabilidad. La pestaña de engaste ya no se traba si tienes mucho equipo.",
+      "[Mejora] Menú de mazmorras especiales: ahora es una lista desplazable y ya aparece elegida la última mazmorra.",
+      "[Mejora] Velocidad de combate: ×2 y ×3 en solitario van más fluidos. Si el móvil sigue sin poder, bajan automáticamente los fotogramas y la resolución, y vuelven al usar ×1 o salir del combate."
+    ],
+    "pt-BR": [
+      "[Novo] Grande expedição ao Lago do Abismo: entre em “Masmorra especial” e explore a caverna subterrânea a sós ou em um grupo de até 5 jogadores, sem requisitos de entrada. Enfrente Acidus Dourado, Hidrolancer e Detardeurus, um por andar. Escolha entre três dificuldades e velocidades de 1× a 3×. O jogo não salva durante a expedição. Se fechar a página, você perderá tudo o que ganhou nessa partida.",
+      "[Novo] Postura de tanque: na grande expedição, o chefe persegue quem gera mais ameaça. Qualquer classe pode ativar a postura antes de partir. Ela multiplica a ameaça por 5 e reduz o dano recebido em 15% e o dano causado em 20%. Provocar, da linha de Espadachim, e Grito de Guerra, do Ferreiro, atraem o chefe por 5 segundos.",
+      "[Novo] Cartas do Lago do Abismo: chegaram 9 cartas. A Carta Detardeurus reduz em 10% o dano mágico recebido. Ao sofrer dano mágico, você também tem 5% de chance de ficar imune a esse tipo de dano por 2 segundos.",
+      "[Ajuste] Habilidades avançadas: o dano base de 31 habilidades de ataque aumentou em pelo menos 50%. Consulte os valores em “Wiki” → “Ajustes de equilíbrio”. A mudança não afeta a Guerra de Clãs, que receberá novas mecânicas nos próximos dias.",
+      "[Melhoria] Joalheiro: agora você pode criar várias gemas de uma vez. A qualidade de cada gema é sorteada separadamente, com as mesmas chances de antes. A aba “Engastar” também deixou de travar quando há muitos equipamentos.",
+      "[Melhoria] Masmorras especiais: agora você pode rolar a lista. Ao abrir o menu, a última masmorra que você enfrentou já vem selecionada.",
+      "[Melhoria] Velocidade de batalha: jogar a sós em 2× ou 3× ficou mais fluido. Se o celular continuar lento, o jogo reduzirá automaticamente a taxa de quadros e a resolução. Ambas voltarão ao normal quando você retornar a 1× ou sair da batalha."
+    ],
+    "ja": [
+      "[新規] 大型遠征（テスト）・アビスレイク地下洞窟：「特殊ダンジョン」から1～5人で挑戦でき、入場条件はありません。3つの階でアシダス、ヒドロランサー、デタルデウルスと順に戦います。難易度は3種、速度は1～3倍です。途中では保存されず、ページを閉じると今回の収穫は失われます。",
+      "[新規] タンク態勢：大型遠征のボスはヘイトが最も高い人を追います。どの職業でも出発前にタンク態勢を選べます。ヘイトは5倍、被ダメージは -15%、与ダメージは -20% です。剣士系のプロボックとブラックスミスのラウドボイスも、ボスを5秒間引きつけます。",
+      "[新規] アビスレイクのカード：9種を追加しました。デタルデウルスカードは魔法ダメージを10%減らし、魔法ダメージを受けると5%の確率で2秒間無効にします。",
+      "[調整] 上位二次職スキル：攻撃スキル31種の基本ダメージが1.5倍以上になりました。数値は「Wiki」→「バランス調整」で確認できます。ギルド戦には影響せず、数日後に新しい仕組みが加わります。",
+      "[改善] 宝石商：宝石を一度に複数作れます。品質は1個ずつ抽選され、確率は変わりません。装備が多いときに装着タブが重くなる問題も直しました。",
+      "[改善] 特殊ダンジョンのメニュー：スクロールできる一覧になり、前回のダンジョンが最初から選ばれます。",
+      "[改善] 倍速戦闘：ソロの2倍・3倍速がなめらかになりました。スマホで重い状態が続くと、フレーム数と解像度が自動で下がり、1倍速に戻すか戦闘を終えると元に戻ります。"
+    ]
+  },
+  "2.7.0": {
+    "en": [
+      "[New] Goblin Camp Defense: play this tower defense mini-game from “Special Dungeon” in the Fountain Plaza or at the South Gate. Hold the camp for about five minutes, face the goblin leader and earn one to three stars for the durability you have left.",
+      "[Change] Projectile speed: direct shots such as Venom Knife, kunai, shuriken and arrows, and basic attacks with guns, staves and instruments, no longer offer separate speed cards. Damage cards now raise projectile speed too: Common +15%, Legendary +45%. Throw Huuma Shuriken, Spear Boomerang, Shield Boomerang and Tomahawk keep their speed cards because speed changes how far they fly.",
+      "[Fix] Gear missing after an update: local saves now retry automatically if writing fails. The game confirms your progress is saved before updating. If it can't save, the update pauses and shows a notice with a “Retry” button.",
+      "[Improvement] Updating during battle: if you enter a battle after pressing update, the game no longer reloads midway. It asks again when the battle ends."
+    ],
+    "es": [
+      "[Nuevo] Defensa del Campamento Goblin: juega a este minijuego de defensa de torres desde “Mazmorra especial” en la Plaza de la Fuente o la Puerta Sur. Defiende el campamento unos cinco minutos, enfréntate al líder goblin y gana de una a tres estrellas según la resistencia que te quede.",
+      "[Cambio] Velocidad de proyectil: los disparos directos, como cuchillo venenoso, kunai, shuriken y flechas, y los ataques básicos con armas de fuego, bastones e instrumentos ya no tienen cartas de velocidad aparte. Las cartas de daño también suben la velocidad: Común +15%, Legendaria +45%. El shuriken Huuma, la lanza bumerán, el escudo bumerán y el tomahawk conservan sus cartas, porque la velocidad cambia su alcance.",
+      "[Arreglo] Equipo perdido tras actualizar: si falla el guardado local, el juego lo reintenta solo. Antes de actualizar confirma que tu progreso está guardado. Si no puede, detiene la actualización y muestra un aviso con el botón “Reintentar”.",
+      "[Mejora] Actualizar en combate: si entras en combate tras pulsar actualizar, el juego ya no se recarga a mitad. Vuelve a avisar al terminar."
+    ],
+    "pt-BR": [
+      "[Novo] Defesa do Acampamento Goblin: procure “Masmorra especial” na Praça da Fonte ou no Portão Sul. Defenda o acampamento por cerca de cinco minutos e enfrente o Líder Goblin. A resistência restante do acampamento define sua pontuação de 1 a 3 estrelas.",
+      "[Ajuste] Velocidade dos projéteis: Faca Envenenada, Arremessar Kunai, Arremessar Shuriken, flechas e outros disparos em linha reta, além de ataques básicos com armas de fogo, cajados e instrumentos, não têm mais cartas de velocidade separadas. Agora, as cartas de dano comuns também aceleram os projéteis em 15% e as lendárias, em 45%. Arremessar Huuma, Lança Bumerangue, Escudo Bumerangue e Arremesso de Machado mantêm as cartas de velocidade, pois ela também afeta o alcance.",
+      "[Correção] Equipamentos que sumiam após a atualização: se o jogo não conseguir salvar o progresso no dispositivo, ele tenta de novo automaticamente. Antes de atualizar, o jogo confirma se o progresso foi salvo. Se ainda houver erro, a atualização será pausada e você verá “Progresso não salvo”. Toque em “Tentar de novo”.",
+      "[Melhoria] Atualização durante a batalha: se você entrar em combate depois de tocar em “Atualizar”, o jogo aguardará o fim da batalha para avisar de novo, sem recarregar a página no meio da luta."
+    ],
+    "ja": [
+      "[新規] ゴブリンキャンプ防衛戦：噴水広場か南門の「特殊ダンジョン」から遊べるタワーディフェンスのミニゲームです。約5分間キャンプを守ってゴブリンリーダーに挑み、残った耐久に応じて星1～3つを獲得できます。",
+      "[調整] 弾速：ベナムナイフ、苦無、手裏剣、矢などの直射スキルと、銃、杖、楽器などの通常攻撃では、単独の速度カードが出なくなりました。代わりにダメージカードで弾速も上がります（コモン+15%、レジェンダリー+45%）。風魔手裏剣投げ、スピアブーメラン、シールドブーメラン、トマホークは、速度で飛距離が変わるため速度カードが残ります。",
+      "[修正] 更新後に装備が消える問題：ローカルセーブの書き込みに失敗すると自動で再試行します。更新の前に進行が保存されたことを確認し、保存できなければ更新を止めて通知と「再試行」ボタンを表示します。",
+      "[改善] 戦闘中の更新：更新を押した後に戦闘へ入っても、途中で再読み込みしません。戦闘が終わってから改めてお知らせします。"
+    ]
+  },
+  "2.6.0": {
+    "en": [
+      "[New] Glast Heim Underprison 2F (T4, Lv 72–76): defeat Dark Illusion in Glast Heim Chivalry 1F and reach 610 GS to challenge Zealotus alone or in a party.",
+      "[New] Shared world boss: opens at 30 minutes past every hour. Up to 100 players per map hunt the same Maya. Enter from “Special Dungeon” at the South Gate, alone or with your party. Her attack is three times that of the dungeon boss, and the fight goes on while you choose cards.",
+      "[New] World boss parties: party members share a map, heal and buff each other and can use party chat. If you fall first, press “Rejoin party” to rejoin. Your hunt points are kept.",
+      "[Change] Dungeon boss: the former world boss now has this name. It opens every hour on the hour, and you still fight on your own map, alone or in a party. Shared HP, rankings and rewards are separate for the two events.",
+      "[New] Prison cards: six new cards. For example, the Skeleton Prisoner Card has a 3% chance to put an attacker to sleep for 3 seconds when you take physical damage. Sleeping monsters wake when hit. Bosses are immune.",
+      "[New] Zealotus pet: defeating Zealotus has a 1% base chance to drop her egg, unless you already own her. When Loyal she gives +4% damage and +5% critical damage.",
+      "[New] T4 gear: Glast Heim Underprison 2F drops one-handed swords, spears and axes, revolvers and several mid and lower headgears. Skill affixes on this T4 headgear can roll second-job skills.",
+      "[Improvement] Guild war cards: cards the battle server does not support yet are marked as unavailable. If an old setup has them, you can remove them all at once before entering. Saved records are kept.",
+      "[Fix] Interrupted loading: failed downloads on the start screen or in the plaza are retried, and damaged files are downloaded again. If the game still won't open, press “Reload” in the same tab.",
+      "[New] Custom assets for self-hosted sites: put your files in `custom-assets/` and they are applied on deployment without affecting Auto Sync. See the project's guide on GitHub."
+    ],
+    "es": [
+      "[Nuevo] Prisión subterránea de Glast Heim 2F (T4, Lv 72–76): derrota a Dark Illusion en Caballería de Glast Heim 1F y alcanza 610 de GS para enfrentarte a Zealotus en solitario o en grupo.",
+      "[Nuevo] Jefe mundial compartido: abre a los 30 minutos de cada hora. Hasta 100 jugadores por mapa cazan a la misma Maya. Entra desde “Mazmorra especial” en la Puerta Sur, solo o con tu grupo. Su ataque triplica el del jefe de mazmorra y el combate sigue mientras eliges cartas.",
+      "[Nuevo] Grupos en el jefe mundial: los compañeros comparten mapa, curas, mejoras y chat de grupo. Si caes antes, pulsa “Volver con el grupo” para entrar de nuevo. Conservas tus puntos de cacería.",
+      "[Cambio] Jefe de mazmorra: es el antiguo jefe mundial con nuevo nombre. Abre cada hora en punto y sigues luchando en tu propio mapa, solo o en grupo. HP compartido, clasificación y recompensas van aparte en cada evento.",
+      "[Nuevo] Cartas de la prisión: seis cartas nuevas. Por ejemplo, la Carta Skeleton Prisoner tiene un 3% de probabilidad de dormir 3 segundos al atacante cuando recibes daño físico. Los monstruos despiertan al recibir daño. Los jefes son inmunes.",
+      "[Nuevo] Mascota Zealotus: al derrotarla hay un 1% base de obtener su huevo, si aún no la tienes. Leal, da +4% de daño y +5% de daño crítico.",
+      "[Nuevo] Equipo T4: la Prisión subterránea de Glast Heim 2F da espadas, lanzas y hachas de una mano, revólveres y varios tocados medios e inferiores. Los afijos de habilidad de estos tocados T4 pueden ser de segunda clase.",
+      "[Mejora] Cartas de la guerra de gremios: las que el servidor de combate aún no admite aparecen como no disponibles. Si una configuración antigua las incluye, puedes quitarlas todas de una vez antes de entrar. Los registros guardados se conservan.",
+      "[Arreglo] Carga interrumpida: si falla la descarga de la pantalla inicial o la plaza, se reintenta y se vuelven a bajar los archivos dañados. Si el juego sigue sin abrir, pulsa “Recargar” en la misma pestaña.",
+      "[Nuevo] Recursos propios en sitios autoalojados: pon tus archivos en `custom-assets/` y se aplicarán al publicar sin afectar a Auto Sync. Consulta la guía del proyecto en GitHub."
+    ],
+    "pt-BR": [
+      "[Novo] Prisão Subterrânea de Glast Heim 2F (T4, Nv. 72–76): derrote a Ilusão das Trevas na Cavalaria de Glast Heim 1F e alcance 610 de GS para enfrentar Zealotus a sós ou em grupo.",
+      "[Novo] Chefe mundial: aos 30 minutos de cada hora, entre em “Masmorra especial” no Portão Sul, a sós ou com o grupo. Até 100 jogadores enfrentam a mesma Maya por mapa. Ela tem o triplo do ataque da chefe de masmorra. A luta continua enquanto você escolhe cartas.",
+      "[Novo] Grupos no chefe mundial: os membros ficam no mesmo mapa, compartilham curas e bônus e podem usar o chat do grupo. Se cair, use “Voltar para o grupo” para retornar sem perder os pontos de caça acumulados.",
+      "[Ajuste] Chefe de masmorra: o antigo chefe mundial agora aparece a cada hora cheia em um mapa só seu ou do seu grupo. Cada evento tem seus próprios totais de HP do servidor, classificações e recompensas.",
+      "[Novo] Cartas da prisão: chegaram 6 cartas. Ao sofrer dano físico com a Carta Prisioneiro Esqueleto, você tem 3% de chance de fazer o atacante dormir por 3 segundos. O monstro acorda ao sofrer dano. Chefes são imunes.",
+      "[Novo] Mascote Zealotus: ao derrotá-la, a chance básica de obter o ovo é de 1%. O ovo só aparece se você ainda não tiver a mascote. Quando leal, ela concede +4% de dano e +5% de dano crítico.",
+      "[Novo] Equipamentos T4: na Prisão Subterrânea de Glast Heim 2F, você pode obter espadas, lanças e machados de uma mão, revólveres e vários acessórios para o meio e a parte inferior da cabeça. Esses acessórios T4 podem vir com bônus de habilidades da segunda classe.",
+      "[Melhoria] Cartas na Guerra de Clãs: as cartas incompatíveis com o servidor de batalha aparecem como “Indisponível”. Se uma configuração antiga contiver essas cartas, você pode remover todas de uma vez antes de entrar, sem alterar a configuração salva.",
+      "[Correção] Falha no carregamento: o jogo tenta baixar de novo os arquivos da tela inicial ou da praça quando há falhas ou arquivos corrompidos. Se o jogo ainda não abrir, clique em “Recarregar” na mesma aba.",
+      "[Novo] Recursos personalizados: em um servidor próprio, coloque os arquivos em `custom-assets/`. Eles serão aplicados na publicação sem afetar o Auto Sync. Consulte o guia do projeto no GitHub."
+    ],
+    "ja": [
+      "[新規] グラストヘイム地下監獄 2F（T4、Lv 72～76）：グラストヘイム騎士団1Fでダークイリュージョンを倒し、GSが610に達すると、ソロかパーティでジェルツシュに挑めます。",
+      "[新規] 全員参加の世界ボス：毎時30分に開放され、1マップ最大100人で同じマヤを討伐します。南門の「特殊ダンジョン」から、ソロでもパーティでも入れます。攻撃力はダンジョンボスの3倍で、カード選択中も戦闘は止まりません。",
+      "[新規] 世界ボスのパーティ：仲間は同じマップに入り、回復と支援を共有し、パーティチャットも使えます。先に倒れても「仲間のもとへ戻る」で再入場でき、討伐ポイントは残ります。",
+      "[調整] ダンジョンボス：これまでの世界ボスの名前を変更しました。毎時0分に開放され、従来どおりソロかパーティで専用マップで戦います。共有HP、順位、報酬は2つのイベントで別々です。",
+      "[新規] 監獄カード：6種を追加しました。例えばスケルトンプリズナーカードは、物理ダメージを受けると3%の確率で攻撃者を3秒間眠らせます。眠ったモンスターはダメージで目を覚まし、ボスには効きません。",
+      "[新規] ジェルツシュのペット：倒すと1%の基本確率で卵が出ます。すでに持っている場合は出ません。親密なとき、ダメージ+4%、クリティカルダメージ+5%です。",
+      "[新規] T4装備：グラストヘイム地下監獄 2Fで片手剣、片手槍、片手斧、リボルバー、頭中段と下段の装備が手に入ります。これらのT4頭装備のスキル効果には二次職のスキルも付きます。",
+      "[改善] ギルド戦のカード選択：戦闘サーバーが未対応のカードは「未開放」と表示されます。古い設定に含まれる場合は入場前にまとめて外せ、保存した記録は残ります。",
+      "[修正] 読み込みの中断：起動画面や広場の素材のダウンロードに失敗すると自動で再試行し、壊れたファイルも取り直します。それでも開けないときは、同じタブで「再読み込み」を押してください。",
+      "[新規] 自作素材：自前のサイトでは `custom-assets/` に素材を置くと公開時に自動で適用され、Auto Syncには影響しません。方法はGitHubの説明をご覧ください。"
+    ]
+  },
+  "2.5.0": {
+    "en": [
+      "[New] Glast Heim Chivalry 1F (T4, Lv. 68–72): defeat the Dark Hunter in the lab's normal expedition and reach GS 580 to challenge the Dark Illusion solo or with a party.",
+      "[New] Alice: at 4:30 in Glast Heim Chivalry there is a 20% chance to meet her. If you don't own her yet, defeating her has a 1% chance to drop her egg. At 910 intimacy she can evolve into Aliza.",
+      "[New] South Gate mail carrier: walk down and right from the Weapon Dealer to collect announcements and event letters. Once signed in, you can write to the admins, read their replies and claim attached rewards in the admin mailbox.",
+      "[Improvement] Wiki: pick Glast Heim Chivalry 1F in the stage guide and open a boss for tactics and drops, or open Alice's evolution for its requirements. The skill guide also shows how upgrade cards raise damage.",
+      "[Change] Skill upgrade cards: second-job skills start at +5% damage, and each upgrade card for that skill adds 2 points, up to 25%. Advanced skills start at 10% and gain 4 points per card, up to 50%.",
+      "[Improvement] Wizard area magic: every hit of Storm Gust, Lord of Vermilion and Meteor Storm now strikes all enemies in range. Enemies who walk in midway take damage from the next hit on.",
+      "[Change] Katar Mastery and Sacrifice: an Assassin with a katar deals 5% more damage per Katar Mastery level, up to 25%. A Paladin's Sacrifice adds 2 base damage per HP spent, with no limit.",
+      "[New] Guild rename: the leader can rename the guild for free in “Guild → Info”. The first change is immediate, and later ones need 5 days in between. The member list also shows when offline members were last online.",
+      "[Fix] Party loot: each member gets a copy of the gems dropped by T3 and higher bosses. An egg can drop if anyone in the party lacks that pet, and every member without it can hatch it on the results screen.",
+      "[Fix] Dancer and inventory: Dancers can equip whips and unlock their appearances. With “New items only” on, the item you just selected stays in the list.",
+      "[Improvement] Partner site sign-in: sites opened from the iPhone Home Screen can also use an official account. Check that the six-digit codes match, authorize on the official site and switch back to the game.",
+      "[Improvement] Local saves: open the game on the same device, browser and address, and your old progress moves over automatically, with no import needed. Save codes are now created only when needed."
+    ],
+    "es": [
+      "[Nuevo] Caballería de Glast Heim 1F (T4, nv. 68–72): derrota a Dark Hunter en la expedición normal del laboratorio y alcanza 580 GS para enfrentarte a Dark Illusion a solas o en grupo.",
+      "[Nuevo] Alice: en el minuto 4:30 de la Caballería de Glast Heim hay un 20% de probabilidad de encontrarla. Si aún no la tienes, hay un 1% de que suelte su huevo. Con 910 de intimidad puede evolucionar a Aliza.",
+      "[Nuevo] Cartero de la Puerta Sur: camina abajo a la derecha desde el vendedor de armas para recoger anuncios y cartas de eventos. Con la sesión iniciada puedes escribir a los administradores, leer sus respuestas y reclamar los premios adjuntos.",
+      "[Mejora] Wiki: elige Caballería de Glast Heim 1F en la guía de mapas y abre un jefe para ver tácticas y botín, o la evolución de Alice para ver sus requisitos. La guía de habilidades también muestra cuánto suben el daño las cartas de mejora.",
+      "[Cambio] Cartas de mejora: las habilidades de segunda clase empiezan con +5% de daño y cada carta de esa habilidad suma 2 puntos, hasta 25%. Las avanzadas empiezan en 10% y suman 4 puntos por carta, hasta 50%.",
+      "[Mejora] Magia de área del Wizard: cada golpe de Storm Gust, Lord of Vermilion y Meteor Storm alcanza a todos los enemigos dentro del área. Quien entra a mitad recibe daño desde el golpe siguiente.",
+      "[Cambio] Katar Mastery y Sacrifice: un Assassin con katar hace un 5% más de daño por nivel de Katar Mastery, hasta 25%. El Sacrifice del Paladin suma 2 de daño base por cada HP gastado, sin límite.",
+      "[Nuevo] Cambio de nombre del gremio: el líder puede cambiarlo gratis en «Gremio → Información». La primera vez es inmediata y después hay que esperar 5 días entre cambios. La lista de miembros también muestra la última conexión.",
+      "[Arreglo] Botín en grupo: cada miembro recibe una copia de las gemas que sueltan los jefes de T3 o más. Un huevo puede caer si a alguien le falta esa mascota, y todos los que no la tengan pueden incubarlo en los resultados.",
+      "[Arreglo] Dancer e inventario: las Dancer pueden equipar látigos y desbloquear su apariencia. Con «Solo objetos nuevos» activado, el objeto que acabas de elegir sigue en la lista.",
+      "[Mejora] Inicio de sesión en sitios asociados: los sitios abiertos desde la pantalla de inicio del iPhone también admiten la cuenta oficial. Comprueba que coinciden los códigos de seis dígitos, autoriza en el sitio oficial y vuelve al juego.",
+      "[Mejora] Partidas locales: abre el juego con el mismo dispositivo, navegador y dirección y tu progreso antiguo se traslada solo, sin importar nada. Los códigos de guardado ahora se crean solo cuando hacen falta."
+    ],
+    "pt-BR": [
+      "[Novo] Cavalaria de Glast Heim 1F (T4, Nv. 68–72): derrote Dark Hunter em uma expedição normal ao laboratório e alcance 580 de GS para enfrentar a Ilusão das Trevas a sós ou em grupo.",
+      "[Novo] Alice: aos 4:30 na Cavalaria de Glast Heim, há 20% de chance de encontrá-la. Se ainda não a tiver, há 1% de chance de obter o ovo ao derrotá-la. Com 910 de intimidade, ela pode evoluir para Aliza.",
+      "[Novo] Carteiro do Portão Sul: siga para sudeste a partir do armeiro para receber avisos e cartas de eventos. Após entrar na conta, use “Contato” para escrever à administração, ver respostas e receber recompensas.",
+      "[Melhoria] Wiki: selecione Cavalaria de Glast Heim 1F no atlas de fases. Toque nos chefes para ver estratégias e saques ou em “Evolução de Alice” para ver os requisitos. O guia de habilidades também mostra o dano extra das cartas de melhoria.",
+      "[Ajuste] Cartas de melhoria: o bônus de dano das habilidades da segunda classe começa em 5% e sobe 2 pontos percentuais por carta da habilidade, até 25%. Nas habilidades avançadas, começa em 10% e sobe 4 pontos por carta, até 50%.",
+      "[Melhoria] Magias de área do Bruxo: cada golpe de Nevasca, Ira de Thor e Chuva de Meteoros atinge todos os inimigos na área. Quem entrar durante a magia recebe dano a partir do golpe seguinte.",
+      "[Ajuste] Perícia com Katar e Sacrifício do Mártir: com uma katar equipada, o Mercenário recebe +5% de dano por nível da perícia, até 25%. O Paladino ganha 2 pontos de dano base por HP consumido pelo Sacrifício do Mártir, sem limite.",
+      "[Novo] Nome do clã: em “Clã → Informações”, o líder pode mudar o nome de graça. A primeira mudança é imediata. Depois, é preciso esperar 5 dias entre mudanças. A lista de membros mostra o último acesso de quem está offline.",
+      "[Correção] Saque em grupo: cada integrante recebe suas próprias gemas dos chefes T3 ou superiores. Se alguém ainda não tiver a mascote, o ovo pode cair. Após a coleta, todos que ainda não a tiverem poderão chocar o ovo no fim da batalha.",
+      "[Correção] Odalisca e mochila: a Odalisca já pode equipar chicotes e desbloquear seus visuais. Com o filtro “Apenas itens novos” ativo, o item selecionado permanece na lista.",
+      "[Melhoria] Login em sites alternativos: agora a conta oficial também funciona ao abrir o jogo pela tela inicial do iPhone. Confira os códigos de 6 dígitos nas duas telas, autorize no site oficial e volte ao jogo.",
+      "[Melhoria] Progresso local: ao abrir o jogo no mesmo dispositivo, navegador e endereço, o progresso antigo é migrado automaticamente. O código de salvamento só é gerado quando necessário."
+    ],
+    "ja": [
+      "[新規] グラストヘイム騎士団 1F（T4、Lv 68–72）：研究所の通常遠征でダークハンターを倒し、GS 580 に到達すると、ソロでもパーティでもダークイリュージョンに挑戦できます。",
+      "[新規] アリス：グラストヘイム騎士団の 4:30 に20%の確率で現れます。まだ持っていなければ、倒すと1%の確率で卵を落とします。親密度が910になるとエリザに進化できます。",
+      "[新規] 南門の郵便屋：武器商人から右下へ進むと、お知らせやイベントの手紙を受け取れます。ログインすると「管理者メール」で手紙を送ったり、返信を読んだり、添付の報酬を受け取ったりできます。",
+      "[改善] Wiki：ステージ図鑑でグラストヘイム騎士団 1F を選び、ボスを押すと攻略法とドロップ、「アリスの進化」を押すと進化条件を確認できます。スキル図鑑では強化カードのダメージ上昇も調べられます。",
+      "[調整] スキル強化カード：二次職スキルは +5% から始まり、そのスキルの強化カード1枚ごとに2ポイント増え、最大25%です。上位スキルは10%から始まり、1枚ごとに4ポイント増え、最大50%です。",
+      "[改善] ウィザードの範囲魔法：ストームガスト、ロードオブヴァーミリオン、メテオストームの各ヒットが範囲内の全員に当たるようになりました。途中で入った敵も次のヒットからダメージを受けます。",
+      "[調整] カタール修練とサクリファイス：アサシンがカタールを装備すると、カタール修練1レベルごとにダメージが5%、最大25%上がります。パラディンのサクリファイスは消費 HP 1 ごとに基本ダメージが2増え、上限はありません。",
+      "[新規] ギルド名の変更：マスターは「ギルド → 情報」で無料で変更できます。初回はすぐ変更でき、以後は5日ごとです。メンバー一覧ではオフラインの人の最終ログインも確認できます。",
+      "[修正] パーティのドロップ：T3 以上のボスが落とす宝石は1人1個ずつもらえます。そのペットを持たない人が1人でもいれば卵が落ちる可能性があり、持っていない全員が結果画面で孵化できます。",
+      "[修正] ダンサーとバッグ：ダンサーが鞭を装備し、外見を解放できるようになりました。「新しいアイテムのみ」をオンにしても、選んだばかりの品は一覧に残ります。",
+      "[改善] 分サイトのログイン：iPhone のホーム画面から開いたサイトでも公式アカウントを使えます。両方の6桁の番号が同じか確かめ、公式サイトで許可してからゲームに戻ってください。",
+      "[改善] ローカルセーブ：同じ端末・ブラウザ・アドレスでゲームを開くと、以前の進行が自動で移り、読み込み直す必要はありません。セーブコードは必要なときだけ作られます。"
+    ]
+  },
+  "2.4.0": {
+    "en": [
+      "[New] Skill testing ground: talk to the Librarian in Fountain Plaza and test one skill on Porings for 5 minutes. You can copy the damage statistics. Tests don't affect your save and give no loot.",
+      "[New] Continuous refining: pick a target level and the Blacksmith keeps refining. It stops at the safe limit of +4 by default. Going to +5 or higher needs a separate confirmation, and a failure destroys the item with its cards and gems.",
+      "[New] Self-hosted sign-in: self-hosted sites can share progress, friends and guilds with the main site, or run their own accounts and cloud saves. See the documentation in the GitHub project.",
+      "[Improvement] Wiki: “Wiki” on the title screen has 32 chapters covering monster drops, skills and talents. On a phone, switch chapters from the menu beside the search box. The wiki can also be closed properly again.",
+      "[Improvement] Guild recruiting: apply to a guild straight from the guild list. Members who can recruit see an applicant's gear while reviewing and can whisper to applicants who are online.",
+      "[Improvement] Gear appearance: weapon and shield visuals were corrected for some classes. Choose a shield in “Appearance” and tap the eye at the top right of the preview to hide it.",
+      "[Change] Cruiser Card: each card now gives +8% ranged physical damage at any distance, even point-blank.",
+      "[Fix] Endless Tower: awakened Ninjas and Gunslingers can enter normally and choose all 5 skills.",
+      "[Improvement] Phone battle controls: you can also move by dragging from the item bar, skill bar or buttons at the bottom."
+    ],
+    "es": [
+      "[Nuevo] Campo de pruebas: habla con el bibliotecario de la Plaza de la Fuente y prueba una habilidad contra Porings durante 5 minutos. Puedes copiar las estadísticas de daño. No afecta a la partida ni da botín.",
+      "[Nuevo] Refinado continuo: elige un nivel y el herrero sigue refinando. Por defecto se detiene en el límite seguro de +4. Desde +5 hay que confirmarlo aparte y, si falla, pierdes la pieza con sus cartas y gemas.",
+      "[Nuevo] Inicio de sesión en servidores propios: los sitios propios pueden compartir progreso, amigos y gremios con el principal, o tener sus propias cuentas y guardado en la nube. Consulta la documentación en el proyecto de GitHub.",
+      "[Mejora] Wiki: el botón «Wiki» del inicio reúne 32 capítulos con botín de monstruos, habilidades y talentos. En el móvil, cambia de capítulo desde el menú junto al buscador. También se corrige que no se pudiera cerrar.",
+      "[Mejora] Reclutamiento: solicita entrar en un gremio desde la lista. Quienes pueden reclutar ven el equipo del solicitante y pueden susurrarle si está conectado.",
+      "[Mejora] Apariencia del equipo: se corrigen las armas y escudos de algunas clases. Elige un escudo en «Apariencia» y toca el ojo arriba a la derecha de la vista previa para ocultarlo.",
+      "[Cambio] Carta Cruiser: cada carta da ahora +8% de daño físico a distancia sin límite de alcance, también a quemarropa.",
+      "[Arreglo] Torre Infinita: los Ninja y Gunslinger despertados pueden entrar con normalidad y elegir sus 5 habilidades.",
+      "[Mejora] Controles en el móvil: también puedes moverte arrastrando desde la barra de objetos, la de habilidades o los botones inferiores."
+    ],
+    "pt-BR": [
+      "[Novo] Teste de habilidades: fale com o bibliotecário na Praça da Fonte e escolha uma habilidade para testar contra Porings por 5 minutos. É possível copiar as estatísticas de dano. O teste não altera o progresso nem dá saque.",
+      "[Novo] Refino em série: escolha o nível desejado no ferreiro. Por padrão, o refino para no limite seguro de +4. Do +5 em diante, é preciso confirmar. Se falhar, você perde o equipamento, as cartas e as gemas nele.",
+      "[Novo] Login em servidores próprios: compartilhe progresso, amigos e clã com o site principal ou hospede seu próprio serviço de contas e salvamento na nuvem. Veja as instruções no GitHub.",
+      "[Melhoria] Wiki: consulte 32 capítulos na tela inicial, com saques de monstros e talentos das habilidades. No celular, troque de capítulo pelo menu ao lado da busca. Corrigimos uma falha que impedia fechar a Wiki.",
+      "[Melhoria] Recrutamento: peça para entrar pela lista de clãs. Membros com permissão para recrutar podem inspecionar equipamentos dos candidatos e enviar mensagens privadas aos que estiverem online.",
+      "[Melhoria] Aparência: corrigimos os visuais de armas e escudos de algumas classes. Para ocultar o escudo, selecione-o em “Aparência” e toque no olho no canto superior direito da prévia.",
+      "[Ajuste] Carta Cruiser: cada carta concede +8% de dano físico à distância, mesmo ao disparar à queima-roupa.",
+      "[Correção] Torre sem Fim: Ninjas e Justiceiros despertos já podem entrar e escolher as 5 habilidades.",
+      "[Melhoria] Controles no celular: arraste para mover o personagem mesmo começando sobre a barra de itens, a barra de habilidades ou os botões inferiores."
+    ],
+    "ja": [
+      "[新規] スキルテスト場：噴水広場の司書に話しかけ、スキルを1つ選んでポリン相手に5分間試せます。ダメージ統計はコピーできます。セーブには影響せず、ドロップもありません。",
+      "[新規] 連続精錬：目標を選ぶと続けて精錬できます。初期設定では安全圏の +4 で止まります。+5 以上は別に確認が必要で、失敗すると装備と、付いているカード・宝石を失います。",
+      "[新規] 自前サイトのログイン：自分で立てたサイトでも、本サイトと進行・フレンド・ギルドを共有できます。アカウントとクラウドセーブを自前で用意することもできます。詳しくは GitHub プロジェクトの説明をご覧ください。",
+      "[改善] Wiki：トップの「Wiki」に32章を収録し、モンスターのドロップやスキル・天賦を調べられます。スマホでは検索欄の横のメニューから章を切り替えます。百科を閉じられない問題も直しました。",
+      "[改善] ギルド募集：ギルド一覧から直接加入を申請できます。募集権限のあるメンバーは審査中に申請者の装備を確認でき、オンラインの申請者にささやきを送れます。",
+      "[改善] 装備の外見：一部の職業の武器と盾の表示を直しました。「外見」で盾を選び、プレビュー右上の目を押すと盾を隠せます。",
+      "[調整] クルーザーカード：1枚につき遠距離物理ダメージ +8% に変わり、距離の制限がなくなりました。至近距離の射撃でも効果があります。",
+      "[修正] エンドレスタワー：覚醒した忍者とガンスリンガーが正常に入場し、スキルを5つ選べるようになりました。",
+      "[改善] スマホの戦闘操作：下のアイテム欄・スキル欄・ボタンからドラッグしても移動できます。"
+    ]
+  },
+  "2.3.0": {
+    "en": [
+      "[New] Lutie Snow Festival (T4, Lv. 68–72): find Santa Claus in Fountain Plaza or at the South Gate and challenge the Stormy Knight solo or with a party, at any Gearscore.",
+      "[New] Rare boss Garm: hang a wishing stocking when solo, or depart as a party, and Garm always appears after the Stormy Knight falls. Garm may drop a Garm Baby egg.",
+      "[New] Snow Festival collection: 28 festive costumes and 14 T4 cards. Regular monsters can drop cards. Boss cards come from Christmas Gifts, the Stormy Knight's Gift or Garm's Fang.",
+      "[New] Guild levels and research: earn EXP from daily check-ins, expedition clears, and guild war captures or kills. Lv. 2 unlocks custom emblems. From Lv. 3 you can research expansion, emergency call and crystal upgrades.",
+      "[New] Guild war merit: 5 points per capture, 1 per enemy player killed, and 100 more for holding the castle at the end. The whole guild shares it and it carries over between wars. It will be exchangeable for prizes later.",
+      "[Change] Guild war sides: the two flags at the South Gate show each castle's lord. Defenders enter 5 seconds early at the start and after each change of hands. The revival countdown grows with each defeat, up to 30 seconds.",
+      "[Change] Emperium: base HP raised to 182,000, and it recovers after a while without being hit. Defenders can research both “Crystal vitality” and “Crystal recovery” to raise its max HP and recovery.",
+      "[Improvement] Siege setup: advanced classes share 100 talent points between two specializations. Leave the battle to reassign them and return. Assassins can wield two daggers, two one-handed swords or one of each. Each weapon has 4 slots, and each armor piece or accessory has 2.",
+      "[New] Auto-sell after battle: choose a quality in “Auto” → “Sell” and gear of that quality or lower is sold on the results screen. Cards and pet eggs are kept.",
+      "[Improvement] Friends and guild whispers: set your player name in “Friends”. Friends and guild members share one whisper window. Each conversation and the guild chat keep the last 100 messages.",
+      "[Improvement] Guest and account saves: local progress is stored separately for guests and each account. After signing in you can preview guest progress in “Cloud save” and confirm the transfer. It replaces the account's progress and keeps the guest original."
+    ],
+    "es": [
+      "[Nuevo] Festival de la Nieve de Lutie (T4, nv. 68–72): busca a Papá Noel en la Plaza de la Fuente o en la Puerta Sur y desafía a Stormy Knight a solas o en grupo, con cualquier Gearscore.",
+      "[Nuevo] Jefe raro Garm: cuelga un calcetín de los deseos si vas a solas, o sal en grupo, y Garm aparecerá siempre tras derrotar a Stormy Knight. Puede soltar un huevo de Garm Baby.",
+      "[Nuevo] Colección del festival: 28 cosméticos festivos y 14 cartas T4. Los monstruos normales pueden soltar cartas. Las de jefe salen del regalo de Navidad, del regalo de Stormy Knight o del Colmillo de Garm.",
+      "[Nuevo] Nivel e investigación del gremio: gana EXP con el registro diario, expediciones completadas y capturas o bajas en la guerra. El nv. 2 desbloquea emblemas propios. Desde el nv. 3 puedes investigar ampliación, llamada de emergencia y mejoras del cristal.",
+      "[Nuevo] Mérito de guerra: 5 puntos por captura, 1 por jugador enemigo derrotado y 100 más por quedarse con el castillo al final. Lo comparte todo el gremio y se acumula entre guerras. Más adelante se podrá cambiar por premios.",
+      "[Cambio] Bandos de la guerra: las dos banderas de la Puerta Sur muestran al señor de cada castillo. Los defensores entran 5 segundos antes al empezar y tras cada cambio de manos. La espera para revivir crece con cada caída, hasta 30 segundos.",
+      "[Cambio] Emperium: su HP base sube a 182.000 y se recupera tras un tiempo sin recibir golpes. Los defensores pueden investigar a la vez «Vitalidad del cristal» y «Recuperación del cristal» para aumentar su HP máximo y su recuperación.",
+      "[Mejora] Configuración de asedio: las clases avanzadas reparten 100 puntos de talento entre dos especializaciones. Sal para redistribuirlos y vuelve a entrar. Los Assassin pueden llevar dos dagas, dos espadas de una mano o una de cada. Cada arma tiene 4 ranuras y cada armadura o accesorio, 2.",
+      "[Nuevo] Venta automática: elige una calidad en «Auto» → «Vender» y el equipo de esa calidad o inferior se vende en los resultados. Se conservan las cartas y los huevos.",
+      "[Mejora] Amigos y susurros del gremio: pon tu nombre de jugador en «Amigos». Amigos y miembros comparten la misma ventana de susurros. Cada conversación y el chat del gremio guardan los últimos 100 mensajes.",
+      "[Mejora] Partidas de invitado y de cuenta: el progreso local se guarda por separado. Con la sesión iniciada puedes ver el progreso de invitado en «Guardado en la nube» y confirmar el traslado. Sustituye el progreso de la cuenta y conserva el original de invitado."
+    ],
+    "pt-BR": [
+      "[Novo] Festival da Neve em Lutie (T4, Nv. 68–72): procure o Papai Noel na Praça da Fonte ou no Portão Sul. Enfrente o Cavaleiro da Tempestade a sós ou em grupo, sem GS mínimo.",
+      "[Novo] Chefe raro Garm: pendure uma meia dos desejos ao jogar a sós ou saia em grupo para garantir o encontro com Garm após derrotar o Cavaleiro da Tempestade. Garm pode deixar um ovo de Garm Baby.",
+      "[Novo] Coleção do festival: são 28 visuais e 14 cartas T4. Monstros comuns podem deixar cartas. As de chefe podem sair do Presente de Natal, do Presente do Cavaleiro da Tempestade ou da Presa de Garm.",
+      "[Novo] Nível e pesquisa do clã: ganhe EXP com presença diária, expedições concluídas, conquistas e abates de jogadores inimigos na guerra. O Nv. 2 libera emblemas personalizados. A partir do Nv. 3, pesquise expansão, chamado de emergência e melhorias do cristal.",
+      "[Novo] Mérito de guerra: ganhe 5 pontos por conquista, 1 por jogador inimigo abatido e mais 100 se o clã ficar com o castelo no final. O clã compartilha os pontos acumulados entre partidas e poderá trocá-los por prêmios no futuro.",
+      "[Ajuste] Ataque e defesa: as bandeiras do Portão Sul mostram quem governa cada castelo. Os defensores têm 5 segundos de prioridade para entrar no início e após cada troca de controle. O tempo de renascimento aumenta a cada morte, até 30 segundos.",
+      "[Ajuste] Emperium: o HP inicial subiu para 182.000 e se regenera após um período sem sofrer ataques. Os defensores podem pesquisar vida e regeneração do cristal ao mesmo tempo para aumentar o HP máximo e a recuperação.",
+      "[Melhoria] Configuração de cerco: as duas especializações da segunda classe avançada dividem 100 pontos de talento. Saia para redistribuí-los e volte à luta. Mercenários podem combinar duas adagas, duas espadas de uma mão ou uma de cada. Cada arma tem 4 encaixes e cada peça de armadura ou acessório tem 2.",
+      "[Novo] Venda automática: escolha uma qualidade em “Automático → Vender”. Ao fim da batalha, o jogo vende equipamentos dessa qualidade ou inferior e mantém as cartas e os ovos.",
+      "[Melhoria] Mensagens privadas: defina seu nome em “Amigos”. As listas de amigos e de membros do clã usam a mesma janela de mensagens. Cada conversa e o chat do clã guardam as 100 mensagens mais recentes.",
+      "[Melhoria] Progresso de visitante e de conta: os dados locais ficam separados. Após entrar, confira o progresso de visitante no salvamento na nuvem. Confirmar a transferência substitui o progresso da conta e preserva o original do visitante."
+    ],
+    "ja": [
+      "[新規] ルティエの雪夜祭（T4、Lv 68–72）：噴水広場か南門でサンタクロースに話しかけ、ソロでもパーティでもストームナイトに挑戦できます。装備スコアの条件はありません。",
+      "[新規] レアボスのガルム：ソロで願いの靴下を吊るすか、パーティで出発すると、ストームナイトを倒した後に必ずガルムが現れます。倒すとガルムベビーの卵を落とすことがあります。",
+      "[新規] 雪夜祭のコレクション：季節の衣装28種と T4 カード14種を集められます。通常モンスターもカードを落とします。ボスカードはクリスマスプレゼント、ストームナイトのプレゼント、ガルムの牙から出ます。",
+      "[新規] ギルドレベルと研究：毎日の出席、遠征クリア、ギルド戦での占領や敵の撃破で経験値がたまります。Lv.2 でオリジナルのエンブレム、Lv.3 から増員・緊急招集・クリスタル強化を研究できます。",
+      "[新規] ギルド戦功：占領ごとに5点、敵プレイヤーの撃破ごとに1点、終了時に城主ならさらに100点です。ギルド全体で共有し、次の戦いにも持ち越します。将来は景品と交換できます。",
+      "[調整] ギルド戦の攻防：南門の左右の旗に各会場の城主が表示されます。開始時と占領後は、防衛側が5秒早く入場できます。復活までの時間は倒れるたびに延び、最大30秒です。",
+      "[調整] エンペリウム：基本 HP が 182,000 に上がり、しばらく攻撃されないと自動で回復します。防衛側は「クリスタルの生命」と「クリスタルの回復」を両方研究し、最大 HP と回復量を上げられます。",
+      "[改善] 攻城の編成：上位二次職の2つの専門で天賦100点を共有し、退場すれば振り直して再入場できます。アサシンは短剣2本、片手剣2本、または1本ずつの組み合わせを使えます。武器は4スロット、防具とアクセサリーは2スロットです。",
+      "[新規] 戦闘後の自動売却：「自動」→「売却」で品質を選ぶと、結果画面でその品質以下の装備を自動で売ります。カードとペットの卵は残ります。",
+      "[改善] フレンドとギルドのささやき：「フレンド」でプレイヤー名を設定できます。フレンドとギルドメンバーは同じささやき画面を使います。会話ごと、およびギルドチャットで最新100件を保存します。",
+      "[改善] ゲストとアカウントのセーブ：ローカルの進行はゲストとアカウントごとに分けて保存されます。ログイン後「クラウドセーブ」でゲストの進行を確認し、移行できます。移行するとアカウントの進行と置き換わり、ゲストの元データは残ります。"
+    ]
+  },
+  "2.2.0": {
+    "en": [
+      "[New] Guilds: create one, apply to join or invite members. All characters on an account share the membership. Includes emblems, custom titles and permissions, notices and guild chat.",
+      "[New] Guild war (test): a new battle opens every hour to fight for the Emperium. Each capture gives 1 point and the last holder gets 5 more. The guild with the most points becomes the lord for the next battle.",
+      "[New] Siege setup and presets: adjust class talents, specializations and skills, starting from your character's current talents, with standard gear and cards.",
+      "[New] Siege parties and growth: parties of 2–3 from the same guild can enter together, and everyone in the battle shares EXP.",
+      "[Improvement] Expedition menu: now split into chapter tabs. It remembers each character's last stage, and Space departs or returns from the results.",
+      "[Improvement] Battle minimap: you can hide it and bring it back with the map icon, so less of the screen is covered.",
+      "[Improvement] Sign-in: you can have your email remembered. Signed-in players can start or go to the South Gate right away. The resend countdown for verification emails and the account status messages are clearer.",
+      "[Fix] Sound: battle and menu sounds now recover better after switching back to the game or touching the screen on iOS."
+    ],
+    "es": [
+      "[Nuevo] Gremios: crea uno, solicita entrar o invita a miembros. Todos los personajes de una cuenta comparten gremio. Incluye emblemas, cargos y permisos propios, avisos y chat del gremio.",
+      "[Nuevo] Guerra de gremios (prueba): cada hora empieza una batalla por el Emperium. Cada captura da 1 punto y quien lo tenga al final recibe 5 más. El gremio con más puntos será el señor del castillo en la siguiente.",
+      "[Nuevo] Configuración y presets de asedio: ajusta talentos, especializaciones y habilidades a partir de los talentos actuales del personaje, con equipo y cartas estándar.",
+      "[Nuevo] Grupos y progreso en el asedio: grupos de 2–3 del mismo gremio pueden entrar juntos y toda la batalla comparte la EXP.",
+      "[Mejora] Menú de expediciones: ahora tiene pestañas por capítulo, recuerda el último mapa de cada personaje y permite salir o volver con la barra espaciadora.",
+      "[Mejora] Minimapa: puedes ocultarlo y volver a abrirlo con el icono del mapa para despejar la pantalla.",
+      "[Mejora] Inicio de sesión: puedes recordar tu correo. Con la sesión iniciada puedes jugar o ir a la Puerta Sur directamente. También mejoran la cuenta atrás para reenviar la verificación y los avisos de estado.",
+      "[Arreglo] Sonido: los efectos de combate y de menús se recuperan mejor al volver al juego o tocar la pantalla en iOS."
+    ],
+    "pt-BR": [
+      "[Novo] Clãs: crie um clã, peça para entrar ou convide membros. Os personagens da mesma conta pertencem ao mesmo clã. Há emblemas, cargos e permissões personalizados, avisos e chat.",
+      "[Novo] Guerra de Clãs (teste): a cada hora cheia começa uma disputa pelo Emperium. Cada conquista vale 1 ponto e o último ocupante ganha mais 5. O clã com mais pontos governa o castelo na próxima partida.",
+      "[Novo] Configurações de cerco: ajuste talentos, especializações e habilidades e salve predefinições. Por padrão, você usa os talentos do personagem atual com cartas e equipamentos padronizados.",
+      "[Novo] Cerco em grupo: grupos de 2 ou 3 membros do mesmo clã podem entrar juntos. Todos na partida acumulam EXP em conjunto.",
+      "[Melhoria] Expedições: o menu agora tem abas por capítulo e lembra a última fase de cada personagem. Use a barra de espaço para partir ou voltar após a batalha.",
+      "[Melhoria] Minimapa: oculte-o para liberar espaço e toque no ícone do mapa para reabri-lo.",
+      "[Melhoria] Login: salve o e-mail de acesso. Quem já entrou pode jogar ou ir direto ao Portão Sul. Melhoramos a contagem para reenviar a verificação e os avisos de estado da conta.",
+      "[Correção] Áudio: corrigimos interrupções nos sons da batalha e da interface ao voltar ao jogo ou usar a tela de toque no iOS."
+    ],
+    "ja": [
+      "[新規] ギルド：設立、加入申請、メンバーの招待ができます。同じアカウントのキャラクターは所属を共有します。エンブレム、役職名と権限の設定、お知らせ、ギルドチャットに対応しています。",
+      "[新規] ギルド戦（テスト）：毎時ちょうどに新しい戦いが始まり、エンペリウムを奪い合います。占領ごとに1点、最後の占領者にはさらに5点が入り、最高得点のギルドが次回の城主になります。",
+      "[新規] 攻城の編成とプリセット：天賦・専門・スキルを調整できます。最初は現在の天賦が入り、装備とカードは共通のものを使います。",
+      "[新規] 攻城のパーティと成長：同じギルドの2～3人パーティで一緒に入場でき、経験値は全員で共有します。",
+      "[改善] 遠征メニュー：章ごとのタブになりました。キャラクターごとに前回のステージを覚え、スペースキーで出発や結果画面からの帰還ができます。",
+      "[改善] 戦闘のミニマップ：閉じて、地図アイコンから開き直せます。画面が見やすくなります。",
+      "[改善] ログイン：メールアドレスを記憶できます。ログイン済みなら、すぐにゲームを始めるか南門へ行けます。認証メール再送の残り時間とアカウント状態の表示も見やすくなりました。",
+      "[修正] 効果音：ゲームに戻ったときや iOS で画面に触れた後に、戦闘やメニューの音が途切れる問題を改善しました。"
+    ]
+  },
+  "2.1.0": {
+    "en": [
+      "[New] Accounts and cloud saves: register with an email and password and continue on any device. If progress conflicts, preview both and choose to keep the local or the cloud version.",
+      "[New] Player ID and friend invites: set a player ID, search for friends and add them, or tap a player at the South Gate to invite them. The friend list follows your account.",
+      "[New] P2P private plaza: exchange connection codes on the title screen to open a private room for up to 8 friends.",
+      "[New] Gear skill filter: search gear by skill or class in the inventory, at the Ore Merchant and at the Blacksmith, including affixes and skill gems. When selling, you can exclude the skills you want to keep.",
+      "[Improvement] Phone interface: the title, character, plaza and battle screens were laid out again, and the chat and party window controls were adjusted.",
+      "[Change] Title background and music: these now change from time to time.",
+      "[Improvement] Graphics: 2× and 3× speed keep your chosen resolution. Effects are reduced step by step if the frame rate stays low, and return once it is stable."
+    ],
+    "es": [
+      "[Nuevo] Cuentas y guardado en la nube: regístrate con correo y contraseña y sigue jugando en cualquier dispositivo. Si hay conflicto, compara y elige el progreso local o el de la nube.",
+      "[Nuevo] ID de jugador e invitaciones: pon tu ID, busca y agrega amigos, o toca a un jugador en la Puerta Sur para invitarlo. La lista de amigos va con tu cuenta.",
+      "[Nuevo] Plaza privada P2P: intercambia códigos de conexión desde el inicio para crear una sala privada de hasta 8 personas.",
+      "[Nuevo] Filtro por habilidad: busca equipo por habilidad o clase en el inventario, el vendedor de minerales y el herrero, con afijos y gemas incluidos. Al vender puedes excluir las habilidades que quieras conservar.",
+      "[Mejora] Interfaz móvil: se rediseñan el inicio, la selección de personaje, la plaza y la información de combate, y se ajustan los controles del chat y del grupo.",
+      "[Cambio] Fondo y música del inicio: ahora cambian de vez en cuando.",
+      "[Mejora] Gráficos: ×2 y ×3 mantienen la resolución elegida. Si los fotogramas siguen bajos, los efectos se reducen poco a poco y vuelven al estabilizarse."
+    ],
+    "pt-BR": [
+      "[Novo] Contas e nuvem: cadastre um e-mail e entre com senha para continuar em outro dispositivo. Se houver conflito, compare o progresso local com o da nuvem antes de escolher qual manter.",
+      "[Novo] ID e amigos: defina seu ID, procure e adicione amigos ou toque em outro jogador no Portão Sul para enviar um convite. A lista de amigos fica vinculada à conta.",
+      "[Novo] Praça privada P2P: troque códigos de conexão na tela inicial para criar uma sala com até 8 jogadores.",
+      "[Novo] Filtro de habilidades: na mochila, no mercador de minérios e no ferreiro, procure equipamentos por habilidade ou classe, incluindo atributos e gemas de habilidade. Ao vender, exclua as habilidades que quiser manter.",
+      "[Melhoria] Interface no celular: reorganizamos a tela inicial, a seleção de personagens, a praça e as informações de batalha, além dos controles do chat e dos grupos.",
+      "[Ajuste] Tela inicial: o fundo e a música mudam de tempos em tempos.",
+      "[Melhoria] Qualidade gráfica: em 2× e 3×, o jogo mantém a resolução escolhida. Se a taxa de quadros ficar baixa, reduz aos poucos os efeitos e os restaura quando o desempenho se estabiliza."
+    ],
+    "ja": [
+      "[新規] アカウントとクラウドセーブ：メールアドレスとパスワードで登録し、別の端末でも続きから遊べます。進行が食い違うときは、確認してからローカルかクラウドを選べます。",
+      "[新規] プレイヤー ID とフレンド招待：ID を設定し、検索してフレンドに追加できます。南門でプレイヤーを押して招待することもできます。フレンド一覧はアカウントに保存されます。",
+      "[新規] P2P プライベート広場：トップ画面で接続コードを交換し、友だちと最大8人の部屋を作れます。",
+      "[新規] 装備のスキル絞り込み：バッグ・鉱石商人・鍛冶屋で、接辞やスキル宝石も含めてスキルや職業から装備を探せます。売却時は残したいスキルを除外できます。",
+      "[改善] スマホの画面：トップ、キャラクター選択、広場、戦闘情報の配置を見直し、チャットとパーティの操作を調整しました。",
+      "[調整] トップの背景と音楽：不定期に入れ替わります。",
+      "[改善] 画質：2倍・3倍速でも設定した解像度を保ちます。低フレームレートが続くとエフェクトを段階的に減らし、安定すると元に戻します。"
+    ]
+  },
+  "2.0.0": {
+    "en": [
+      "[New] Laboratory expedition: six second-job MVPs appear in three pairs. Regular monsters drop armor and accessories, and MVPs drop weapons.",
+      "[New] Second-job and advanced skill gems: the Jeweler offers ruby and citrine recipes that improve damage, cooldown, area or buff duration. After a class change you keep the recipes of your previous class.",
+      "[Change] T4 skill affixes: newly obtained T4 Legendary and Relic gear can roll damage bonuses for first- or second-job skills of its class line.",
+      "[Change] PVP pace: mid and late EXP gain is slower, while late monsters grow stronger and faster. Monsters sent by the opponent give half the EXP of regular monsters of the same period.",
+      "[Improvement] Loading and battle performance: the title and character screens load assets only when needed, so the first download is smaller. Collisions with large groups of monsters are also faster.",
+      "[Fix] Phone controls: the chat window, channel tabs and talk button were moved so they no longer cover other buttons or the chat settings.",
+      "[Fix] Assassin skills: Cloaking chains and skills triggered on reappearing now work. Cloaking, Advanced Katar Mastery and Enchant Poison buffs no longer overwrite each other."
+    ],
+    "es": [
+      "[Nuevo] Expedición al laboratorio: seis MVP de segunda clase aparecen en tres parejas. Los monstruos normales sueltan armaduras y accesorios, y los MVP, armas.",
+      "[Nuevo] Gemas de habilidades de segunda clase y avanzadas: el joyero ofrece recetas de rubí y citrino que mejoran daño, recarga, área o duración. Al cambiar de clase conservas las recetas de la anterior.",
+      "[Cambio] Afijos de habilidad T4: el equipo T4 legendario y de reliquia que consigas puede dar daño a habilidades de primera o segunda clase de su rama.",
+      "[Cambio] Ritmo del PVP: la EXP sube más despacio en la fase media y final, y los monstruos finales son cada vez más fuertes y rápidos. Los enviados por el rival dan la mitad de EXP que los normales de ese momento.",
+      "[Mejora] Carga y rendimiento: el inicio y la selección cargan los recursos cuando hacen falta, con una descarga inicial menor. También es más rápido el cálculo de colisiones con muchos monstruos.",
+      "[Arreglo] Controles en el móvil: se recolocan el chat, las pestañas de canal y el botón de hablar para que no tapen otros botones ni los ajustes del chat.",
+      "[Arreglo] Habilidades del Assassin: se corrigen el encadenado de Cloaking y las habilidades al reaparecer. Los efectos de Cloaking, Advanced Katar Mastery y Enchant Poison ya no se sustituyen entre sí."
+    ],
+    "pt-BR": [
+      "[Novo] Expedição ao laboratório: 6 MVPs da segunda classe aparecem em 3 duplas. Os monstros comuns deixam armaduras e acessórios, e os MVPs deixam armas.",
+      "[Novo] Gemas de habilidades da segunda classe e avançadas: o joalheiro oferece receitas de rubis e citrinos para melhorar dano, recarga, área ou duração de bônus. Ao mudar de classe, você mantém as receitas da classe anterior.",
+      "[Ajuste] Bônus de habilidades T4: novos equipamentos lendários e relíquias T4 podem vir com bônus para habilidades de dano da primeira ou segunda classe da mesma linha de evolução.",
+      "[Ajuste] Ritmo do PvP: reduzimos o ganho de EXP do meio para o fim da partida. Os monstros ficam mais fortes e rápidos com o tempo. Monstros enviados dão metade da EXP dos que surgem normalmente na mesma etapa.",
+      "[Melhoria] Carregamento e desempenho: a tela inicial e a seleção de personagens carregam recursos sob demanda para reduzir o download inicial. Otimizamos as colisões quando há muitos monstros.",
+      "[Correção] Celular: reposicionamos a janela de chat, as abas de canais e o botão de conversa para não cobrir os controles nem as configurações de chat.",
+      "[Correção] Mercenário: corrigimos a sequência de furtividade e a ativação de habilidades ao reaparecer. Os bônus de furtividade, Perícia Avançada com Katar e Envenenar Arma não se sobrescrevem mais."
+    ],
+    "ja": [
+      "[新規] 研究所の遠征：二次職の MVP 6体が2体ずつ3組で登場します。雑魚は防具とアクセサリー、MVP は武器を落とします。",
+      "[新規] 二次職・上位スキルの宝石：宝石商にルビーとシトリンのレシピが加わり、ダメージ・クールタイム・範囲・バフ時間を強化できます。転職後も前の職業のレシピは残ります。",
+      "[調整] T4 のスキル接辞：新しく手に入れた T4 のレジェンダリーとレリック装備に、その職業系の一次職・二次職スキルのダメージ強化が付くようになりました。",
+      "[調整] PVP のテンポ：中盤以降の経験値の伸びを緩やかにし、後半のモンスターは少しずつ強く速くなります。相手から送られたモンスターの経験値は、同じ時期の通常モンスターの半分です。",
+      "[改善] 読み込みと戦闘の性能：トップとキャラクター選択は必要な素材だけを読み込み、最初のダウンロードが減りました。大量のモンスターの衝突計算も速くなりました。",
+      "[修正] スマホ操作：チャット、チャンネルタブ、会話ボタンの位置を調整し、ほかのボタンやチャット設定を隠さないようにしました。",
+      "[修正] アサシンのスキル：クローキングのつなぎと、姿を現したときのスキル発動を直しました。クローキング、アドバンスドカタール研究、エンチャントポイズンの効果が互いに上書きされなくなりました。"
+    ]
+  },
+  "1.8.1": {
+    "en": [
+      "[New] Al De Baran Clock Tower (T4): a new solo expedition for Lv. 60–64 with the Clock, the Clock Tower Manager and the MVP Time Holder.",
+      "[New] Cards: 8 new cards.",
+      "[New] World boss contribution prize: when the server defeats Maya, players still in the hunt and among the top 5 by points for that event get an extra T4 Relic. It stacks with the participation and last hit prizes.",
+      "[Change] PVP monsters and chests: each transfer adds 10% HP and 5% attack to the monster's current values, and it keeps adding up when sent back again. A shared skill chest arrives every 10 seconds.",
+      "[Change] Doppelganger Card: its Gearscore was too low and is fixed. The effect is now 20%, and the attack speed bonus and Gearscore count only once.",
+      "[Change] Boss gear drops: fixed several drop problems, such as the Bone Helm dropping far too often from Doppelganger.",
+      "[Improvement] Blacksmith: the list stays in place when you select or refine gear, so it stutters less.",
+      "[Fix] Stem Worm Card: in a party, everyone's card bonuses now count. Their average decides the extra drop chance of shared EXP gems."
+    ],
+    "es": [
+      "[Nuevo] Torre del Reloj de Al De Baran (T4): nueva expedición en solitario de nv. 60–64 con Clock, Clock Tower Manager y el MVP Time Holder.",
+      "[Nuevo] Cartas: 8 cartas nuevas.",
+      "[Nuevo] Premio por contribución al jefe mundial: cuando el servidor derrota a Maya, quienes sigan en la cacería y estén entre los 5 primeros por puntos del evento reciben otra Reliquia T4. Se suma a los premios de participación y golpe final.",
+      "[Cambio] Monstruos y cofres en PVP: cada envío suma un 10% de HP y un 5% de ataque a los valores actuales, y se acumula si se devuelve. Cada 10 segundos llega un cofre de habilidad para todo el equipo.",
+      "[Cambio] Carta Doppelganger: se corrige su Gearscore, demasiado bajo. El efecto pasa al 20%, y la velocidad de ataque básico y el Gearscore cuentan una sola vez.",
+      "[Cambio] Botín de jefes: se corrigen varios problemas, como que Doppelganger soltara el Bone Helm con demasiada frecuencia.",
+      "[Mejora] Herrero: la lista se mantiene al elegir o refinar equipo y se traba menos.",
+      "[Arreglo] Carta Stem Worm: en grupo cuentan ahora las cartas de todos. Su media decide la probabilidad extra de gemas de EXP compartidas."
+    ],
+    "pt-BR": [
+      "[Novo] Torre do Relógio de Al De Baran (T4): entre na nova expedição solo de Nv. 60–64 e enfrente o Relógio Furioso, o Gerente da Torre e o MVP Guardião do Tempo.",
+      "[Novo] Cartas: adicionamos 8 cartas.",
+      "[Novo] Recompensa por contribuição: os 5 primeiros em pontos de caça do evento que ainda estiverem na luta quando o servidor derrotar Maya ganham uma relíquia T4 extra. O prêmio se acumula com os de participação e último golpe.",
+      "[Ajuste] Monstros e baús no PvP: cada envio aumenta o HP atual do monstro em 10% e o ataque em 5%. Os bônus se multiplicam a cada reenvio. A equipe recebe um baú de habilidades compartilhado a cada 10 segundos.",
+      "[Ajuste] Carta Doppelganger: corrigimos a pontuação de equipamento baixa demais. O efeito passou para 20%. O bônus de velocidade do ataque básico e o GS contam apenas uma vez.",
+      "[Ajuste] Equipamento dos chefes: corrigimos algumas chances de saque, como a frequência excessiva do Elmo de Osso na fase de Doppelganger.",
+      "[Melhoria] Ferreiro: a lista é mantida durante a seleção e o refino para reduzir travamentos.",
+      "[Correção] Carta Verme Sábio: em grupo, a chance de obter gemas de EXP compartilhadas extras usa a média dos bônus das cartas de todos os integrantes."
+    ],
+    "ja": [
+      "[新規] アルデバラン時計塔（T4）：Lv 60–64 の新しいソロ遠征です。クロック、時計塔管理者、MVP のタイムホルダーと戦います。",
+      "[新規] カード：8種を追加しました。",
+      "[新規] ワールドボスの貢献報酬：サーバー全体でマヤを倒したとき、討伐中でそのイベントのポイントが上位5人なら、T4 レリックを1つ追加でもらえます。参加報酬や最後の一撃の報酬とも重複します。",
+      "[調整] PVP の送り込みと宝箱：送るたびに現在値から HP が10%、攻撃が5%増え、送り返すとさらに重なります。10秒ごとにチーム共用のスキル宝箱が届きます。",
+      "[調整] ドッペルゲンガーカード：装備スコアが低すぎる問題を直しました。効果は20%になり、通常攻撃の速度ボーナスと装備スコアは1回だけ数えます。",
+      "[調整] ボスの装備ドロップ：ドッペルゲンガーのボーンヘルムが出すぎるなど、いくつかの問題を直しました。",
+      "[改善] 鍛冶屋：装備を選んだり精錬したりしても一覧がそのまま残り、動作が軽くなりました。",
+      "[修正] ステムワームカード：パーティでは全員のカード効果を数え、その平均で共有経験値宝石の追加ドロップ率を決めるようになりました。"
+    ]
+  },
+  "1.8.0": {
+    "en": [
+      "[New] World boss Maya: join solo or with a party from the Special Dungeon at the South Gate. The whole server shares her HP, and you earn personal hunt points.",
+      "[New] World boss participation prize: when the server defeats Maya, everyone still in the hunt gets a victory screen and a Maya egg, or a T4 item if they already own her.",
+      "[New] Last hit prize: one extra prize with a 10% chance of a card. If it is gear, it is always a T4 Relic.",
+      "[New] Maya Card: only from the world boss's last hit prize. It goes in a shield and gives a 10% chance to block a hit and strike back with magic for 10 times your ATK or MATK, whichever is higher.",
+      "[New] PVP with your own gear: 1v1 and 2v2 with your character's gear, stats, skills and pet. Killing monsters sends stronger ones to the other side.",
+      "[New] Quick matches and challenges: find an opponent automatically at the South Gate or tap a player for a 1v1. The leaders of two pairs can also arrange a 2v2.",
+      "[Improvement] Inventory and shops: up to 48 slots per page, so large collections stutter less. You can also open the Ore Merchant from the character screen to sell gear and cards.",
+      "[New] Fist weapons: new Taekwons start with Tiger Claws. Taekwons, Star Gladiators and Monks share fist weapons. Geffen now drops the T4 Dragon Claw and Wind Spirit fists."
+    ],
+    "es": [
+      "[Nuevo] Jefe mundial Maya: participa a solas o en grupo desde la Mazmorra Especial de la Puerta Sur. Todo el servidor comparte su HP y tú acumulas puntos de cacería.",
+      "[Nuevo] Premio de participación: cuando el servidor derrota a Maya, quien siga en la cacería recibe la pantalla de victoria y un huevo de Maya, o una pieza T4 si ya la tiene.",
+      "[Nuevo] Premio del golpe final: un premio extra con un 10% de probabilidad de carta. Si es equipo, siempre es una Reliquia T4.",
+      "[Nuevo] Carta Maya: solo sale del premio por golpe final. Va en el escudo y da un 10% de probabilidad de anular un golpe y contraatacar con magia por 10 veces tu ATK o MATK, el que sea mayor.",
+      "[Nuevo] PVP con tu equipo: 1v1 y 2v2 con el equipo, atributos, habilidades y mascota de tu personaje. Al matar monstruos envías otros reforzados al rival.",
+      "[Nuevo] Partidas rápidas y desafíos: busca rival automáticamente en la Puerta Sur o toca a un jugador para un 1v1. Los líderes de dos parejas también pueden acordar un 2v2.",
+      "[Mejora] Inventario y tiendas: hasta 48 espacios por página para evitar tirones con muchos objetos. Desde la selección de personaje puedes abrir el vendedor de minerales para vender equipo y cartas.",
+      "[Nuevo] Puños: los nuevos Taekwon empiezan con garras de tigre. Taekwon, Star Gladiator y Monk comparten puños. Geffen da ahora los puños T4 de garra de dragón y de espíritu del viento."
+    ],
+    "pt-BR": [
+      "[Novo] Chefe mundial Maya: entre em “Masmorra especial” no Portão Sul a sós ou em grupo. O HP da chefe é compartilhado por todo o servidor e cada jogador acumula seus próprios pontos de caça.",
+      "[Novo] Participação: quem ainda estiver na luta quando o servidor derrotar Maya recebe a vitória e o ovo de Maya. Quem já tiver a mascote recebe um equipamento T4.",
+      "[Novo] Último golpe: dá uma recompensa extra com 10% de chance de ser uma carta. Se for equipamento, será sempre uma relíquia T4.",
+      "[Novo] Carta Maya: exclusiva da recompensa do último golpe. No escudo, dá 10% de chance de anular o dano recebido e contra-atacar com magia de poder igual a 10 vezes o maior valor entre ATQ e ATQM.",
+      "[Novo] PvP com equipamento próprio: jogue 1×1 ou 2×2 com os equipamentos, atributos, habilidades e mascote do personagem atual. Cada monstro abatido envia um monstro fortalecido para o campo adversário.",
+      "[Novo] Partida rápida e desafios: no Portão Sul, procure uma partida automática ou toque em um jogador para desafiá-lo em 1×1. Líderes de duplas também podem propor um 2×2.",
+      "[Melhoria] Mochila e lojas: até 48 espaços por página para reduzir travamentos com muitos itens. Abra o mercador de minérios na seleção de personagens para vender equipamentos e cartas.",
+      "[Novo] Soqueiras: novos personagens de Taekwon começam com Garras de Tigre. Taekwons, Mestres Taekwon e Monges compartilham soqueiras. Em Geffen, você pode obter as soqueiras T4 Garra de Dragão e Espírito do Vento."
+    ],
+    "ja": [
+      "[新規] ワールドボスのマヤ：南門の「特殊ダンジョン」からソロでもパーティでも参加できます。HP はサーバー全体で共有し、個人の討伐ポイントがたまります。",
+      "[新規] ワールドボスの参加報酬：サーバー全体でマヤを倒すと、討伐中の人は勝利画面へ進み、マヤの卵をもらえます。すでに持っていれば T4 装備になります。",
+      "[新規] 最後の一撃の報酬：報酬を1つ追加でもらえ、10%の確率でカードが出ます。装備なら必ず T4 レリックです。",
+      "[新規] マヤカード：ワールドボスの最後の一撃の報酬だけで手に入り、盾に付けられます。攻撃を受けたとき10%の確率でダメージを無効にし、ATK と MATK の高い方の10倍で魔法反撃します。",
+      "[新規] 自分の装備で戦う PVP：1v1 と 2v2 に、キャラクターの装備・ステータス・スキル・ペットのまま参加できます。モンスターを倒すと、強化されたモンスターが相手側へ送られます。",
+      "[新規] クイック対戦と指名対戦：南門で自動マッチングするか、プレイヤーを押して 1v1 を申し込めます。2人組のリーダー同士なら 2v2 も申し込めます。",
+      "[改善] バッグと店：1ページ最大48枠になり、アイテムが多くても軽くなりました。キャラクター選択画面から鉱石商人を開き、装備やカードを売れます。",
+      "[新規] 拳の武器：新しいテコンキッドは虎爪の拳を装備して始まります。テコンキッド・拳聖・モンクは拳を共用でき、ゲフェンでは T4 の竜爪の拳と風霊の拳が落ちます。"
+    ]
+  },
+  "1.7.0": {
+    "en": [
+      "[New] Geffen Dungeon 2F (T4): opens after you defeat the Dark Lord and reach GS 490. Face the Nightmare Lord, the Mighty Deviruchi and the MVP Doppelganger. T4 bosses burst with power and go berserk at half HP.",
+      "[New] Monster cards: many new cards with their own effects in the Orc Village, Labyrinth Forest, Glast Heim and Geffen Dungeon.",
+      "[New] Party expeditions: Glast Heim and Geffen Dungeon 2F accept regular and quick parties. The Glast Heim rescue and the advanced class change remain solo.",
+      "[New] Save codes and history: copy or paste a full save code on the character screen to move your progress. You can back up manually, preview and restore the last three local copies. Your current progress is also backed up before an import.",
+      "[New] Boss loot preview: the expedition screen shows the gear and cards each boss may drop.",
+      "[Change] Battle speed: regular stages, including T3 and T4, can run at 1×, 2× or 3×. Quick parties always use Normal difficulty and 3×.",
+      "[Improvement] Kafra loadouts: each character can save and load five local loadouts for free, even as an offline guest.",
+      "[Change] Card Gearscore: triggered skills, crowd control and other special effects now count, and recovery effects are scored differently.",
+      "[Change] Ghoul Card: HP recovery per second reduced from 10 to 5.",
+      "[Change] Lantern Festival: recommended level is now 30 or higher, and the required Gearscore is 300.",
+      "[Fix] Equipping from the inventory: accessories and dual-wielded weapons now go to the slot you choose."
+    ],
+    "es": [
+      "[Nuevo] Mazmorra de Geffen 2F (T4): se abre tras derrotar a Dark Lord y alcanzar 490 GS. Enfréntate a Nightmare Lord, Mighty Deviruchi y el MVP Doppelganger. Los jefes T4 estallan y se enfurecen a mitad de HP.",
+      "[Nuevo] Cartas de monstruos: muchas cartas nuevas con efectos propios en la Aldea Orca, el Bosque Laberinto, Glast Heim y la Mazmorra de Geffen.",
+      "[Nuevo] Expediciones en grupo: Glast Heim y la Mazmorra de Geffen 2F admiten grupos normales y rápidos. El rescate de Glast Heim y el cambio a clase avanzada siguen siendo en solitario.",
+      "[Nuevo] Códigos e historial de guardado: copia o pega el código completo en la selección de personaje para trasladar tu progreso. Puedes hacer copias manuales y ver o restaurar las tres últimas. Antes de importar también se guarda tu progreso actual.",
+      "[Nuevo] Vista previa del botín: la pantalla de expediciones muestra el equipo y las cartas que puede soltar cada jefe.",
+      "[Cambio] Velocidad de combate: los mapas normales, incluidos T3 y T4, admiten ×1, ×2 o ×3. Los grupos rápidos usan siempre dificultad normal y ×3.",
+      "[Mejora] Conjuntos de Kafra: cada personaje puede guardar y cargar gratis cinco conjuntos locales, incluso como invitado sin conexión.",
+      "[Cambio] Gearscore de cartas: ahora cuentan las habilidades activadas, el control y otros efectos especiales, y cambia el valor de la recuperación.",
+      "[Cambio] Carta Ghoul: la recuperación de HP por segundo baja de 10 a 5.",
+      "[Cambio] Festival de los Faroles: el nivel recomendado pasa a 30 o más y el Gearscore necesario a 300.",
+      "[Arreglo] Equipar desde el inventario: los accesorios y las armas dobles van ahora a la ranura correcta."
+    ],
+    "pt-BR": [
+      "[Novo] Masmorra de Geffen 2F (T4): derrote o Senhor das Trevas e alcance 490 de GS. Enfrente o Senhor dos Pesadelos, o Deviruchi Poderoso e o MVP Doppelganger. Chefes T4 entram em fúria ao perder metade do HP.",
+      "[Novo] Cartas de monstros: novas cartas e efeitos exclusivos na Vila dos Orcs, Floresta do Labirinto, Glast Heim e Masmorra de Geffen.",
+      "[Novo] Expedições em grupo: Glast Heim e o Masmorra de Geffen 2F aceitam grupos comuns e rápidos. O resgate em Glast Heim e a mudança para a segunda classe avançada continuam individuais.",
+      "[Novo] Código e histórico de salvamento: copie ou cole o código completo na seleção de personagens para transferir o progresso. Faça cópias manuais, confira e restaure as 3 últimas cópias locais. Antes de importar, o jogo salva uma cópia do progresso atual.",
+      "[Novo] Prévia de saque: veja os possíveis equipamentos e cartas de cada chefe na seleção de fases da expedição.",
+      "[Ajuste] Velocidade: nas fases comuns, inclusive T3 e T4, escolha 1×, 2× ou 3×. Grupos rápidos usam dificuldade normal e velocidade 3×.",
+      "[Melhoria] Kafra: salve e carregue até 5 configurações locais gratuitas por personagem, inclusive como visitante sem conexão.",
+      "[Ajuste] GS das cartas: a pontuação agora considera habilidades ativadas, controle de inimigos e outros efeitos especiais. Também ajustamos o valor da recuperação de HP.",
+      "[Ajuste] Carta Carniçal: a recuperação de HP por segundo caiu de 10 para 5.",
+      "[Ajuste] Festival das Lanternas: nível recomendado de 30 ou mais e requisito de 300 de GS.",
+      "[Correção] Troca de equipamento: corrigimos a escolha de espaço para acessórios e armas duplas na mochila."
+    ],
+    "ja": [
+      "[新規] ゲフェンダンジョン 2F（T4）：ダークロードを倒し、GS 490 に到達すると開きます。ナイトメアロード、マイティデビルチ、MVP のドッペルゲンガーと戦います。T4 のボスは HP が半分になると狂暴化します。",
+      "[新規] モンスターカード：オーク村、迷いの森、グラストヘイム、ゲフェンダンジョンに、専用効果を持つカードを多数追加しました。",
+      "[新規] パーティ遠征：グラストヘイムとゲフェンダンジョン 2F に、通常パーティとクイックパーティで行けます。グラストヘイムの救出と上位二次職への転職はソロのままです。",
+      "[新規] セーブコードと履歴：キャラクター選択画面で完全なセーブコードをコピー・貼り付けし、進行を移せます。手動バックアップと、直近3件のローカル履歴の確認・復元もできます。読み込む前に現在の進行も保存されます。",
+      "[新規] ボスのドロップ確認：遠征のステージ選択画面で、各ボスが落とす装備とカードを見られます。",
+      "[調整] 戦闘速度：T3・T4 を含む通常ステージで1倍・2倍・3倍を選べます。クイックパーティは難易度ノーマル、3倍速で固定です。",
+      "[改善] カプラの装備セット：キャラクターごとに5組のローカルセットを無料で保存・読み込みできます。オフラインのゲストでも使えます。",
+      "[調整] カードの装備スコア：発動スキル・行動妨害・その他の特殊効果も評価に入り、回復効果の点数も見直しました。",
+      "[調整] グールカード：毎秒の HP 回復量を 10 から 5 に下げました。",
+      "[調整] 灯籠祭り：推奨レベルを Lv 30 以上、必要な装備スコアを 300 に変えました。",
+      "[修正] バッグからの装備：アクセサリーと二刀流の武器が、間違った枠に入らないようにしました。"
+    ]
+  },
+  "1.6.0": {
+    "en": [
+      "[New] Advanced classes: change to an advanced class after the Glast Heim story. The Job Lv. cap rises to 100 and you can choose two specializations.",
+      "[New] Advanced skills and talents: each advanced path has six skills, two for each of its three specializations.",
+      "[New] Dark Lord Card: goes in shoes. Taking damage has a 10% chance to cast Meteor Storm Lv. 5, whose meteors may stun regular monsters.",
+      "[Change] Advanced class growth: base HP rises by 25% after VIT, and ATK/MATK from stats rises by 15%."
+    ],
+    "es": [
+      "[Nuevo] Clases avanzadas: cambia a una clase avanzada tras la historia de Glast Heim. El límite de Job Lv sube a 100 y puedes elegir dos especializaciones.",
+      "[Nuevo] Habilidades y talentos avanzados: cada ruta avanzada tiene seis habilidades, dos por cada una de sus tres especializaciones.",
+      "[Nuevo] Carta Dark Lord: va en el calzado. Al recibir daño hay un 10% de probabilidad de lanzar Meteor Storm nv. 5, cuyos meteoros pueden aturdir a monstruos normales.",
+      "[Cambio] Crecimiento de clases avanzadas: el HP base sube un 25% después de VIT, y el ATK/MATK de los atributos, un 15%."
+    ],
+    "pt-BR": [
+      "[Novo] Segunda classe avançada: conclua a história de Glast Heim para avançar. O nível de classe máximo sobe para 100 e você pode escolher duas especializações.",
+      "[Novo] Habilidades e talentos avançados: cada caminho avançado oferece 6 habilidades, 2 para cada uma das 3 especializações.",
+      "[Novo] Carta Senhor das Trevas: nos calçados, dá 10% de chance de lançar Chuva de Meteoros Nv. 5 ao sofrer dano. Meteoros que acertam monstros comuns podem atordoá-los.",
+      "[Ajuste] Classes avançadas: o HP base aumenta 25% após o cálculo da VIT. O ATQ e o ATQM obtidos dos atributos aumentam 15%."
+    ],
+    "ja": [
+      "[新規] 上位二次職：グラストヘイムの物語を終えると転職できます。Job Lv 上限は100になり、専門を2つ選べます。",
+      "[新規] 上位スキルと天賦：各上位職には6つのスキルがあり、3つの専門に2つずつ分かれています。",
+      "[新規] ダークロードカード：靴に付けられます。ダメージを受けると10%の確率でメテオストーム Lv 5 が発動し、当たった隕石は通常モンスターをスタンさせることがあります。",
+      "[調整] 上位職の成長：基本 HP は VIT 計算後に25%、ステータスによる ATK／MATK は15%上がります。"
+    ]
+  },
+  "1.5.3": {
+    "en": [
+      "[Improvement] Headgear filter: filter headgear in the inventory by upper, middle, lower and tier.",
+      "[Improvement] Equip directly: equip an item from its details in the inventory, and choose whether to move the cards over."
+    ],
+    "es": [
+      "[Mejora] Filtro de cabeza: filtra los tocados del inventario por superior, medio, inferior y tier.",
+      "[Mejora] Equipar directamente: equipa un objeto desde sus detalles en el inventario y elige si quieres pasar las cartas."
+    ],
+    "pt-BR": [
+      "[Melhoria] Filtro de cabeça: filtre os equipamentos da mochila por parte superior, meio, parte inferior e categoria.",
+      "[Melhoria] Equipar pela mochila: use os detalhes do item para equipá-lo diretamente e escolha se quer transferir as cartas na troca."
+    ],
+    "ja": [
+      "[改善] 頭装備の絞り込み：バッグの頭装備を、上段・中段・下段とティアで絞り込めます。",
+      "[改善] 直接装備：バッグのアイテム詳細からそのまま装備でき、カードを移すかどうかも選べます。"
+    ]
+  },
+  "1.5.2": {
+    "en": [
+      "[New] Ninja and Gunslinger awakening: awaken in the Prontera City ending for better HP and attack growth, one more skill slot and a Job Lv. cap of 100.",
+      "[New] Ninja clone: learn it in the stealth talent tree to leave a clone that draws monsters. Improve it with the longer and faster clone talents. It replaces the old Illusion talent.",
+      "[New] View gear at the South Gate: tap a player's name to see their gear, stats and talents."
+    ],
+    "es": [
+      "[Nuevo] Despertar de Ninja y Gunslinger: despierta en el final de la Ciudad de Prontera para ganar más HP y ataque, una habilidad más y un límite de Job Lv de 100.",
+      "[Nuevo] Clon del Ninja: apréndelo en el árbol de sigilo para dejar un clon que atrae a los monstruos. Mejóralo con los talentos de clon duradero y clon rápido. Sustituye al antiguo talento Ilusión.",
+      "[Nuevo] Ver equipo en la Puerta Sur: toca el nombre de un jugador para ver su equipo, atributos y talentos."
+    ],
+    "pt-BR": [
+      "[Novo] Despertar de Ninjas e Justiceiros: ao fim da história do Castelo de Prontera, o despertar melhora o crescimento de HP e ataque, acrescenta um espaço de habilidade e eleva o nível de classe máximo para 100.",
+      "[Novo] Clone do Ninja: aprenda a habilidade na árvore de furtividade para deixar um clone que atrai monstros. Melhore-o com os talentos de duração e rapidez. O clone substitui o antigo talento Ilusão.",
+      "[Novo] Inspeção: toque no nome de um jogador no Portão Sul para ver seus equipamentos, estado e talentos."
+    ],
+    "ja": [
+      "[新規] 忍者とガンスリンガーの覚醒：プロンテラの結末で覚醒し、HP と攻撃の成長が上がり、スキル枠が1つ増え、Job Lv 上限が100になります。",
+      "[新規] 忍者の分身の術：隠密の天賦ツリーで習得すると、分身を残してモンスターを引きつけます。持続分身と迅速分身で強化できます。以前の「幻影」の天賦と入れ替わりました。",
+      "[新規] 南門で装備を見る：プレイヤーの名前を押すと、装備・ステータス・天賦を確認できます。"
+    ]
+  },
+  "1.5.1": {
+    "en": [
+      "[New] Labyrinth Forest: now open, solo or with a party.",
+      "[New] Revive upgrade: the Chronicler of Deeds sells a revive upgrade. After dying in a solo run, you can spend Kafra Points to revive once.",
+      "[Change] Stronger bosses: Orc Hero uses Spiral Pierce and Iron Body more often, and Spiral Pierce hits harder. Baphomet charges farther and wider and leaves a dark trail, and the Baphomet Jr. he summons are 3 times as strong."
+    ],
+    "es": [
+      "[Nuevo] Bosque Laberinto: ya está abierto, a solas o en grupo.",
+      "[Nuevo] Mejora de resurrección: el Cronista de hazañas ofrece una mejora para revivir una vez con Puntos Kafra al morir en solitario.",
+      "[Cambio] Jefes más fuertes: Orc Hero usa más Estocada espiral y Cuerpo de hierro, y Estocada espiral hace más daño. Baphomet embiste más lejos y más ancho y deja un rastro oscuro, y los Baphomet Jr. que invoca son 3 veces más fuertes."
+    ],
+    "pt-BR": [
+      "[Novo] Floresta do Labirinto: disponível a sós ou em grupo.",
+      "[Novo] Ressurreição: o registrador de feitos oferece uma melhoria que permite gastar pontos Kafra para reviver uma vez após morrer em uma partida solo.",
+      "[Ajuste] Chefes fortalecidos: o Orc Herói usa Perfurar em Espiral e Corpo Fechado com mais frequência e causa mais dano com a espiral. A investida de Bafomé é mais longa e larga, deixa um rastro sombrio e invoca filhotes 3 vezes mais fortes."
+    ],
+    "ja": [
+      "[新規] 迷いの森：正式に開きました。ソロでもパーティでも挑戦できます。",
+      "[新規] 復活の強化：偉業の記録者に「復活」が加わりました。ソロで倒れた後、カプラポイントを使って1回復活できます。",
+      "[調整] ボスの強化：オークヒーローはスパイラルピアースと鉄の体をより多く使い、スパイラルピアースのダメージも上がりました。バフォメットの突進は遠く広くなって闇の跡を残し、呼び出すバフォメットJr.の強さは3倍です。"
+    ]
+  },
+  "1.5.0": {
+    "en": [
+      "[New] Orc Village: now open, solo or with a party."
+    ],
+    "es": [
+      "[Nuevo] Aldea Orca: ya está abierta, a solas o en grupo."
+    ],
+    "pt-BR": [
+      "[Novo] Vila dos Orcs: disponível a sós ou em grupo."
+    ],
+    "ja": [
+      "[新規] オーク村：正式に開きました。ソロでもパーティでも挑戦できます。"
+    ]
+  },
+  "1.4.1": {
+    "en": [
+      "[New] Party Pyramid: the Morroc Pyramid now accepts parties.",
+      "[Fix] Pyramid EXP: high-level characters no longer get too little EXP there.",
+      "[New] Loot details: tap an item on the results screen to see its details.",
+      "[New] Librarian's wiki: a new “Collection” category lists gear sold only in the Collection Shop and the classes that can wear it.",
+      "[Improvement] Battle toolbar: the automatic switches can be folded away."
+    ],
+    "es": [
+      "[Nuevo] Pirámide en grupo: la Pirámide de Morroc ya admite grupos.",
+      "[Arreglo] EXP de la Pirámide: los personajes de nivel alto ya no reciben demasiado poca EXP.",
+      "[Nuevo] Detalles del botín: toca un objeto en los resultados para ver su información.",
+      "[Nuevo] Wiki del bibliotecario: la nueva categoría «Colección» muestra el equipo exclusivo de la tienda de colección y las clases que pueden usarlo.",
+      "[Mejora] Barra de combate: los interruptores automáticos se pueden plegar."
+    ],
+    "pt-BR": [
+      "[Novo] Pirâmide em grupo: a Pirâmide de Morroc agora aceita grupos.",
+      "[Correção] EXP da pirâmide: corrigimos a EXP baixa demais para personagens de nível alto.",
+      "[Novo] Detalhes do saque: toque nos itens na tela de resultados para ver os detalhes.",
+      "[Novo] Wiki do bibliotecário: a categoria “Coleção” mostra os equipamentos exclusivos da loja de coleção e as classes que podem usá-los.",
+      "[Melhoria] Barra de batalha: agora é possível recolher os controles de automação."
+    ],
+    "ja": [
+      "[新規] ピラミッドのパーティ：モロクのピラミッドにパーティで行けるようになりました。",
+      "[修正] ピラミッドの経験値：高レベルのキャラクターがもらえる経験値が少なすぎる問題を直しました。",
+      "[新規] ドロップの詳細：結果画面でアイテムを押すと詳しい情報を見られます。",
+      "[新規] 司書の百科：新しい分類「コレクション」に、コレクションショップだけで手に入る装備と、装備できる職業をまとめました。",
+      "[改善] 戦闘ツールバー：自動機能のスイッチを折りたためます。"
+    ]
+  },
+  "1.4.0": {
+    "en": [
+      "If you play on your own fork: open your GitHub project and press “Sync fork” → “Update branch” to get this update.",
+      "[Fix] Tier 3 gear: loot in tier 3 stages no longer always becomes an Artifact.",
+      "[New] Quick party: pick a map in Fountain Plaza or at the South Gate to be matched automatically. Three players depart at once, and two depart after 30 seconds. Difficulty is Normal and speed 1×.",
+      "[Improvement] Uninterrupted party battles: the fight goes on while you choose skills, chest cards or deities. Loot appears at the top right, so nobody has to wait.",
+      "[New] South Gate NPCs: the Blacksmith, Jeweler, Stylist, Kafra and other services moved to the South Gate. The Lantern Festival and special dungeons can also start there.",
+      "[Improvement] Parties: the leader can choose 1×, 2× or 3× speed. The party stays together after returning to the South Gate and can get ready again. After a disconnect, a switch to the background or a refresh, you can return to the same battle.",
+      "[New] Party Lantern Festival: the Evil Snake Lord always appears for parties. You don't need to light incense, and none is used.",
+      "[New] Auto deity: a new “Choose deity” switch on the battle toolbar puts the deity on your most upgraded skill at Lv. 20.",
+      "[Change] Difficulty and drops: monsters on Normal have 70% of their HP and damage. Regular monsters drop gear twice as often. They no longer drop Common gear on Normal, and drop half as much on Easy.",
+      "[Change] Tier 3 gear quality: on Normal, mini-bosses drop at least Rare and MVPs at least Epic. With one or more challenges on, Artifacts can drop.",
+      "[Change] Skill balance: most first- and second-job skills deal more damage. Knights, Crusaders, Star Gladiators and Ninjas are stronger. Taekwon kicks now use melee attack.",
+      "[New] Fists and katars: Monk fists and Assassin katars now drop from monsters.",
+      "[Change] Lantern Festival: recommended level is now 40 or higher, and it requires GS 500.",
+      "[New] Upcoming stages: the Orc Village and Labyrinth Forest are shown as “Coming soon” on the stage screen."
+    ],
+    "es": [
+      "Si juegas en tu propio fork: abre tu proyecto en GitHub y pulsa «Sync fork» → «Update branch» para recibir esta actualización.",
+      "[Arreglo] Equipo de tier 3: el botín de esos mapas ya no sale siempre como artefacto.",
+      "[Nuevo] Grupo rápido: elige un mapa en la Plaza de la Fuente o la Puerta Sur y se buscará grupo. Con tres jugadores se sale al momento y con dos, tras 30 segundos. Dificultad normal y velocidad ×1.",
+      "[Mejora] Combate en grupo sin pausas: la pelea sigue mientras eliges habilidades, cartas de cofre o deidades. El botín aparece arriba a la derecha y nadie tiene que esperar.",
+      "[Nuevo] NPC de la Puerta Sur: el herrero, el joyero, el estilista, la Kafra y otros servicios se mudan allí. También puedes empezar el Festival de los Faroles y las mazmorras especiales.",
+      "[Mejora] Grupos: el líder puede elegir ×1, ×2 o ×3. El grupo sigue unido al volver a la Puerta Sur y puede prepararse otra vez. Tras una desconexión, pasar a segundo plano o recargar, puedes volver al mismo combate.",
+      "[Nuevo] Festival de los Faroles en grupo: Evil Snake Lord aparece siempre. No hace falta encender incienso ni se gasta.",
+      "[Nuevo] Deidad automática: el nuevo interruptor «Elegir deidad» de la barra de combate la asigna al nv. 20 a tu habilidad más mejorada.",
+      "[Cambio] Dificultad y botín: en normal, los monstruos tienen el 70% de HP y daño. Los monstruos comunes sueltan el doble de equipo. En normal ya no dan calidad común y en fácil dan la mitad.",
+      "[Cambio] Calidad del equipo de tier 3: en normal, los minijefes dan al menos raro y los MVP al menos épico. Con un desafío o más pueden caer artefactos.",
+      "[Cambio] Equilibrio: la mayoría de habilidades de primera y segunda clase hacen más daño. Mejoran Knight, Crusader, Star Gladiator y Ninja. Las patadas de Taekwon usan ahora el ataque cuerpo a cuerpo.",
+      "[Nuevo] Puños y katares: los puños de Monk y los katares de Assassin caen ahora de los monstruos.",
+      "[Cambio] Festival de los Faroles: el nivel recomendado pasa a 40 o más y requiere 500 GS.",
+      "[Nuevo] Próximos mapas: la Aldea Orca y el Bosque Laberinto aparecen como «Próximamente» en la selección."
+    ],
+    "pt-BR": [
+      "Quem usa um fork deve abrir seu projeto no GitHub e escolher “Sync fork” → “Update branch” para receber a atualização.",
+      "[Correção] Equipamentos T3: corrigimos um problema que fazia todos os equipamentos das fases T3 saírem como artefatos.",
+      "[Novo] Grupo rápido: escolha um mapa na Praça da Fonte ou no Portão Sul. A partida começa assim que houver 3 jogadores ou após 30 segundos com 2. A dificuldade é normal e a velocidade é 1×.",
+      "[Melhoria] Batalha contínua em grupo: a luta continua durante a escolha de habilidades, cartas de baús e divindades. O saque aparece no canto superior direito sem fazer os aliados esperarem.",
+      "[Novo] NPCs do Portão Sul: o ferreiro, o joalheiro, o estilista, a Kafra e outros serviços mudaram para lá. Você também pode iniciar o Festival das Lanternas e masmorras especiais no Portão Sul.",
+      "[Melhoria] Grupos: o líder pode escolher 1×, 2× ou 3×. Ao voltar ao Portão Sul, o grupo permanece reunido. É possível voltar à batalha após uma desconexão, troca de aba ou atualização da página.",
+      "[Novo] Festival das Lanternas em grupo: o Rei Serpente sempre aparece. Não é preciso acender incenso e nenhum será consumido.",
+      "[Novo] Divindade automática: ative “Escolher divindade” na barra de batalha para aplicá-la no Nv. 20 à habilidade que mais recebeu melhorias.",
+      "[Ajuste] Dificuldade e saque: no modo normal, o HP e o dano dos monstros caíram para 70%. Monstros comuns têm o dobro da chance de deixar equipamentos. A qualidade comum não aparece mais no modo normal e tem metade da chance no fácil.",
+      "[Ajuste] Qualidade T3: na dificuldade normal, minichefes deixam no mínimo itens raros e MVPs deixam no mínimo itens épicos. Ative pelo menos 1 desafio para ter chance de obter artefatos.",
+      "[Ajuste] Equilíbrio: aumentamos o dano da maioria das habilidades da primeira e segunda classes e fortalecemos Cavaleiros, Templários, Mestres Taekwon e Ninjas. Os chutes de Taekwon usam o ataque corpo a corpo.",
+      "[Novo] Soqueiras e katares: monstros agora deixam soqueiras para Monges e katares para Mercenários.",
+      "[Ajuste] Festival das Lanternas: nível recomendado de 40 ou mais e requisito de 500 de GS.",
+      "[Novo] Próximas fases: a Vila dos Orcs e a Floresta do Labirinto aparecem como “Em breve” na seleção."
+    ],
+    "ja": [
+      "自分の fork で遊んでいる場合：GitHub の自分のプロジェクトで「Sync fork」→「Update branch」を押すと、この更新を取り込めます。",
+      "[修正] ティア3の装備：ティア3ステージのドロップがすべてアーティファクトになる問題を直しました。",
+      "[新規] クイックパーティ：噴水広場か南門でマップを選ぶと自動でマッチングします。3人そろうとすぐ、2人なら30秒後に出発します。難易度はノーマル、速度は1倍で固定です。",
+      "[改善] 止まらないパーティ戦闘：スキル・宝箱カード・神格を選ぶ間も戦闘が続きます。ドロップは右上に表示され、味方を待たせません。",
+      "[新規] 南門の NPC：鍛冶屋・宝石商・スタイリスト・カプラなどが南門に移りました。灯籠祭りと特殊ダンジョンにも南門から出発できます。",
+      "[改善] パーティ：リーダーは1倍・2倍・3倍速を選べます。南門に戻っても解散せず、そのまま次の準備ができます。切断、バックグラウンド、再読み込みの後も元の戦闘に戻れます。",
+      "[新規] 灯籠祭りのパーティ：パーティではエビルスネークロードが必ず現れます。お香を焚く必要はなく、消費もしません。",
+      "[新規] 神格の自動選択：戦闘ツールバーに「神格を選ぶ」スイッチが加わり、Lv 20 で最も強化したスキルに自動で付けます。",
+      "[調整] 難易度とドロップ：ノーマルのモンスターの HP とダメージを70%に下げました。雑魚の装備ドロップ率は2倍です。ノーマルの雑魚はコモンを落とさなくなり、イージーではコモンが半分になります。",
+      "[調整] ティア3の装備品質：ノーマルの中ボスはレア以上、MVP はエピック以上を落とします。チャレンジを1つ以上選ぶと、アーティファクトも出ます。",
+      "[調整] スキル調整：一次職・二次職の多くのスキルのダメージを上げ、ナイト・クルセイダー・拳聖・忍者を強化しました。テコンの蹴りは近接攻撃力で計算します。",
+      "[新規] 拳とカタール：モンクの拳とアサシンのカタールをモンスターが落とすようになりました。",
+      "[調整] 灯籠祭り：推奨レベルを Lv 40 以上に変え、装備スコア 500 が必要になりました。",
+      "[新規] ステージ予告：オーク村と迷いの森を、ステージ選択画面に「近日公開」として表示しました。"
+    ]
+  },
+  "1.3.0": {
+    "en": [
+      "If you play on your own fork: open your GitHub project and press “Sync fork” → “Update branch” to get this update.",
+      "[New] Three-player expeditions: tap another player at the South Gate to invite them. The leader picks the map and difficulty. Everyone gets their own gear, cards and pet eggs, and South Gate chat works during battle.",
+      "[New] Expedition captain and special dungeons: the captain at the South Gate offers solo expeditions or parties. The Ms008 NPC is now “Special Dungeon”, with a two-column menu for rules, prizes and bosses.",
+      "[New] Hunter's falcon: once you learn Blitz Beat, a falcon sits on your shoulder and dives at the target when you use a falcon skill.",
+      "[New] Party healing: Heal and Sanctuary also heal nearby allies. Potion Pitcher goes first to the member with the least HP.",
+      "[Improvement] Party window: a small classic party window at the bottom right of the South Gate can be minimized. Invite links and room codes are under “Other ways to join”.",
+      "[Change] Job EXP caps: each stage now counts your first- and second-job levels together.",
+      "[Fix] Mounts: Knights and Crusaders with the mount talent now ride their Peco Peco.",
+      "[Fix] Ms008 prize: in the single-player version, clearing it gives the Baphomet Card directly, once per save. It is kept when you export or import the save."
+    ],
+    "es": [
+      "Si juegas en tu propio fork: abre tu proyecto en GitHub y pulsa «Sync fork» → «Update branch» para recibir esta actualización.",
+      "[Nuevo] Expediciones de tres: toca a otro jugador en la Puerta Sur para invitarlo. El líder elige mapa y dificultad. Cada uno recibe su propio equipo, cartas y huevos, y el chat de la Puerta Sur funciona en combate.",
+      "[Nuevo] Capitán de expedición y mazmorras especiales: el capitán de la Puerta Sur ofrece expediciones a solas o en grupo. El NPC Ms008 pasa a ser «Mazmorra Especial», con un menú de dos columnas para reglas, premios y jefes.",
+      "[Nuevo] Halcón del Hunter: al aprender Blitz Beat, el halcón se posa en tu hombro y se lanza en picado sobre el objetivo al usar sus habilidades.",
+      "[Nuevo] Curación en grupo: Heal y Sanctuary también curan a los aliados cercanos. Potion Pitcher prioriza a quien tiene menos HP.",
+      "[Mejora] Ventana de grupo: abajo a la derecha de la Puerta Sur hay una pequeña ventana clásica que se puede minimizar. Los enlaces y códigos de sala están en «Otras formas de unirse».",
+      "[Cambio] Límites de Job EXP: cada mapa suma ahora los niveles de primera y segunda clase.",
+      "[Arreglo] Monturas: los Knight y Crusader con el talento de montura ya montan en su Peco Peco.",
+      "[Arreglo] Premio de Ms008: en la versión para un jugador, superarlo da directamente la carta Baphomet, una vez por partida guardada. Se conserva al exportar e importar."
+    ],
+    "pt-BR": [
+      "Quem usa um fork deve abrir seu projeto no GitHub e escolher “Sync fork” → “Update branch” para receber a atualização.",
+      "[Novo] Expedições em trio: toque em jogadores no Portão Sul para convidá-los. O líder escolhe mapa e dificuldade. Cada pessoa recebe seus próprios equipamentos, cartas e ovos. O chat do Portão Sul funciona durante a batalha.",
+      "[Novo] Capitão e masmorras especiais: procure o capitão no Portão Sul para partir a sós ou em grupo. Ms008 agora aparece como “Masmorra especial”, com regras, prêmios e chefes em duas colunas.",
+      "[Novo] Falcão do Caçador: ao aprender Ataque Aéreo, o falcão pousa no ombro e mergulha sobre o alvo quando você usa uma habilidade de falcão.",
+      "[Novo] Cura em grupo: Cura e Santuário também curam aliados próximos. Arremessar Poção prioriza o integrante com menos HP.",
+      "[Melhoria] Janela do grupo: uma janela clássica dobrável aparece no canto inferior direito do Portão Sul. O link de convite e o número da sala ficam em “Outras formas de entrar”.",
+      "[Ajuste] Limite de EXP de classe: cada fase considera a soma dos níveis da primeira e segunda classes.",
+      "[Correção] Montarias: Cavaleiros e Templários agora montam no Peco Peco ao aprender o talento de montaria.",
+      "[Correção] Desafio de Ms008: na versão independente, a vitória concede a Carta Bafomé uma vez por arquivo de progresso. A recompensa acompanha as exportações e importações."
+    ],
+    "ja": [
+      "自分の fork で遊んでいる場合：GitHub の自分のプロジェクトで「Sync fork」→「Update branch」を押すと、この更新を取り込めます。",
+      "[新規] 3人パーティの遠征：南門でほかのプレイヤーを押して招待し、リーダーがマップと難易度を選びます。装備・カード・ペットの卵は1人ずつ落ち、戦闘中も南門チャットを使えます。",
+      "[新規] 遠征隊長と特殊ダンジョン：南門の遠征隊長からソロ遠征かパーティを選べます。Ms008 の NPC は「特殊ダンジョン」になり、2列のメニューでルール・報酬・ボスを確認できます。",
+      "[新規] ハンターの鷹：ブリッツビートを覚えると鷹が肩にとまり、鷹のスキルを使うと目標へ急降下して攻撃します。",
+      "[新規] パーティの回復：ヒールとサンクチュアリが近くの味方も回復します。ポーションピッチャーは HP が最も低い人を優先します。",
+      "[改善] パーティ画面：南門の右下に、小さくたためるクラシックなパーティ画面を追加しました。招待リンクとルーム番号は「その他の参加方法」にあります。",
+      "[調整] Job 経験値の上限：各ステージで一次職と二次職の合計レベルを使うようになりました。",
+      "[修正] 騎乗：騎乗の天賦を取ったナイトとクルセイダーが、正しくペコペコに乗るようになりました。",
+      "[修正] Ms008 の報酬：1人用版ではクリアするとバフォメットカードを直接もらえます。セーブごとに1回だけで、書き出しや読み込みでも引き継がれます。"
+    ]
+  },
+  "1.2.0": {
+    "en": [
+      "[New] Morroc Pyramid: a new map and monsters, with the boss Osiris and special moves for enhanced bosses.",
+      "[New] Player chat rooms: open a public or password room at the South Gate and chat with the players inside.",
+      "[New] Battle shortcuts: quickly switch compact loot, auto-pick, auto-chest and 1×, 2× or 3× speed.",
+      "[Improvement] Pyramid battles and resuming: better chasing around walls, collisions and attack warnings. Resuming keeps your character, the boss's state and the remaining pickup time.",
+      "[Change] Job EXP: the caps in the Pyramid and other late stages are higher, so second-job characters level faster.",
+      "[Change] Skill balance: Taekwon kicks and some second-job damage skills are stronger.",
+      "[Fix] Drops at higher speed: 2× and 3× no longer reduce the drop rates of gear, cards and pet eggs.",
+      "[Improvement] Loading: Pyramid assets are smaller, with the same graphics and sound."
+    ],
+    "es": [
+      "[Nuevo] Pirámide de Morroc: mapa y monstruos nuevos, con el jefe Osiris y ataques especiales para los jefes reforzados.",
+      "[Nuevo] Salas de chat: abre en la Puerta Sur una sala pública o con contraseña y habla con quienes estén dentro.",
+      "[Nuevo] Accesos rápidos en combate: cambia al momento el botín simplificado, la elección automática, los cofres automáticos y la velocidad ×1, ×2 o ×3.",
+      "[Mejora] Combate y reanudación en la Pirámide: mejoran la persecución alrededor de muros, las colisiones y los avisos de ataque. Al reanudar se conservan el personaje, el estado del jefe y el tiempo para recoger.",
+      "[Cambio] Job EXP: suben los límites en la Pirámide y otros mapas avanzados para que la segunda clase suba más rápido.",
+      "[Cambio] Equilibrio: mejoran las patadas de Taekwon y algunas habilidades de daño de segunda clase.",
+      "[Arreglo] Botín a más velocidad: ×2 y ×3 ya no reducen la probabilidad de equipo, cartas y huevos.",
+      "[Mejora] Carga: los recursos de la Pirámide ocupan menos, con los mismos gráficos y sonido."
+    ],
+    "pt-BR": [
+      "[Novo] Pirâmide de Morroc: novo mapa e monstros, com o chefe Osíris e golpes especiais para chefes fortalecidos.",
+      "[Novo] Salas de chat: crie salas públicas ou com senha no Portão Sul e converse com quem estiver na sala.",
+      "[Novo] Atalhos de batalha: alterne entre saque simplificado, seleção automática de cartas, baús automáticos e velocidades 1×, 2× e 3×.",
+      "[Melhoria] Pirâmide: melhoramos a perseguição ao redor de paredes, as colisões e os avisos de golpes. Ao continuar, o jogo preserva o estado do personagem e dos chefes e o tempo restante para coletar itens.",
+      "[Ajuste] EXP de classe: aumentamos o limite na pirâmide e em outras fases avançadas para acelerar a evolução após a segunda classe.",
+      "[Ajuste] Equilíbrio: fortalecemos os chutes de Taekwon e algumas habilidades de dano da segunda classe.",
+      "[Correção] Saque em alta velocidade: jogar em 2× ou 3× não reduz mais a chance de obter equipamentos, cartas e ovos.",
+      "[Melhoria] Carregamento: reduzimos o tamanho dos arquivos da pirâmide e mantivemos os visuais e sons originais."
+    ],
+    "ja": [
+      "[新規] モロクのピラミッド：新しいマップとモンスターが登場します。ボスのオシリスと、強化ボスの特別な技も加わりました。",
+      "[新規] プレイヤーのチャットルーム：南門で公開ルームかパスワード付きルームを作り、中の人とチャットできます。",
+      "[新規] 戦闘のショートカット：簡易ドロップ・カード自動選択・宝箱自動・1倍／2倍／3倍速をすぐ切り替えられます。",
+      "[改善] ピラミッドの戦闘と再開：壁を回り込む追跡、衝突、技の予告を改善しました。再開時はキャラクター、ボスの状態、残りの拾得時間を引き継ぎます。",
+      "[調整] Job 経験値：ピラミッドなど後半ステージの上限を上げ、二次職のレベルが上がりやすくなりました。",
+      "[調整] スキル調整：テコンの蹴りと、二次職の一部の攻撃スキルを強化しました。",
+      "[修正] 倍速時のドロップ：2倍・3倍速でも、装備・カード・ペットの卵のドロップ率が下がらなくなりました。",
+      "[改善] 素材の読み込み：画面と音はそのままで、ピラミッドの素材を小さくしました。"
+    ]
+  },
+  "1.1.0": {
+    "en": [
+      "[New] South Gate multiplayer chat: walk, chat and whisper with other players. Your outfit and pet are visible to everyone.",
+      "[New] Expanded classes and Endless Tower: Taekwon, Ninja and Gunslinger, second-job skills and talents, and an Endless Tower of up to 60 floors.",
+      "[New] Gear and collecting: the Collection Shop, gem crafting and crushing are open, and challenges can give dyes and the Evil Snake Lord pet.",
+      "[New] Save backups: preview characters and gear before exporting or importing a save. Endless Tower progress is included.",
+      "[Improvement] South Gate: movement and the camera are better. When a new version is out you choose when to update, so a forced reload no longer interrupts your chat.",
+      "[Fix] Class talents: fixed the unlock requirements for Knight and Crusader talents."
+    ],
+    "es": [
+      "[Nuevo] Chat multijugador en la Puerta Sur: camina, habla y susurra con otros jugadores. Tu apariencia y tu mascota se ven en tiempo real.",
+      "[Nuevo] Clases expandidas y Torre Infinita: Taekwon, Ninja y Gunslinger, habilidades y talentos de segunda clase y una Torre Infinita de hasta 60 pisos.",
+      "[Nuevo] Equipo y colección: abren la tienda de colección y la creación y trituración de gemas. Los desafíos pueden dar tintes y la mascota Evil Snake Lord.",
+      "[Nuevo] Copias de seguridad: consulta personajes y equipo antes de exportar o importar. Incluye el progreso de la Torre Infinita.",
+      "[Mejora] Puerta Sur: mejoran el movimiento y la cámara. Cuando hay versión nueva, tú decides cuándo actualizar y el chat ya no se corta por una recarga forzada.",
+      "[Arreglo] Talentos de clase: se corrigen los requisitos de los talentos de Knight y Crusader."
+    ],
+    "pt-BR": [
+      "[Novo] Portão Sul multijogador: caminhe, converse e envie mensagens privadas a outros jogadores. Os visuais dos equipamentos e as mascotes são sincronizados.",
+      "[Novo] Classes expandidas e Torre sem Fim: chegaram Taekwon, Ninja e Justiceiro, além de habilidades e talentos da segunda classe e da Torre sem Fim com até 60 andares.",
+      "[Novo] Equipamentos e coleção: abra a loja de coleção, crie e triture gemas e participe de desafios para obter tinturas e a mascote Rei Serpente.",
+      "[Novo] Cópias de segurança: confira personagens e equipamentos antes de exportar ou importar. O progresso na Torre sem Fim também é salvo.",
+      "[Melhoria] Portão Sul: melhoramos o movimento e a câmera. Quando uma versão nova chegar, você poderá escolher quando atualizar sem interromper a conversa.",
+      "[Correção] Talentos: corrigimos os requisitos para desbloquear talentos de Cavaleiros e Templários."
+    ],
+    "ja": [
+      "[新規] 南門のマルチプレイチャット：ほかのプレイヤーと歩き、会話し、ささやけます。着替えた外見とペットも同期します。",
+      "[新規] 拡張職業とエンドレスタワー：テコン・忍者・ガンスリンガー、二次職のスキルと天賦、最大60階のエンドレスタワーが開きました。",
+      "[新規] 装備と収集：コレクションショップ、宝石の製作と粉砕が開きました。チャレンジで染色とエビルスネークロードのペットも手に入ります。",
+      "[新規] セーブのバックアップ：キャラクターと装備を確認してから、書き出しや読み込みができます。エンドレスタワーの進行も含まれます。",
+      "[改善] 南門：移動とカメラを改善しました。新しい版が出たら更新する時を選べ、強制的な再読み込みでチャットが途切れなくなりました。",
+      "[修正] 職業の天賦：ナイトとクルセイダーの天賦の解放条件を直しました。"
+    ]
+  }
+}

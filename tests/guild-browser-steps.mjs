@@ -208,6 +208,29 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
         box(".guild-merit").right<=box("#guild-war-open").left;
     }),"narrow guild headers keep the balance and war button together below the identity");
     if(process.env.GUILD_SCREENSHOTS)await header.screenshot({path:process.env.GUILD_SCREENSHOTS+"/merit-heading-narrow.png"});
+    const chest=p=>guild(p).locator(".guild-chest");
+    const buy=(p,n)=>chest(p).getByRole("button",{name:new RegExp("^開 "+n+" 箱")});
+    await click(a,"寶箱");
+    await chest(a).getByText("神器材料寶箱",{exact:true}).waitFor();
+    assert.ok(await buy(a,1).isDisabled() && await buy(a,10).isDisabled());
+    assert.deepEqual(await chest(a).locator("tbody td:nth-child(2)").allTextContents(),["53%","20%","20%","5%","2%"]);
+    assert.ok(await guild(a).locator("#guild-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await screen(a,"artifact-chest-narrow");
+    await click(a,"神器租借");
+    assert.equal(await guild(a).locator(".guild-artifact").count(),5);
+    assert.doesNotMatch(await guild(a).locator(".guild-artifacts").innerText(),/掉寶加成|多得一件/);
+    await guild(a).locator('[data-item="1530"]').getByText(/造成的傷害 \+10%/).waitFor();
+    await guild(a).locator('[data-item="5022"]').getByText(/減傷 10%/).waitFor();
+    await guild(a).locator('[data-item="2629"]').getByText(/STR、INT、DEX 各 \+15/).waitFor();
+    await guild(a).locator('[data-item="2410"]').getByText(/移動速度 \+12%、最大生命 \+12%/).waitFor();
+    await guild(a).locator('[data-item="2630"]').getByText(/六圍各 \+8/).waitFor();
+    assert.equal(await guild(a).locator(".guild-artifacts > .guild-recipe span").count(),4);
+    assert.equal(await guild(a).locator(".guild-recipe-extra").count(),1);
+    await guild(a).locator('[data-item="5022"] .guild-recipe-extra').getByText(/太陽神的象徵0\/1/).waitFor();
+    assert.ok(await guild(a).locator("#guild-content").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await screen(a,"guild-artifacts-narrow");
+    await click(a,"材料寶箱");
+    await click(a,"情報");
     await a.setViewportSize({width:390,height:740});
     await click(a,"簽到 +5");
     await guild(a).getByText("5 / 50 EXP",{exact:true}).waitFor();
@@ -735,7 +758,226 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await guild(b).getByText(/我的職位.*新人教官/).waitFor();
     await a.locator(".town-player-name .guild-tag").filter({hasText:"星光旅團 [新人教官]"}).waitFor();
     assert.equal(await b.locator(".lobby-name.self .guild-tag").textContent(),"星光旅團 [新人教官]");
-    assert.deepEqual(await a.locator("#guild-tabs button").allTextContents(),["情報","成員","職位","公告","研發"]);
+    assert.deepEqual(await a.locator("#guild-tabs button").allTextContents(),["情報","成員","職位","公告","研發","寶箱"]);
+    await click(b,"寶箱");
+    await chest(b).getByText(/僅會長可開箱/).waitFor();
+    assert.equal(await chest(b).locator("button").count(),0);
+    await click(a,"寶箱");
+    assert.ok(await buy(a,1).isEnabled() && await buy(a,10).isDisabled());
+    await buy(a,1).click();
+    await guild(a).getByText(/花費 25 點公會戰功開啟 1 箱/).waitFor();
+    await click(a,"取消");
+    await chest(a).getByText("可用戰功 25",{exact:true}).waitFor();
+    await buy(a,1).click();
+    await click(a,"確認開箱");
+    // The fixture requests reduced motion. Show the single result immediately.
+    const draw=guild(a).locator(".guild-draw");
+    const verifyDraw=async count=>{
+      const {history,pool}=guildDB.rpc("ro_guild_snapshot",alice).guild.artifact_chest;
+      const drops=history[0].drops;
+      assert.equal(drops.length,count);
+      assert.deepEqual(await draw.locator(".landed b").allTextContents(),
+        drops.map(id=>pool.find(item=>item.id===id).name));
+      assert.deepEqual(await draw.locator(".landed .fe-reel > img").evaluateAll(
+        icons=>icons.map(img=>Number(img.src.split("/").pop().split(".")[0]))),drops);
+      assert.equal(await draw.locator(".rare").count(),drops.filter(id=>[7058,7086].includes(id)).length);
+      assert.equal(await guild(b).locator(".guild-draw").count(),0);
+      await click(a,"完成");
+    };
+    await guild(a).locator("#guild-status").filter({hasText:/本次獲得 .+ ×1。/}).waitFor();
+    assert.equal(await draw.locator(".fe-strip").count(),0);
+    await verifyDraw(1);
+    for (const p of [a,b]) {
+      await chest(p).getByText("可用戰功 0",{exact:true}).waitFor();
+      await chest(p).getByText("累積戰功 25",{exact:true}).waitFor();
+      await chest(p).getByText(/alice_hero · 1 箱/).waitFor();
+    }
+    guildDB.reportProgress({...battle,captures:150,kills:5,settled:true});
+    await chest(a).getByText("可用戰功 755",{exact:true}).waitFor();
+    // The member can read the first receipt later, then see the next one live.
+    await click(b,"關閉");
+    const announcements=b.locator("#chat-log .chat-line.guild").filter({hasText:"公會寶箱"});
+    assert.equal(await b.locator("#chat-log").getByText(/會長 alice_hero 開啟/).count(),0);
+    await b.locator("#town-guild-chat").click();
+    await announcements.filter({hasText:"會長 alice_hero 開啟 1 箱"}).waitFor();
+    await a.emulateMedia({reducedMotion:"no-preference"});
+    await buy(a,10).click();
+    await guild(a).getByText(/花費 250 點公會戰功開啟 10 箱/).waitFor();
+    await click(a,"確認開箱");
+    await draw.waitFor();
+    assert.equal(await draw.locator(".fe-strip").count(),10);
+    assert.equal(await draw.evaluate(e=>e.getAnimations({subtree:true}).filter(a=>a.animationName==="fe-spin").length),10);
+    await click(a,"略過動畫");
+    await guild(a).locator("#guild-status").filter({hasText:/本次獲得 .*魔法鐵鏈 ×/}).waitFor();
+    await verifyDraw(10);
+    await a.emulateMedia({reducedMotion:"reduce"});
+    const drops=await chest(a).locator(".guild-chest-log > div").first().locator("span").allTextContents();
+    await announcements.filter({hasText:"會長 alice_hero 開啟 10 箱，獲得 "+drops.join("、")+"。"}).waitFor();
+    assert.equal(await announcements.count(),2);
+    await screen(b,"guild-chest-announcements");
+    await b.locator("#chat-tabs .general").click();
+    assert.equal(await b.locator("#chat-log").getByText(/會長 alice_hero 開啟/).count(),0);
+    await b.locator("#town-guild").click();
+    await click(b,"寶箱");
+    for (const p of [a,b]) {
+      await chest(p).getByText("可用戰功 505",{exact:true}).waitFor();
+      await chest(p).getByText("累積戰功 780",{exact:true}).waitFor();
+      await chest(p).getByText("全會已開 11 箱",{exact:true}).waitFor();
+      await chest(p).locator(".guild-chest-log > div").first().getByText(/魔法鐵鏈 ×/).waitFor();
+      await chest(p).locator("tbody").getByText("太陽神的象徵",{exact:true}).waitFor();
+      const receipt=await chest(p).locator(".guild-chest-log > div").first().locator("span").allTextContents();
+      assert.equal(receipt.reduce((n,text)=>n+Number(text.split("×")[1]),0),10);
+      const amounts=(await chest(p).locator("tbody td:last-child").allTextContents()).map(Number);
+      assert.equal(amounts.reduce((n,x)=>n+x,0),11);
+      assert.ok(amounts[3]>0);
+      assert.ok(await chest(p).locator("img").evaluateAll(images=>images.every(img=>img.naturalWidth>0)));
+      await screen(p,p===a?"artifact-chest-desktop":"artifact-chest-member");
+    }
+    guildDB.seedGuildMaterials(battle.guild);
+    const artifact=(p,id)=>guild(p).locator('.guild-artifact[data-item="'+id+'"]');
+    const active=p=>p.evaluate(async()=>(await import("./standalone-guilds.js")).guildService.currentArtifact());
+    for (const p of [a,b]) {
+      await guild(p).locator("#guild-refresh").click();
+      await chest(p).getByText("全會已開 240 箱",{exact:true}).waitFor();
+      await click(p,"神器租借");
+    }
+    assert.equal(await artifact(b,1530).locator("button").count(),0);
+    const action=(p,id,name)=>artifact(p,id).getByRole("button",{name,exact:true});
+    const visible=async item=>Promise.all([
+      a.waitForFunction(id=>window.guildVisual(id,true),item),
+      b.waitForFunction(id=>window.guildVisual(id,false),item),
+    ]);
+    for (const id of [1530,5022,2629,2410,2630]) {
+      await action(a,id,"鍛造").click();
+      assert.equal(await guild(a).locator(".guild-confirm").getByText(/太陽神的象徵 ×1/).count(),id===5022?1:0);
+      await click(a,"確認鍛造");
+      await artifact(b,id).getByText("可借 1 件 · 共 1 件",{exact:true}).waitFor();
+    }
+    await artifact(b,1530).locator("button").click();
+    await click(b,"確認租用");
+    await artifact(b,1530).getByText(/你 租用中/).waitFor();
+    await artifact(a,1530).getByText(/bob_hero 租用中/).waitFor();
+    assert.equal(await active(a),undefined);
+    assert.equal(await active(b),1530);
+    await visible(1530);
+    assert.deepEqual(await b.evaluate(()=>window.guildWeaponLooks()),{
+      swordsman:true,acolyte:true,merchant:true,monk:true,blacksmith:true,mage:false,archer:false,
+    });
+    assert.ok(await artifact(b,5022).locator("button").isDisabled());
+    await screen(a,"guild-artifacts-leader");
+    await screen(b,"guild-artifacts-member");
+    await click(b,"關閉");
+    const [base,hammer,belt,boots,necklace,helm,actual]=await b.evaluate(()=>window.guildCombatStats());
+    assert.deepEqual(actual,hammer);
+    for (const key of ["atk","atkRanged","matk"]) assert.equal(hammer[key],base[key]);
+    assert.ok(Math.abs(hammer.damage/base.damage-1.10)<1e-10);
+    assert.equal(helm.damageReduction,Math.min(.6,base.damageReduction+.10));
+    assert.deepEqual(helm.hits,[base.hits[0]-10,base.hits[1]-10,base.hits[2]]);
+    for (const key of ["str","int","dex"]) assert.equal(belt[key],base[key]+15);
+    for (const key of ["agi","vit","luk"]) assert.equal(belt[key],base[key]);
+    const ranged=["double_strafe","arrow_shower"];
+    const hybrid=["arcane_shot","fire_arrow","advanced_soul_rend","advanced_acid_bomb",
+      "advanced_magic_crasher","advanced_sphere_mine"];
+    const strongest=["ruwach","tornado_kick","heel_drop","roundhouse","counter_kick"];
+    const power=await b.evaluate(ids=>window.guildBeltPowers(ids),[...ranged,...hybrid,...strongest]);
+    assert.deepEqual(power.belt,power.natural,"belt adds each attribute once across the 50-point threshold");
+    for (const id of [...ranged,...hybrid]) {
+      assert.ok(power.str[id]>power.base[id] && power.dex[id]>power.base[id],id);
+      assert.ok(power.physical[id]>Math.max(power.str[id],power.dex[id]),id);
+    }
+    for (const id of ranged) assert.equal(power.belt[id],power.physical[id],id);
+    for (const id of hybrid) assert.ok(power.belt[id]>power.physical[id],id);
+    for (const id of strongest) {
+      assert.ok(power.belt[id]>power.base[id],id);
+      assert.equal(power.belt[id],Math.max(power.str[id],power.int[id]),id);
+    }
+    assert.equal(boots.speedMult,base.speedMult*1.12);
+    assert.ok(Math.abs(boots.maxHp-base.maxHp*1.12)<=1);
+    for (const key of ["str","agi","vit","int","dex","luk"]) assert.equal(necklace[key],base[key]+8);
+    assert.equal(necklace.exp,base.exp);
+    assert.equal(necklace.runExp,base.runExp);
+    assert.equal(necklace.discovery,base.discovery);
+    await action(a,1530,"收回").click();
+    await click(a,"確認收回");
+    await b.waitForFunction(()=>!window.guildExpedition(),null,{timeout:20000});
+    assert.equal(await active(b),undefined);
+    assert.equal(await b.evaluate(()=>window.guildRunDamage()),base.damageMult);
+    await b.evaluate(()=>window.guildBack());
+    await b.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});
+    await b.locator("#town-guild").click();
+    await click(b,"寶箱");
+    await click(b,"神器租借");
+    await artifact(b,1530).getByText("可借 1 件 · 共 1 件",{exact:true}).waitFor();
+    await artifact(b,5022).locator("button").click();
+    await click(b,"確認租用");
+    await b.waitForFunction(()=>window.guildTownHat()===5022);
+    await visible(5022);
+    // A second helm is forged and rented while Bob is already wearing one.
+    await artifact(a,5022).getByText(/bob_hero 租用中/).waitFor();
+    await artifact(a,5022).locator(".guild-recipe-extra b").getByText("1/1",{exact:true}).waitFor();
+    await action(a,5022,"再鍛造").click();
+    await guild(a).getByText(/鍛造第 2 件太陽神頭盔/).waitFor();
+    await click(a,"確認鍛造");
+    await artifact(b,5022).getByText("可借 1 件 · 共 2 件",{exact:true}).waitFor();
+    assert.ok(await action(b,5022,"租用").isDisabled());
+    assert.equal(await artifact(b,5022).locator(".guild-recipe-extra b").textContent(),"0/1");
+    await action(a,5022,"租用").click();
+    await click(a,"確認租用");
+    for (const p of [a,b]) {
+      await artifact(p,5022).getByText("可借 0 件 · 共 2 件",{exact:true}).waitFor();
+      assert.equal(await artifact(p,5022).locator(".guild-loan").count(),2);
+      await p.waitForFunction(()=>window.guildTownHat()===5022 && window.guildVisual(5022,true));
+      assert.equal(await active(p),5022);
+      await artifact(p,5022).locator(".guild-loan").last().scrollIntoViewIfNeeded();
+      await screen(p,p===a?"helm-pair-leader":"helm-pair-member");
+    }
+    assert.equal(await action(b,5022,"收回").count(),0);
+    await action(a,5022,"收回").click();
+    await guild(a).getByText(/收回 bob_hero 租用的太陽神頭盔/).waitFor();
+    await click(a,"確認收回");
+    await b.waitForFunction(()=>window.guildTownHat()!==5022 && window.guildVisual(5022,true));
+    assert.equal(await active(b),undefined);
+    assert.equal(await active(a),5022);
+    await artifact(a,5022).getByText("可借 1 件 · 共 2 件",{exact:true}).waitFor();
+    await action(a,5022,"歸還").click();
+    await click(a,"確認歸還");
+    await a.waitForFunction(()=>window.guildTownHat()!==5022);
+    await artifact(b,5022).getByText("可借 2 件 · 共 2 件",{exact:true}).waitFor();
+    await visible(null);
+    console.log("Two active Sun God Helms, targeted recall and independent returns passed.");
+    for (const id of [2629,2410,2630]) {
+      await artifact(b,id).locator("button").click();
+      await click(b,"確認租用");
+      await visible(id);
+      assert.equal(await active(a),undefined);
+      if (id===2410) {
+        await artifact(a,id).getByText(/bob_hero 租用中/).waitFor();
+        await artifact(a,id).getByRole("button",{name:"收回"}).click();
+        await click(a,"確認收回");
+      } else if (id===2630) {
+        // A guest joins after the broadcast and never opens the guild dialog.
+        const guest=await device(url,{width:1024,height:760});
+        try {
+          await guest.locator("#btn-create").click();
+          await guest.locator("#cc-name").fill("Spectator");
+          await guest.locator("#cc-ok").click();
+          await guest.locator("#btn-town").click();
+          await guest.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:60000});
+          await guest.waitForFunction(()=>window.guildVisual(2630,true));
+          guildDB.shortenRental(battle.guild,id);
+          await Promise.all([a,b].map(p=>guild(p).locator("#guild-refresh").click()));
+          await guest.waitForFunction(()=>window.guildVisual(null,true));
+        } finally {
+          await guest.context().close();
+        }
+      } else {
+        await artifact(b,id).locator("button").click();
+        await click(b,"確認歸還");
+      }
+      await visible(null);
+      await artifact(a,id).getByText("可借 1 件 · 共 1 件",{exact:true}).waitFor();
+    }
+    console.log("Guild forge, personal stats, all five South Gate visuals, late guest, recall, return and expiry passed.");
     await click(b,"研發");
     await tech(b,"expand").getByText("1/4").waitFor();
     assert.ok(await tech(b,"guardian").isDisabled());
@@ -758,6 +1000,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await input(a).fill("一般草稿");
     await tab(a).click();
     assert.ok(await guild(a).isHidden());
+    assert.equal(await line(a,"公會寶箱").count(),2);
     assert.equal(await a.locator("#chat-channel").textContent(),"公會");
     assert.equal(await input(a).inputValue(),"");
     const note="只有公會可見 <b>今晚出團</b>";

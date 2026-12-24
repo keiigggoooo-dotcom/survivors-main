@@ -4,9 +4,11 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
+import {battleAccounts} from "./fixtures/battle-artifacts.mjs";
 import {createPartyServer} from '../server/party-server.mjs';
 const root=new URL('../',import.meta.url),results=new URL('../test-results/pvp/',import.meta.url);await mkdir(results,{recursive:true});
-let time=Date.now();const app=createPartyServer({now:()=>time,rateNow:Date.now}),base=await app.listen();
+const artifactService=battleAccounts();
+let time=Date.now();const app=createPartyServer({artifactService,now:()=>time,rateNow:Date.now}),base=await app.listen();
 const server=spawn('python3',['serve_local.py','--no-browser','--port','0','--party-server',base],{cwd:fileURLToPath(root)});
 const url=await new Promise((resolve,reject)=>{let output='';server.stdout.on('data',data=>{output+=data;const m=output.match(/http:\/\/127\.0\.0\.1:\d+\//);if(m)resolve(m[0]);});server.once('error',reject);});
 const main=await readFile(new URL('../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js',import.meta.url),'utf8');
@@ -71,6 +73,7 @@ try{
   page.on('console',message=>{if(message.type()==='error'&&!/Content Security Policy|Service Worker|service worker:|Failed to load resource/.test(message.text()))console.error('Game console',index,message.text().slice(0,600));});
   page.on('pageerror',e=>{report.errors.push(e.stack);console.error(e.stack);});
   page.on('websocket',s=>s.on('framesent',f=>{try{const p=JSON.parse(f.payload);if(p.t==='run'||p.t.startsWith('pvp'))report.packets.push({player:index,type:p.t,k:p.d?.k,...p.t==='pvpKills'?{ids:p.kills.map(k=>k.nid)}:{}});}catch{}}));
+  if(index===0&&!duel&&!buildOnly)await artifactService.borrower(page);
   const instrumented=main.replace('async function loadStandalonePartyBattle(launch){','async function loadStandalonePartyBattle(launch){if(window.__holdPvpOpening){document.querySelector("#loading .loading-text").textContent="PVP 開場載入中…";gt("loading");await new Promise(resolve=>window.__releasePvpOpening=resolve);window.__holdPvpOpening=false;}');
   await page.route('**/build/main-B5fPZH1M.js',r=>r.fulfill({contentType:'text/javascript',body:instrumented+hook}));
   await page.route('**/standalone-pvp.js',r=>r.fulfill({contentType:'text/javascript',body:pvpSource.replace('  const update=coop.update.bind(coop);','  window.__pvpRuntime=()=>({finished,destroyed,outbox:[...outbox.keys()],elapsed:elapsed(),updates:window.__pvpUpdates});\n  const update=coop.update.bind(coop);').replace('  coop.update=dt=>{','  coop.update=dt=>{window.__pvpUpdates=(window.__pvpUpdates??0)+1;')}));
@@ -149,6 +152,17 @@ try{
  await pages[0].evaluate(()=>window.__releasePvpOpening());
  await pages[0].waitForFunction(()=>window.__pvpTest.world()?.stats.str===40&&!window.__pvpTest.launch().configuring,null,{timeout:120000});
  report.checks.push('configuration works during the loading animation before a battle world exists');
+ const fairStats=()=>pages[0].evaluate(()=>{const g=window.__pvpTest.world();return [g.guildArtifact,g.stats.str,g.stats.int,g.stats.dex,g.stats.maxHp,g.stats.damageMult,g.stats.speedMult];});
+ const unmodified=await fairStats();
+ artifactService.item=2629;
+ await pages[0].waitForFunction(()=>window.__pvpTest.world()?.player.sprite.guildOutfit?.item===2629,null,{timeout:15000});
+ assert.deepEqual(await fairStats(),unmodified);
+ await pages[1].waitForFunction(()=>[...window.__pvpTest.world().coop.mates.values()].some(m=>m.avatar?.player?.sprite.guildOutfit?.item===2629),null,{timeout:15000});
+ await pages[2].locator('.pvp-opponent img[src*="2629.png"]').waitFor({state:"attached",timeout:15000});
+ artifactService.item=undefined;
+ await pages[0].waitForFunction(()=>!window.__pvpTest.world()?.player.sprite.guildOutfit,null,{timeout:15000});
+ assert.deepEqual(await fairStats(),unmodified);
+ report.checks.push("fair costumes show in the arena and opponent list without changing combat stats");
  for(const page of pages)await page.waitForFunction(()=>window.__pvpTest.world()?.pvp&&window.__pvpTest.world().coop.me,null,{timeout:120000});
  await pages[0].waitForFunction(()=>window.__pvpTest.launch().client.room.members.length===4);
  await pages[0].locator('[data-pvp-configure]').click();await pages[0].locator('#pvp-build-editor').waitFor();
@@ -204,10 +218,13 @@ try{
  await pages[3].waitForFunction(nid=>{const enemy=window.__pvpTest.world().enemies.find(e=>e.nid===nid);return enemy?.maxHp===999.25&&enemy.damage===77.125;},summoned);
  report.checks.push('native boss-summon metadata and PvP combat stats remain separate on the team replica');
  // Kill one sent wolf and send it back with the next compounded bonus.
- await pages[2].evaluate(()=>{const g=window.__pvpTest.world();g.killEnemy(g.enemies.find(e=>e.pvpExtra&&!e.killed&&!e.dead));});
+ const firstKill=await pages[2].evaluate(()=>{const g=window.__pvpTest.world(),enemy=g.enemies.find(e=>e.pvpExtra&&!e.killed&&!e.dead);g.killEnemy(enemy);return enemy.nid;});
  for(let i=0;i<300&&room.pvp.view().teams[1].kills<1;i++)await new Promise(r=>setTimeout(r,30));
  setTime(time+3000);await pages[0].waitForFunction(()=>window.__pvpTest.world().enemies.some(e=>e.pvpExtra&&Math.abs(e.maxHp-121)<1e-8));
  report.checks.push('sent monsters return with compounded HP/attack and unchanged speed/defenses');
+ // Until the replica drops the first kill, the kill after the handoff could pick
+ // the same monster, which the server rightly counts only once.
+ await pages[3].waitForFunction(nid=>!window.__pvpTest.world().enemies.some(e=>e.nid===nid&&!e.killed&&!e.dead),firstKill);
  // The replica must retain the original base, not the already-boosted stats,
  // when it becomes captain and compounds another returned monster.
  await pages[3].waitForFunction(()=>window.__pvpTest.world().enemies.filter(e=>e.pvpExtra&&!e.dead).every(e=>e.pvpBase?.hp===100));

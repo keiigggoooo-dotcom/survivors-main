@@ -43,7 +43,9 @@ def shell_paths(root):
         directory = root / folder
         if directory.is_dir():
             names.update(path.relative_to(root).as_posix() for path in directory.rglob("*")
-                         if path.is_file() and not path.name.startswith(".") and (suffixes is None or path.suffix in suffixes))
+                         if path.is_file() and not path.name.startswith(".") and (suffixes is None or path.suffix in suffixes)
+                         # MOD art is downloaded when it is first shown, not with the page.
+                         and not (folder == "extensions" and "art" in path.relative_to(directory).parts))
     return sorted(names)
 
 

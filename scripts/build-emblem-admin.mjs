@@ -14,7 +14,7 @@ export async function buildEmblemAdmin(out) {
   if (endpoint.protocol!=="https:" || endpoint.username || endpoint.password ||
       !publishableKey?.startsWith("sb_publishable_")) throw Error("Invalid public game configuration");
   await mkdir(out,{recursive:true});
-  for(const file of ["admin.css","admin.js","guilds.css","guilds.js","war.css","war.js"]) await copyFile(new URL(file,admin),join(out,file));
+  for(const file of ["admin.css","admin.js","guilds.css","guilds.js","war.css","war.js","pk.css","pk.js"]) await copyFile(new URL(file,admin),join(out,file));
   for(const file of ["vendor/supabase-client.js","vendor/supabase.LICENSE.txt","standalone-guild-war-emblem.js",
     "app-icons/favicon-ro-64.png","splash/geffen.jpg","splash/phone/poring.png"]) {
     await copyFile(new URL(file,game),join(out,file.split("/").at(-1)));
@@ -23,7 +23,7 @@ export async function buildEmblemAdmin(out) {
   const policy="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; "+
     "style-src 'self'; img-src 'self' data:; connect-src 'self' "+endpoint.origin+" "+war.origin;
   await writeFile(join(out,"index.html"),html.replace("__ADMIN_CSP__",policy));
-  await writeFile(join(out,"config.json"),JSON.stringify({supabaseUrl:endpoint.origin,publishableKey,warUrl:war.href,sharedBossUrl:new URL("shared-boss/control",serverUrl).href,bossUrl:new URL("world-boss/control",serverUrl).href}));
+  await writeFile(join(out,"config.json"),JSON.stringify({supabaseUrl:endpoint.origin,publishableKey,warUrl:war.href,sharedBossUrl:new URL("shared-boss/control",serverUrl).href,bossUrl:new URL("world-boss/control",serverUrl).href,pkUrl:new URL("pk-arena/control",serverUrl).href}));
   await writeFile(join(out,"_headers"),"/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n"+
     "  Referrer-Policy: no-referrer\n  Cache-Control: no-store\n  Content-Security-Policy: "+policy+"; frame-ancestors 'none'\n");
 }

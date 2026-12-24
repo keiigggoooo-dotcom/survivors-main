@@ -198,7 +198,124 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
-#smith-parts[hidden], #smith-batch[hidden] { display: none; }
+#smith-parts[hidden], #smith-batch[hidden], #smith-modes[hidden] { display: none; }
+#smith-modes {
+  flex: none;
+  align-self: flex-start;
+  margin: 10px 12px 0;
+  max-width: calc(100% - 24px);
+}
+#smith-modes button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#smith-modes svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#smith .smith-affix, #smith .smith-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-top: 12px;
+  color: var(--ro-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+#smith .smith-affix {
+  background: #f1f5ff;
+  border: 1px solid #b7c9ee;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+#smith .smith-affix b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ro-blue-2);
+  overflow-wrap: anywhere;
+}
+#smith .smith-affix img { width: 24px; height: 24px; image-rendering: pixelated; }
+#smith .smith-affix .skill-bonus, #smith .smith-wallet b { font-size: var(--fs-md); }
+#smith .smith-rule, #smith .smith-pool {
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  margin-top: 9px;
+}
+#smith .smith-pool summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ro-blue-2);
+  padding-block: 4px;
+}
+#smith .smith-pool > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 4px 10px;
+  overflow-y: auto;
+  max-height: 150px;
+  background: white;
+  border: 1px solid var(--ro-line);
+  border-radius: 8px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+#smith .smith-wallet { border-top: 1px solid var(--ro-line); padding-top: 9px; }
+#smith .smith-wallet b { color: var(--ro-text); font-variant-numeric: tabular-nums; }
+#npc-text .smith-choice, #npc-dialog:has(.smith-choice) #npc-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#npc-text .smith-choice > div {
+  text-align: center;
+  padding: 8px 4px;
+  background: #fff;
+  border: 1px solid var(--ro-line);
+  border-radius: 9px;
+  color: var(--ro-muted);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#npc-text .smith-choice > div:last-child { background: #f1f5ff; border-color: #a3bce9; }
+#npc-text .smith-choice b {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+  font-size: var(--fs-md);
+}
+#npc-text .smith-choice img { width: 24px; height: 24px; image-rendering: pixelated; }
+#npc-text .smith-paid {
+  margin-top: 10px;
+  color: var(--ro-muted);
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+#npc-text .smith-paid[role="alert"] { color: #a42e26; }
+#npc-dialog:has(.smith-choice) #npc-options .spacer { display: none; }
+#npc-dialog:has(.smith-choice) #npc-options button {
+  min-height: 40px;
+  margin: 0;
+  padding-inline: 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  #smith-modes { margin: 6px 8px 0; max-width: calc(100% - 16px); }
+  #smith-modes button { padding-inline: 6px; min-height: 34px; }
+}
 #smith-parts {
   padding-block: 6px;
   border-block: 1px solid var(--ro-line);

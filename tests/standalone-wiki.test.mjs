@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findWikiMatches, fold } from "../ro-survivors-frontend-2026-12-02/standalone-wiki.js";
-import { ADVANCED_DAMAGE_NEWS } from "../ro-survivors-frontend-2026-12-02/standalone-wiki-news.js";
+import { skillDamageFactor, poisonDamageFactor } from "../ro-survivors-frontend-2026-12-02/standalone-skill-damage.js";
+import { ADVANCED_DAMAGE_NEWS, SKILL_DAMAGE_NEWS, KICK_DAMAGE_NEWS } from "../ro-survivors-frontend-2026-12-02/standalone-wiki-news.js";
 import { isAdvancedSkill } from "../ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js";
 
 function entry(title, body = "", position = 1) {
@@ -46,4 +47,25 @@ test("the advanced damage notes list each attack once and only raise the listed 
   assert.ok(ids.every(isAdvancedSkill));
   assert.ok(raised.every(([,before,after])=>after / before > 1.45 && after / before <= 3));
   assert.equal(new Set(strength.map(([job])=>job)).size,12);
+});
+
+test("December 28 wiki multipliers match the hit and poison rules for each target", () => {
+  const { date, factors } = SKILL_DAMAGE_NEWS;
+  assert.equal(date,"2026-12-28");
+  assert.equal(factors.length,66);
+  assert.equal(new Set(factors.map(([id])=>id)).size,66);
+  assert.equal(factors.filter(([id])=>isAdvancedSkill(id)).length,29);
+  const target = { x:0, y:0, hp:100 };
+  const nearby = Array.from({length:4},(_,x)=>({x,y:1,hp:10}));
+  for (const [src,isolated,crowded=isolated] of factors) {
+    const factor = src==="venom_dust" ? poisonDamageFactor : skillDamageFactor;
+    const hit = { src, finisher:src==="advanced_chain_crush" };
+    const solo = { time:0, enemies:[target] };
+    const group = { time:0, enemies:[target,...nearby] };
+    assert.equal(factor(solo,target,hit),isolated,src);
+    assert.equal(factor(group,target,{...hit,pierced:src==="advanced_sharpshot"}),crowded,src);
+    if (src==="bowling_bash") assert.equal(factor(group,target,{src,part:"Bolos"}),crowded*1.75);
+    if (hit.finisher) assert.equal(factor(group,target,{src}),1);
+  }
+  assert.equal(new Set(KICK_DAMAGE_NEWS.flatMap(([ids])=>ids)).size,12);
 });

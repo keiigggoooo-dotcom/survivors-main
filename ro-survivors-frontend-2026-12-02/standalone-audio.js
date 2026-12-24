@@ -40,6 +40,7 @@ export class SoundBank {
 export class GameAudio {
   ctx = null;
   bank = new SoundBank();
+  queuedPlays = new Set();
   channels = new Map();
   voices = new Map();
   bgmEl = null;
@@ -182,6 +183,11 @@ export class GameAudio {
     return { mb: Math.round(bytes / 1e6), playing };
   }
 
+  preloadSfx(id) {
+    if (this.silent() || this.settings.sfx <= 0 || this.settings.master <= 0) return;
+    void this.bank.load(this.assets.sounds.get(id), this.ctx);
+  }
+
   play(id, gain = 1, limit = 4, channel = "sfx") { this.playAt(id, gain, 0, limit, channel); }
   ui(id, gain = 1) { this.playAt(id, gain, 0, 2, "ui"); }
 
@@ -208,10 +214,12 @@ export class GameAudio {
     if (!url || !channel || this.silent() || this.settings[key] <= 0 || this.settings.master <= 0) return;
     const buffer = this.bank.buffers.get(url);
     if (!buffer) {
-      // A burst of identical hits should not turn into a burst of late sounds.
-      if (this.bank.pending.has(url)) return;
+      // A preload can be in flight without a play request. Queue just one hit.
+      if (this.queuedPlays.has(url)) return;
+      this.queuedPlays.add(url);
       const start = performance.now();
       this.bank.load(url, this.ctx).then(decoded => {
+        this.queuedPlays.delete(url);
         if (decoded && performance.now() - start < 750) this.playAt(id, gain, pan, limit, key);
       });
       return;

@@ -82,9 +82,9 @@ try {
     const t = window.__antTest, c = t.make("knight");
     t.openSpecialDungeons(c.id);
     const cards = [...document.querySelectorAll("#sd-list .stg-card")].map(b => b.dataset.stage);
-    document.querySelector('#sd-list .stg-card[data-stage="ant_nest"]').click();
+    document.querySelector('#sd-list .stg-card[data-stage="shared_boss"]').click();
     const title = document.querySelector("#sd-detail .stg-banner-text b").textContent;
-    if (!document.querySelector("#sd-detail").textContent.includes("蟻后寵物蛋")) throw Error("Missing pet egg hint");
+    if (!document.querySelector("#sd-detail").textContent.includes("皮里恩寵物蛋")) throw Error("Missing pet egg hint");
     const mobs = [...document.querySelectorAll("#sd-detail [data-mob]")].map(b => b.dataset.mob);
     document.querySelector("#sd-go").click();
     await new Promise(resolve => setTimeout(resolve, 50));
@@ -95,9 +95,9 @@ try {
     document.querySelector("#sd-close").click();
     return { cards, title, mobs, blocked, back };
   });
-  assert.equal(panel.title, "副本王：蟻后");
-  assert.equal(panel.cards.join(), "mvp_arena,shared_boss,ant_nest,goblin_defense,abyss_03", "the Dark Lord raid stays hidden");
-  assert.ok(panel.blocked && panel.back && panel.mobs.includes("maya"), JSON.stringify(panel));
+  assert.equal(panel.title, "世界王：皮里恩");
+  assert.equal(panel.cards.join(), "mvp_arena,shared_boss,sograt_desert,goblin_defense,abyss_03,abbey_03", "the Dark Lord raid stays hidden");
+  assert.ok(panel.blocked && panel.back && panel.mobs.includes("phreeoni"), JSON.stringify(panel));
   console.log("Panel:", JSON.stringify(panel));
 
   // The full prize row (icon and name) shares the expedition tooltip.
@@ -107,27 +107,29 @@ try {
   await page.locator("#sd-detail .sd-prize [data-card]").hover();
   await detailTip.waitFor({state:"visible"});
   assert.match(await detailTip.innerText(), /巴風特卡片.*獎品/);
-  await page.locator('#sd-list [data-stage="ant_nest"]').click();
+  await page.locator('#sd-list [data-stage="shared_boss"]').click();
   await detailTip.waitFor({state:"hidden"});
   for (const [id, name, effect] of [
-    [9149, "蟻后寵物蛋", /孵化時.*\+1\.5 護甲.*忠誠時.*最大 HP \+8%.*\+8 HP\/秒/s],
-    [2234, "后冠", /聖物.*Tier 4.*冷卻縮減.*爆擊/s],
-    [2235, "王冠", /聖物.*Tier 4.*\+4 INT/s],
+    [9151, "皮里恩寵物蛋", /孵化時.*忠誠時.*LUK/s],
+    [2288, "整人面具", /聖物.*Tier 4/s],
+    [2248, "牛仔帽", /聖物.*Tier 4/s],
     [2615, "防禦戒指", /聖物.*Tier 4.*護甲.*受到傷害/s],
-    [4146, "蟻后卡片", /盾牌.*10%.*魔法反擊/s],
+    [2604, "防禦手套", /聖物.*Tier 4/s],
+    [1219, "長柄短劍", /聖物.*Tier 4/s],
+    [4121, "皮里恩卡片", /武器.*10% 傷害.*5 DEX/is],
   ]) {
     await prize(id).locator("img").hover();
     await detailTip.waitFor({state:"visible"});
     assert.equal(await detailTip.locator("b").first().textContent(), name);
     assert.match(await detailTip.innerText(), effect);
   }
-  const egg = await prize(9149).boundingBox();
-  await prize(9149).hover({position:{x:egg.width / 2, y:egg.height - 4}});
-  assert.equal(await detailTip.locator("b").first().textContent(), "蟻后寵物蛋");
-  await page.locator("#sd-detail [data-mob=maya]").hover();
+  const egg = await prize(9151).boundingBox();
+  await prize(9151).hover({position:{x:egg.width / 2, y:egg.height - 4}});
+  assert.equal(await detailTip.locator("b").first().textContent(), "皮里恩寵物蛋");
+  await page.locator("#sd-detail [data-mob=phreeoni]").hover();
   await detailTip.waitFor({state:"hidden"});
   await page.locator("#skill-tip").waitFor({state:"visible"});
-  await prize(4146).focus();
+  await prize(4121).focus();
   await page.locator("#skill-tip").waitFor({state:"hidden"});
   await detailTip.waitFor({state:"visible"});
   await page.locator("#sd-close").click();

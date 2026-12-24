@@ -67,6 +67,9 @@ export function ciRouting({ repository, eventName, ref, baseRef = "", defaultBra
     // Maintenance PRs to a release branch must keep the already-live game.
     requireLive: upstream && pullRequest && (baseRef === defaultBranch || baseRef === LEGACY_RELEASE_BRANCH),
     releaseCheck: release,
+    // The account database is updated by hand. A release must wait for it;
+    // a push only warns. Forks receive releases that already passed.
+    databaseCheck: release ? "require" : upstream && eventName === "push" && publicationRef ? "warn" : null,
     release,
   };
 }

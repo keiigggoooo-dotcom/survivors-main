@@ -2,23 +2,60 @@ import {playerMailbox} from "./cloud-save.js";
 
 // Only translate the published admin gift. Keep custom replies, player mail,
 // URLs, reward data and the original message used by the API intact.
-const giftLines = new Map([
-  ["冒險者，你好！", "Olá, aventureiro!"],
-  ["謝謝你一路支持 RO Survivors。不管是第一次走出南門，還是和隊友一起挑戰古城，都很高興有你同行。",
-    "Obrigado por apoiar o RO Survivors! Desde os primeiros passos pelo Portão Sul até as batalhas em grupo em Glast Heim, é uma alegria ter você conosco."],
-  ["隨信送上黑暗之王卡片一張。按下「領取獎勵」就能收下，這張卡片可以鑲嵌在鞋子上。",
-    "Enviamos uma Carta Senhor das Trevas de presente. Toque em “Receber” para resgatar a carta. Você pode equipá-la nos calçados."],
-  ["如果遇到問題，歡迎到南門找郵差，選「管理員信箱 → 寫信給管理員」，也可以點下方邀請連結，加入 Discord（DC）群的一般討論。",
-    "Se tiver algum problema, procure o Carteiro no Portão Sul e escolha “Contato → Escrever”. Você também pode usar o convite abaixo para participar do canal geral no Discord."],
-  ["祝你冒險順利，南門見！", "Boa aventura! Até mais no Portão Sul!"],
-  ["RO Survivors 遊戲管理員", "Administração do RO Survivors"],
-]);
+const giftSource = [
+  "謝謝你陪我們冒險！",
+  "冒險者，你好！",
+  "謝謝你一路支持 RO Survivors。不管是第一次走出南門，還是和隊友一起挑戰古城，都很高興有你同行。",
+  "隨信送上黑暗之王卡片一張。按下「領取獎勵」就能收下，這張卡片可以鑲嵌在鞋子上。",
+  "如果遇到問題，歡迎到南門找郵差，選「管理員信箱 → 寫信給管理員」，也可以點下方邀請連結，加入 Discord（DC）群的一般討論。",
+  "祝你冒險順利，南門見！",
+  "RO Survivors 遊戲管理員",
+];
+const giftText = {
+  en: [
+    "Thank you for adventuring with us!",
+    "Hello, adventurer!",
+    "Thank you for supporting RO Survivors! From your first steps out of the South Gate to party battles in Glast Heim, we are glad to have you with us.",
+    "We are sending you a Dark Lord Card. Press “Claim” to receive it. The card fits in shoes.",
+    "If you run into a problem, find the Mail Carrier at the South Gate and choose “Contact admin → Write”. You can also use the invite link below to join the general channel on Discord.",
+    "Have a good adventure. See you at the South Gate!",
+    "RO Survivors administration",
+  ],
+  es: [
+    "¡Gracias por acompañarnos en esta aventura!",
+    "¡Hola, aventurero!",
+    "¡Gracias por apoyar RO Survivors! Desde tus primeros pasos fuera de la Puerta Sur hasta los combates en grupo en Glast Heim, nos alegra tenerte con nosotros.",
+    "Te enviamos una Carta Dark Lord. Pulsa “Recoger” para recibirla. Se puede poner en el calzado.",
+    "Si tienes algún problema, busca al Cartero en la Puerta Sur y elige “Contacto → Escribir”. También puedes usar la invitación de abajo para unirte al canal general de Discord.",
+    "¡Buena aventura! ¡Nos vemos en la Puerta Sur!",
+    "Administración de RO Survivors",
+  ],
+  ja: [
+    "一緒に冒険してくれてありがとう！",
+    "冒険者さん、こんにちは！",
+    "RO Survivorsを応援していただき、ありがとうございます。初めて南門を出たときも、仲間とグラストヘイムに挑むときも、一緒に冒険できてうれしく思います。",
+    "ダークロードカードを1枚お送りします。「受け取る」を押すと受け取れます。このカードは靴に装着できます。",
+    "困ったことがあれば、南門の郵便屋から「運営への手紙 → 手紙を書く」を選んでください。下の招待リンクからDiscordの一般チャンネルにも参加できます。",
+    "よい冒険を！　南門でお会いしましょう！",
+    "RO Survivors 運営",
+  ],
+  "pt-BR": [
+    "Obrigado por se aventurar conosco!",
+    "Olá, aventureiro!",
+    "Obrigado por apoiar o RO Survivors! Desde os primeiros passos pelo Portão Sul até as batalhas em grupo em Glast Heim, é uma alegria ter você conosco.",
+    "Enviamos uma Carta Senhor das Trevas de presente. Toque em “Receber” para resgatar a carta. Você pode equipá-la nos calçados.",
+    "Se tiver algum problema, procure o Carteiro no Portão Sul e escolha “Contato → Escrever”. Você também pode usar o convite abaixo para participar do canal geral no Discord.",
+    "Boa aventura! Até mais no Portão Sul!",
+    "Administração do RO Survivors",
+  ],
+};
 
 export function localizedAdminGift(row, language) {
-  if (language !== "pt-BR" || !row.from_admin || row.subject !== "謝謝你陪我們冒險！"
+  const lines = giftText[language];
+  if (!lines || !row.from_admin || row.subject !== giftSource[0]
       || row.reward?.[4168] !== 1 || typeof row.reply !== "string") return row;
-  return { ...row, subject: "Obrigado por se aventurar conosco!",
-    reply: row.reply.split(/\r?\n/).map(line => giftLines.get(line.trim()) ?? line).join("\n") };
+  return { ...row, subject: lines[0],
+    reply: row.reply.split(/\r?\n/).map(line => lines[giftSource.indexOf(line.trim())] ?? line).join("\n") };
 }
 
 function node(tag, text, className) {

@@ -26,6 +26,38 @@ try {
   const main = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", repo), "utf8");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: main + `
+    window.verifyAdvancedStylist = async () => {
+      const hero = { ...OI("priest"), id:"stylist-test", name:"Stylist", slot:0,
+        job:"priest", promotion:"priest", advancedJob:"high_priest", record:II(),
+        look:{gender:"f",hair:1,hairColor:0,cloth:2}, createdAt:Date.now() };
+      io(hero);
+      const choose = row => {
+        const index = g9("high_priest",hero.look).indexOf(row);
+        document.querySelectorAll("#st-clothcolors button")[index].click();
+      };
+      b9(hero.id,()=>{});
+      choose(22);
+      if (!document.querySelector("#st-ok").disabled) throw Error("Shadow must be preview-only");
+      t3();
+      MI("Shadow");
+      b9(hero.id,()=>{});
+      choose(22);
+      const expected = await Ta("high_priest",{...hero.look,cloth:22});
+      const swatch = document.querySelector("#st-clothcolors .active canvas");
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 30;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const body = expected.body, frame = body.frames[body.action("idle").dirs[0][0][0]];
+      const {x,y,w,h} = frame, scale = Math.min(28/w,28/h,1.5);
+      ctx.drawImage(body.canvas,x,y,w,h,15-w*scale/2,15-h*scale/2,w*scale,h*scale);
+      if (swatch.toDataURL() !== canvas.toDataURL()) throw Error("Stylist showed the wrong body or dye");
+      document.querySelector("#st-ok").click();
+      t3();
+      const saved = st(hero.id);
+      const applied = await Ta(Cn(saved),characterSpriteLook(saved));
+      if (saved.look.cloth !== 22 || applied.body !== expected.body) throw Error("Applied dye mismatch");
+    };
     window.verifyNativeJobLooks = async () => {
       const jobs = ["knight","crusader","wizard","sage","hunter","bard","priest","monk",
         "assassin","rogue","blacksmith","alchemist","knight_peco","crusader_peco"];
@@ -89,6 +121,7 @@ try {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.verifyNativeJobLooks && !document.querySelector("#sp-play").disabled,
     null, { timeout: 90000 });
+  await page.evaluate(() => window.verifyAdvancedStylist());
   const counts = await page.evaluate(() => window.verifyNativeJobLooks());
   assert.equal(counts.bodies, 28);
   assert.ok(counts.poses > 10000);

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { DARK_LORD_RAID, PARTY_STAGES, RAID_TRIP, validatePartyTrip } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
-import { DarkLordRaid, darkLordStage, raidSkills, SHIELD_HP } from "../ro-survivors-frontend-2026-12-02/standalone-dark-lord-raid.js";
+import { DarkLordRaid, raidSkills, SHIELD_HP } from "../ro-survivors-frontend-2026-12-02/standalone-dark-lord-raid.js";
+import { darkLordStage } from "../ro-survivors-frontend-2026-12-02/standalone-raid-menu.js";
 
 function fixture(me=1, options, ids=[1,2,3]) {
   const boss = {def:{id:"dark_lord"}, damage:darkLordStage().bossStats.dark_lord.damage, setState(){}};

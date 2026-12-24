@@ -17,9 +17,9 @@ const capFor = Function("_e", "hasGlastAdvancement", "Oa", "awakenJobCap$",
   main.slice(main.indexOf("function Wi("), main.indexOf("function jobRankOffset(")) + ";return Wi",
 )(jobRank, hasGlastAdvancement, jobMaxByRank, jobLevelCap);
 
-test("every advanced second job can reach Job Lv 100", () => {
+test("every advanced or awakened second job can reach Job Lv 100", () => {
   for (const job of ["knight","crusader","wizard","sage","hunter","bard","priest","monk",
-    "assassin","rogue","blacksmith","alchemist"]) {
+    "assassin","rogue","blacksmith","alchemist","star_gladiator","soul_linker"]) {
     for (const gender of ["m","f"]) {
       const character = { job, look: { gender } };
       assert.equal(capFor(character), 50);

@@ -49,3 +49,16 @@ export function applyAwakenedBody(stats, look) {
   if (look?.awakened) stats.maxHp *= AWAKENING.hpMult;
   return stats;
 }
+
+// An edited save can claim a level above the cap along with the stats its extra
+// points bought. The character loads at the cap, and the points it could not have
+// come off the highest stat first until `affordable` accepts what is left.
+export function trimStats(stats, affordable) {
+  const next = {...stats}, keys = Object.keys(next);
+  while (!affordable(next)) {
+    const top = keys.reduce((best, key) => next[key] > next[best] ? key : best);
+    if (next[top] <= 1) break;
+    next[top]--;
+  }
+  return next;
+}

@@ -37,8 +37,12 @@ async function matchesHash(response, expected) {
 // A first visit has just requested most of the shell. A URL alone does not
 // establish freshness (even a build/*.js path may keep its old name).
 async function verifiedResponse(url, expected) {
+  const target = new URL(url, SCOPE);
   for (const cache of expected ? ['force-cache', 'reload'] : ['reload']) {
-    const response = await fetch(new Request(url, { cache, priority: 'low' }));
+    // A CDN can serve the same stale bytes on reload. Version only the retry,
+    // even for fixes that keep the same release number.
+    if (cache === 'reload' && expected) target.searchParams.set('v', expected);
+    const response = await fetch(new Request(target, { cache, priority: 'low' }));
     if (!response.ok) {
       if (cache === 'reload') throw new Error(url + ': ' + response.status);
       continue;
@@ -211,6 +215,11 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.pathname.startsWith(SCOPE.pathname + 'assets/')) {
     e.respondWith(cacheFirst(req, ASSETS, ASSETS));
+    return;
+  }
+  // MOD art carries its own version in the address and is kept once it has been seen.
+  if (url.pathname.startsWith(SCOPE.pathname + 'extensions/') && url.pathname.includes('/art/')) {
+    e.respondWith(cacheFirst(req, ASSETS));
     return;
   }
   e.respondWith(caches.match(req, { cacheName: SHELL, ignoreSearch: true, ignoreVary: true }).catch(() => undefined).then((r) => r || fetch(req)));

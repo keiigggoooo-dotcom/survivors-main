@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { PARTY_DIFF_LIMITS } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
 const main = readFileSync(new URL("../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url), "utf8");
 
@@ -12,11 +13,9 @@ function extract(source, start, end) {
   return source.slice(from, to);
 }
 
-// Run the shipped start of setDifficulty, which sets the monster HP and damage
-// multipliers, with the difficulty sanitizer reduced to a copy.
-const context = { Sn: difficulty => ({ ...difficulty }) };
-vm.createContext(context);
-vm.runInContext(extract(main, "const _2=", ",SN=") + ";", context);
+// Exercise the shipped difficulty settings, sanitizer and loot calculation.
+const context = vm.createContext({ PARTY_DIFF_LIMITS, Yv() {}, Br: [], hh: [1, 2, 3] });
+vm.runInContext(extract(main, "const _2=", "const hn=78"), context);
 vm.runInContext("function mobScale(e){" +
   extract(main, "setDifficulty(e){var n;", ",this.t3Loot=").slice("setDifficulty(e){".length) + "}", context);
 
@@ -59,5 +58,28 @@ test("runs without an Easy/Normal choice keep full monsters", () => {
     const full = scale({ ...defaults }, options);
     close(full.hp, 1);
     close(full.damage, 1);
+  }
+});
+
+test("enemy count preserves rewards through 350% and adds 0.05 per 50 points up to 500%", () => {
+  for (const [count, loot] of [[1, 1], [2, 1.1], [3, 1.2], [3.25, 1.25], [3.5, 1.3],
+    [3.55, 1.305], [4, 1.35], [4.5, 1.4], [5, 1.45]]) {
+    const solo = context.Sn({ ...defaults, count }, true);
+    const party = context.Sn({ ...defaults, count }, false);
+    assert.equal(solo.count, count);
+    assert.equal(party.count, Math.min(count, 3.5));
+    close(context.Dr(solo), loot);
+    close(context.Dr(party), Math.min(loot, 1.3));
+  }
+});
+
+test("the game clamps saved difficulty to the current mode and preserves other slider bonuses", () => {
+  for (const [coop, count, loot] of [[null, 5, 2.65], [{}, 3.5, 2.1]]) {
+    const game = { stageId: "prontera", script: {}, coop };
+    const high = { count: 9, damage: 9, hp: 9, speed: 9, events: 9 };
+    context.mobScale.call(game, high);
+    assert.equal(game.difficulty.count, count);
+    close(context.Dr(game.difficulty), loot);
+    close(context.Dr({ ...game.difficulty, count: coop ? 3 : 3.5 }), coop ? 2 : 2.5);
   }
 });

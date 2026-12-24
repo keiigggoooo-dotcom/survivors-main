@@ -358,6 +358,7 @@ export function createInventorySkills({ root, translate, catalogue, rules, redra
 
   return {
     refresh, renderBag, close, sortLabel: l.skill,
+    resetFilter() { filter = ""; },
     hide() { close(); root.hidden = true; },
     isExcluded(item) {
       if (!excluded.size) return false;

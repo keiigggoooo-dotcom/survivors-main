@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 import { guildEmblemArt, validGuildPixels } from "./standalone-guild-war-emblem.js";
 import { partyServerURL } from "./standalone-party-client.js";
 import { TOWN_GATE_DX } from "./standalone-town-services.js";
@@ -104,8 +105,8 @@ export function mountTownBanners({ area, world, three, serverUrl, root }) {
       });
       root.dataset.castleBanners = flags.some(flag => flag.name) ? "owned" : "neutral";
       map.setAttribute("aria-description", banner.left
-        ? "普隆德拉城主公會　左旗 " + (banner.left.name ?? "無") + "　右旗 " + (banner.right.name ?? "無")
-        : banner.name ? "普隆德拉城主公會　" + banner.name : "普隆德拉尚無城主");
+        ? uiText("普隆德拉城主公會　左旗 {0}　右旗 {1}",banner.left.name ?? uiText("無"),banner.right.name ?? uiText("無"))
+        : banner.name ? uiText("普隆德拉城主公會　{0}",banner.name) : uiText("普隆德拉尚無城主"));
     } catch (error) {
       remove();
       console.warn("[south-gate] Could not draw guild banners", error);

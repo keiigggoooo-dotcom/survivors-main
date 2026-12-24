@@ -6,7 +6,7 @@ import {createPartyServer,partyOriginMatcher,PARTY_CLOSE} from "../server/party-
 import {dockerGateway,partyClientAddress} from "../server/party-address.mjs";
 import {createWorldBoss} from "../server/world-boss.mjs";
 import {createWorldBossArena} from "../server/world-boss-arena.mjs";
-import {PARTY_VERSION, RAID_TRIP} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
+import {PARTY_VERSION, PARTY_WORLD_BOSS_STAGE, RAID_TRIP} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
 const profile=name=>({name:"玩家"+name,look:{job:"swordsman",gender:"m",hair:1,hairColor:0,cloth:0,equip:{weapon:1101}}});
 test("production configuration fails closed on missing origins or invalid admission limits",()=>{
@@ -115,11 +115,11 @@ test("a room keeps its monitoring identity through membership changes and disapp
   const empty=await health();assert.equal(empty.rooms,0);assert.deepEqual(empty.roomDetails,[]);
 });
 
-test("an Ant Hell target cannot launch after the world hunt ends while players ready up",async t=>{
+test("a dungeon boss target cannot launch after the hunt ends while players ready up",async t=>{
   let now=Date.UTC(2026,11,14,4,29);
   const worldBoss=createWorldBoss({now:()=>now,times:"always",minutes:30});
   const app=createPartyServer({worldBoss}),base=await app.listen();t.after(()=>app.close());
-  const owner=await request(base,"/rooms",{profile:profile("甲"),trip:{stage:"ant_nest",diff:{world:1}}});
+  const owner=await request(base,"/rooms",{profile:profile("甲"),trip:{stage:PARTY_WORLD_BOSS_STAGE,diff:{world:1}}});
   const mate=await request(base,`/rooms/${owner.code}/join`,{profile:profile("乙")});
   const join=({code,mid,token})=>connect(base,{code,mid,token});
   const leader=await join(owner),other=await join(mate);
@@ -196,6 +196,40 @@ test("a raid opens two extra seats and cannot carry them into an ordinary expedi
   assert.equal(fifth.room.members.length,5);
   assert.deepEqual(fifth.room.trip,RAID_TRIP);
   assert.equal((await join("己")).error,"full");
+});
+
+test("a five-seat party gathers first and may only leave for a raid",async t=>{
+  const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
+  const normal={stage:"glast_heim",diff:RAID_TRIP.diff};
+  const {code,mid,token,room}=await request(base,"/rooms",{profile:profile("甲"),trip:normal,seats:5});
+  assert.equal(room.seats,5);
+  const members=[await connect(base,{code,mid,token})];
+  for(const name of ["乙","丙","丁","戊"]){
+    const joined=await request(base,`/rooms/${code}/join`,{profile:profile(name)});
+    members.push(await connect(base,{code,mid:joined.mid,token:joined.token}));
+  }
+  assert.equal((await request(base,`/rooms/${code}/join`,{profile:profile("己")})).error,"full");
+  const [leader]=members;
+  const everyoneReady=async()=>{
+    const all=leader.next(m=>m.t==="room"&&m.room.members.length===5&&m.room.members.every(x=>x.ready));
+    for(const member of members)member.send({t:"ready",ready:true});
+    await all;
+  };
+  const refused=async packet=>{const reply=leader.next(m=>m.t==="error");leader.send(packet);return (await reply).error;};
+  await everyoneReady();
+  assert.equal(await refused({t:"start"}),"party_too_large");
+  assert.equal(await refused({t:"trip",trip:{...normal,stage:"geffen_dungeon"}}),"party_too_large");
+  const changed=leader.next(m=>m.t==="room"&&m.room.trip.stage===RAID_TRIP.stage);
+  leader.send({t:"trip",trip:RAID_TRIP});await changed;
+  await everyoneReady();
+  const started=leader.next(m=>m.t==="start");
+  leader.send({t:"start"});
+  assert.equal((await started).room.members.length,5);
+});
+
+test("only an ordinary party can ask for five seats",async t=>{
+  const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
+  for(const seats of [4,6,"5",null])assert.equal((await request(base,"/rooms",{profile:profile("甲"),seats})).room.seats,undefined);
 });
 
 test("a party can form at Glast Heim and change to Geffen Dungeon with challenges",async t=>{

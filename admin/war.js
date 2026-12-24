@@ -5,13 +5,17 @@ const weekdays="日一二三四五六";
 const siegeLabels={
   enabled:"開放公會戰",schedule:"排程",days:"開戰日",startMinute:"開戰時間",interval:"間隔（分）",duration:"每場（分）",
   hp:"水晶血量",regenDelay:"未受傷等待（秒）",regenInterval:"回血間隔（秒）",regenPercent:"每次回血（%）",
-  protection:"重生無敵（秒）",pvp:"玩家傷害（%）",respawn:"基礎復活（秒）",respawnStep:"每次增加（秒）",respawnMax:"復活上限（秒）",
+  protection:"重生無敵（秒）",pvp:"玩家傷害（%）",pvpBurst:"玩家單發傷害上限",pvpRefill:"上限每秒補回",respawn:"基礎復活（秒）",respawnStep:"每次增加（秒）",respawnMax:"復活上限（秒）",
   opening:"原城主開場加分",hold:"最後守城加分",
   rightMinute:"右旗開戰時間",rightDuration:"右旗時長（分）",
 };
+// Who each event has now (BOSS_MODES and BOSSES in the game's protocol).
+const maya={name:"蟻后",summons:"兵蟻"};
+const phreeoni={name:"皮里恩"};
+const bosses={world:maya,dungeon:phreeoni};
 const bossLabels={
   enabled:"開放活動",schedule:"排程",days:"開放日",times:"開放時刻",startMinute:"開戰時間",
-  interval:"間隔（分）",duration:"每場（分）",auto:"血量模式",hp:"固定血量",crowd:"總血量",
+  interval:"間隔（分）",duration:"每場（分）",auto:"血量模式",hp:"固定血量",crowd:"總血量",prizes:"獎品",
   goal:"目標時間（分）",grow:"太快打完增加（%）",shrink:"太慢打完減少（%）",
   rateFirst:"開場每秒上限（點）",rateMax:"最高每秒上限（點）",rateRamp:"升到最高（分）",
   attack:"攻擊力（%）",size:"體型（%）",
@@ -25,6 +29,7 @@ const strengthFields={
   "boss-body":{attack:[10,5000],size:[50,250]},
   "boss-casts":{casting:[50,200],spread:[1,100],spreadMax:[1,20],bar:[50,2000]},
 };
+const capFields={pvpBurst:[1,10000],pvpRefill:[1,10000]};
 const strengthRules=["crowd",...Object.values(strengthFields).flatMap(Object.keys)];
 const modes={now:"立即",next:"下一場",at:"指定時間",cancel:"取消排程"};
 const pad=n=>String(n).padStart(2,"0");
@@ -38,6 +43,7 @@ function format(key,value){
   if(key==="enabled")return value?"開放":"關閉";
   if(key==="schedule")return {repeat:"固定間隔",weekly:"指定星期",manual:"手動一場",dual:"雙場"}[value];
   if(key==="auto")return value?"自動":"固定";
+  if(key==="prizes")return value?"發放":"不發放";
   if(key==="crowd")return value?"隨人數增加":"不隨人數變動";
   if(key==="times")return value.join("、");
   if(key==="days")return dayNames(value);
@@ -101,13 +107,14 @@ export function warDashboard({rpc,denied}){
   }
   for(const [group,limits] of Object.entries({
     metal:{hp:[100,10000000],protection:[0,600],regenDelay:[0,3600],regenInterval:[1,600],regenPercent:[0,100]},
-    combat:{pvp:[0,100],respawn:[1,300],respawnStep:[0,60],respawnMax:[1,600]},
+    combat:{pvp:[0,100],...capFields,respawn:[1,300],respawnStep:[0,60],respawnMax:[1,600]},
     points:{opening:[0,100],hold:[0,100]},
   })){
     for(const [name,[min,max]] of Object.entries(limits)){
       const label=make("label",labels[name]), input=document.createElement("input");
       Object.assign(input,{name,type:"number",min,max,step:1,required:true});
       label.append(input);
+      if(name in capFields)label.className="war-cap";
       el(group).append(label);
     }
   }
@@ -119,7 +126,7 @@ export function warDashboard({rpc,denied}){
       document.getElementById(group).append(label);
     }
   }
-  const usedLabels=()=>Object.keys(labels).filter(k=>!boss||k in state.rules);
+  const usedLabels=()=>Object.keys(labels).filter(k=>!boss&&!(k in capFields)||k in state.rules);
   const estimate=()=>fields.crowd.checked?state.adaptivePart:state.adaptive;
   let endpoint,state,version,timer,intent,tunable=false,dirty=false,serial=0,posting=false;
   function say(text="",error=false){
@@ -131,7 +138,7 @@ export function warDashboard({rpc,denied}){
     const dual=fields.schedule.value==="dual"&&!boss;
     for(const k of usedLabels()){
       if(k==="rightMinute"||k==="rightDuration")continue;
-      if(k==="crowd")r.crowd=fields.crowd.checked;
+      if(k==="crowd"||k==="prizes")r[k]=fields[k].checked;
       else if(k==="auto")r.auto=fields.hpMode.value==="auto";
       // Not in use with a fixed HP: whatever was typed there does not count.
       else if(k in tuningFields&&fields.hpMode.value!=="auto")r[k]=state.rules[k];
@@ -161,16 +168,25 @@ export function warDashboard({rpc,denied}){
     fields.rightDuration.value=dual?r.rightDuration:30;
     const strong=!!boss&&strengthRules.every(k=>k in state.rules);
     tunable=!!boss&&Object.keys({...tuningFields,...rateFields}).every(k=>k in state.rules);
-    for(const [id,shown] of [["boss-crowd",strong],["boss-rate",tunable],["boss-strength",strong],["boss-map",strong&&boss==="world"]]){
+    for(const [id,shown] of [["boss-crowd",strong],["boss-rate",tunable],["boss-strength",strong],["boss-map",strong&&boss==="world"],["boss-prizes",!!boss&&"prizes" in state.rules]]){
       const part=document.getElementById(id);
       part.hidden=!shown;
       for(const input of part.querySelectorAll("input"))input.disabled=!shown;
     }
-    // Drafts from the history may be older than the strength rules.
+    // An older battle service only takes whole percentages.
+    fields.pvp.step=state.pvpStep??1;
+    const capped=!boss&&"pvpBurst" in state.rules;
+    for(const label of form.querySelectorAll(".war-cap")){
+      label.hidden=!capped;
+      label.querySelector("input").disabled=!capped;
+    }
+    // Drafts from the history may be older than the strength or player cap rules.
     if(boss)r={...state.rules,...r};
+    else if(capped)r={pvpBurst:state.rules.pvpBurst,pvpRefill:state.rules.pvpRefill,...r};
     fields.crowd.checked=!!r.crowd;
+    fields.prizes.checked=r.prizes!==false;
     for(const k of usedLabels()){
-      if(k==="rightMinute"||k==="rightDuration"||k==="crowd")continue;
+      if(k==="rightMinute"||k==="rightDuration"||k==="crowd"||k==="prizes")continue;
       if(k==="times"){
         slots.replaceChildren();
         r.times.forEach(t=>addSlot(t));
@@ -280,7 +296,7 @@ export function warDashboard({rpc,denied}){
     el("round").textContent=data.open?display(live.start)+" – "+(local(live.end).slice(0,10)===local(live.start).slice(0,10)?display(live.end).slice(11):display(live.end))+"　"+live.players+" 人":
       data.nextStart?"下場 "+display(data.nextStart):"尚未安排下一場";
     if(boss){
-      el("owner").textContent="蟻后　"+(data.rules.auto?"自動血量":"固定血量");
+      el("owner").textContent=bosses[boss].name+"　"+(data.rules.auto?"自動血量":"固定血量");
       el("hp").textContent=data.open?"全服血量　"+live.left.toLocaleString("zh-TW")+" / "+live.max.toLocaleString("zh-TW"):
         (data.rules.crowd?"預計每人血量　":"預計血量　")+data.pool.toLocaleString("zh-TW");
     }else{
@@ -387,8 +403,9 @@ export function warDashboard({rpc,denied}){
       section.hidden=isBoss;
       for(const input of section.querySelectorAll("input"))input.disabled=isBoss;
     }
+    if(boss){document.getElementById("boss-name").textContent=bosses[boss].name;document.getElementById("boss-summons").textContent=bosses[boss].summons?"，召喚的"+bosses[boss].summons+"不受影響":"";}
     document.getElementById("boss-health").hidden=!boss;
-    for(const id of ["boss-tuning","boss-rate","boss-strength","boss-map"]){
+    for(const id of ["boss-tuning","boss-rate","boss-strength","boss-map","boss-prizes"]){
       const part=document.getElementById(id);
       part.hidden=true;
       for(const input of part.querySelectorAll("input"))input.disabled=true;

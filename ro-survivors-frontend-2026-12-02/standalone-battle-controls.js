@@ -1,5 +1,6 @@
 const SPEEDS = [1, 2, 3];
 const COMPACT_KEY = "ro-survivors:battle-compact-drops";
+const DROP_MODES = ["skip", "compact", "off"];
 const AUTO_OPEN_KEY = "ro-survivors:battle-auto-open";
 const AUTO_SELL_KEY = "ro-survivors:battle-auto-sell";
 const icon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -88,6 +89,17 @@ export function canSimplifyBattleDrop(drop) {
   return ["gear", "card", "egg"].includes(drop.kind) && !drop.roll && !drop.result;
 }
 
+export function readDropMode(storage) {
+  let saved;
+  try { saved = storage?.getItem(COMPACT_KEY); } catch { return "off"; }
+  // The former skip switch stored "1". Only that legacy value upgrades to cards.
+  if (saved === "1") {
+    try { storage.setItem(COMPACT_KEY, "compact"); } catch { /* Read-only storage. */ }
+    return "compact";
+  }
+  return DROP_MODES.includes(saved) ? saved : "off";
+}
+
 export function battleControlKeys(game) {
   // Party runs and world boss runs keep a fixed speed: no speed button.
   if (game.standaloneParty?.room?.pvpRules === "duel") return [];
@@ -129,23 +141,28 @@ export function mountMinimapToggle(root, endless, text) {
 }
 
 export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
-  pickLevel, pickChest, closePicker, checkpoint, dropName, toast, qualities = [],
+  pickLevel, pickChest, closePicker, checkpoint, dropName, toast, showCompactDrop, clearCompactDrops, qualities = [],
   root = document.getElementById("battle-controls"), storage }) {
-  if (!root || !enabled || game.standaloneParty?.room?.pvpRules === "duel" || game.endless || game.isStory || game.coop && !game.standaloneParty) return null;
+  if (!root || !enabled || game.standaloneParty?.room?.pvpRules === "duel" || game.script?.modScene || game.endless || game.isStory || game.coop && !game.standaloneParty) return null;
   // The auto group starts open on desktop and collapsed on phones (touch or narrow screens),
   // where it would cover the battle; the player's last choice is remembered either way.
-  let compact = false, settingsStorage;
+  let settingsStorage, dropLine;
   let autoOpen = !globalThis.matchMedia?.("(pointer: coarse), (max-width: 720px)").matches;
   try {
     settingsStorage = storage ?? globalThis.localStorage;
-    compact = !game.standaloneParty && settingsStorage?.getItem(COMPACT_KEY) === "1";
     const saved = settingsStorage?.getItem(AUTO_OPEN_KEY);
     if (saved === "1" || saved === "0") autoOpen = saved === "1";
   } catch { /* Session-only setting. */ }
+  let dropMode = game.standaloneParty ? "off" : readDropMode(settingsStorage);
+  const dropLabels = {
+    skip: () => text("Omitir", "Skip", "略過展示", "Pular", "表示省略"),
+    compact: () => text("Breve", "Mini", "精簡展示", "Breve", "簡易表示"),
+    off: () => text("Desactivar", "Off", "關閉", "Desligar", "オフ"),
+  };
   // The sell threshold is a device setting like the other shortcuts, so it carries into the next run.
   game.autoSell = qualities.length ? readAutoSell(settingsStorage, qualities.length) : null;
   const labels = {
-    compact: () => text("Omitir presentación del botín", "Skip drop display", "略過掉落展示", "Pular exibição dos drops", "ドロップ表示を省略"),
+    compact: () => text("Presentación del botín", "Drop display", "掉落展示", "Exibição de drops", "ドロップ表示"),
     autoPick: () => text("Auto habilidades", "Auto skills", "自動選取卡片", "Habilidades auto", "スキル自動"),
     autoChest: () => text("Auto cofres", "Auto chests", "自動選取寶箱", "Baús auto", "宝箱自動"),
     autoDeity: () => text("Auto Deity", "Auto deity", "自動選取神祇", "Deity auto", "神格自動"),
@@ -153,7 +170,7 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
     speed: () => text("Velocidad", "Battle speed", "戰鬥加速", "Velocidade", "戦闘速度"),
   };
   const shortLabels = {
-    compact: () => text("Omitir", "Skip", "略過展示", "Pular", "表示省略"),
+    compact: () => dropMode === "off" ? text("Botín", "Drops", "掉落展示", "Drops", "ドロップ") : dropLabels[dropMode](),
     autoPick: () => text("Cartas", "Cards", "選取卡片", "Cartas", "スキル"),
     autoChest: () => text("Cofre", "Chest", "選取寶箱", "Baú", "宝箱"),
     autoDeity: () => text("Deity", "Deity", "選取神祇", "Deity", "神格"),
@@ -161,7 +178,7 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
     speed: () => `${getSpeed()}×`,
   };
   const hints = {
-    compact: text("Omite la presentación del botín; conserva los premios.", "Show drops as brief notices; keep every reward.", "略過掉落展示，改用簡短提示；獎勵照常取得。", "Mostra drops em avisos curtos; mantém os prêmios.", "報酬をそのまま獲得し、表示を短い通知にします。"),
+    compact: text("Omitir muestra una línea. Breve destaca las cartas MVP y los huevos de mascota. Desactivar restaura la presentación completa.", "Skip shows one line. Mini shows a small card and highlights MVP cards and pet eggs. Off restores the full display.", "略過展示只顯示一行文字。精簡展示用小卡提示，王卡和寵物蛋會置頂並延長顯示時間。關閉後恢復完整展示。", "Pular mostra uma linha. Breve destaca cartas MVP e ovos de pet. Desligar restaura a exibição completa.", "表示省略は1行、簡易表示は小さなカードで表示します。MVPカードとペットの卵は長く表示します。オフで通常表示に戻ります。"),
     autoPick: text("Prioriza las habilidades enfocadas; las demás se eligen al azar.", "Prefer focused skills; otherwise choose at random.", "優先選擇已標記的技能，其餘依原規則隨機選擇。", "Prioriza habilidades marcadas; senão escolhe ao acaso.", "指定したスキルを優先し、それ以外はランダムに選びます。"),
     autoChest: text("Elige premios compatibles; los reemplazos se eligen a mano.", "Choose compatible rewards; select replacements by hand.", "自動選擇相容獎勵；需要替換現有物品時仍手動選擇。", "Escolhe prêmios compatíveis; trocas são manuais.", "適合する報酬を自動選択し、装備交換は手動で選びます。"),
     autoDeity: text("En Nv 20 la Deity va a la skill con más mejoras; en empate, a la enfocada.", "At Lv 20 the deity goes to your most-upgraded skill; a focused one wins a tie.", "Lv 20 時神祇自動放到升級次數最多的技能；同分時優先已標記的技能。", "No Nv 20 a Deity vai para a skill mais melhorada; no empate, a marcada.", "Lv 20 で神格を最も強化したスキルに付けます。同数なら指定したスキルを優先します。"),
@@ -207,25 +224,19 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
     button.dataset.battleControl = key;
     button.title = hints[key];
     button.innerHTML = `<span class="battle-control-icon">${ICONS[key]}</span><span class="battle-control-label"></span><span class="battle-control-check" aria-hidden="true">${icon('<path d="m5 12 4 4L19 6"/>')}</span>`;
-    if (key === "autoSell") {
-      button.setAttribute("aria-haspopup", "true");
-      button.setAttribute("aria-controls", "battle-sell-menu");
-    }
     button.addEventListener("click", event => {
       event.stopPropagation();
       if (game.state === "over" || game.player.dead) return;
+      if (key === "compact") return toggleMenu(key);
       // 賣出 is its own switch: on, a press turns it off; off, a press opens the quality menu.
       if (key === "autoSell") {
-        if (!wantsAutoSell(game, game.autoSell)) return setSellOpen(!sellOpen);
-        setSellOpen(false);
+        if (!wantsAutoSell(game, game.autoSell)) return toggleMenu(key);
+        closeMenu();
         setAutoSell(null);
         return update();
       }
       if (key === "speed") setSpeed(nextBattleSpeed(getSpeed()));
-      else if (key === "compact") {
-        compact = !compact;
-        try { settingsStorage?.setItem(COMPACT_KEY, compact ? "1" : "0"); } catch { /* Session-only setting. */ }
-      } else {
+      else {
         game[key] = !game[key];
         resolveBattleAutoChoice(game, key, { pickLevel, pickChest, closePicker });
       }
@@ -244,15 +255,71 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
   }
   root.append(autoGroup);
 
-  // 賣出 opens a menu beside the strip. The strip scrolls (and clips) on short screens,
-  // so the menu lives in the HUD and is placed next to the button.
-  const sellButton = buttons.get("autoSell");
-  const sellMenu = document.createElement("div");
-  sellMenu.id = "battle-sell-menu";
-  sellMenu.className = "battle-sell-menu";
-  sellMenu.setAttribute("role", "menu");
-  sellMenu.hidden = true;
-  let sellOpen = false;
+  // Both menus live outside the scrollable strip so short screens won't clip them.
+  const menus = new Map();
+  let openKey = null;
+  function createMenu(key, id) {
+    const button = buttons.get(key);
+    if (!button) return;
+    const menu = document.createElement("div");
+    menu.id = id;
+    menu.className = "battle-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    button.setAttribute("aria-haspopup", "true");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", id);
+    (hud ?? root.parentElement ?? document.body).append(menu);
+    menus.set(key, menu);
+    for (const type of ["pointerdown", "pointerup", "dblclick"]) {
+      menu.addEventListener(type, event => event.stopPropagation());
+    }
+    menu.addEventListener("keydown", event => {
+      event.stopPropagation();
+      if (event.key === "Escape") { event.preventDefault(); closeMenu(true); }
+      else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const items = [...menu.querySelectorAll("button")];
+        const index = items.indexOf(document.activeElement);
+        items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+      }
+    });
+    return menu;
+  }
+  const sellMenu = createMenu("autoSell", "battle-sell-menu");
+  const dropMenu = createMenu("compact", "battle-drop-menu");
+  function menuOption(name, role, select) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "battle-menu-option";
+    option.setAttribute("role", role);
+    option.innerHTML = `<span></span><span class="battle-menu-check" aria-hidden="true">${icon('<path d="m5 12 4 4L19 6"/>')}</span>`;
+    option.firstElementChild.textContent = name;
+    option.addEventListener("click", event => {
+      event.stopPropagation();
+      if (game.state === "over" || game.player.dead) return closeMenu(true);
+      select();
+    });
+    return option;
+  }
+  function renderDropMenu() {
+    dropMenu.replaceChildren(...DROP_MODES.map(mode => {
+      const option = menuOption(dropLabels[mode](), "menuitemradio", () => {
+        if (mode !== dropMode) {
+          dropLine?.remove();
+          if (dropMode === "compact") clearCompactDrops();
+          dropMode = mode;
+          try { settingsStorage?.setItem(COMPACT_KEY, mode); } catch { /* Session-only setting. */ }
+          checkpoint();
+        }
+        closeMenu(true);
+      });
+      option.dataset.dropMode = mode;
+      option.setAttribute("aria-checked", String(mode === dropMode));
+      return option;
+    }));
+  }
+
   const qualityName = quality => String(qualities[quality]?.name ?? "");
   function setAutoSell(quality) {
     game.autoSell = quality;
@@ -273,21 +340,14 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
   }
   function renderSellMenu() {
     const options = qualities.map((_, quality) => {
-      const option = document.createElement("button");
-      option.type = "button";
-      option.className = `battle-sell-option q${quality}`;
-      option.dataset.quality = String(quality);
-      option.setAttribute("role", "menuitemcheckbox");
-      option.innerHTML = `<span class="battle-sell-name"></span><span class="battle-sell-check" aria-hidden="true">${icon('<path d="m5 12 4 4L19 6"/>')}</span>`;
-      option.querySelector(".battle-sell-name").textContent = qualityName(quality);
-      option.addEventListener("click", event => {
-        event.stopPropagation();
-        if (game.state === "over" || game.player.dead) return setSellOpen(false, true);
+      const option = menuOption(qualityName(quality), "menuitemcheckbox", () => {
         // The menu stays open to show what is now sold; pressing elsewhere closes it.
         setAutoSell(quality);
         markSellOptions(quality, "aria-checked");
         update();
       });
+      option.classList.add("battle-sell-option", `q${quality}`);
+      option.dataset.quality = String(quality);
       option.addEventListener("pointerenter", () => markSellOptions(quality, "preview"));
       option.addEventListener("focus", () => { if (option.matches(":focus-visible")) markSellOptions(quality, "preview"); });
       return option;
@@ -296,13 +356,14 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
     markSellOptions(wantsAutoSell(game, game.autoSell) ? game.autoSell : null, "aria-checked");
   }
 
-  function placeSellMenu() {
-    if (!sellButton || sellMenu.hidden) return;
-    const host = sellMenu.offsetParent ?? document.body;
-    const area = host.getBoundingClientRect(), at = sellButton.getBoundingClientRect(), strip = root.getBoundingClientRect();
+  function placeMenu() {
+    const menu = menus.get(openKey), button = buttons.get(openKey);
+    if (!menu) return;
+    const host = menu.offsetParent ?? document.body;
+    const area = host.getBoundingClientRect(), at = button.getBoundingClientRect(), strip = root.getBoundingClientRect();
     // HUD children carry the UI scale as CSS zoom, which also scales their own left/top.
-    const zoom = Number.parseFloat(getComputedStyle(sellMenu).zoom) || 1;
-    const { width } = sellMenu.getBoundingClientRect(), gap = 6;
+    const zoom = Number.parseFloat(getComputedStyle(menu).zoom) || 1;
+    const { width } = menu.getBoundingClientRect(), gap = 6;
     // Open toward the middle of the screen: left of the strip on the right side, and the reverse.
     const toLeft = at.left + at.width / 2 > (globalThis.innerWidth ?? area.width) / 2;
     let left = toLeft ? strip.left - width - gap : strip.right + gap;
@@ -312,58 +373,51 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
     const pause = document.querySelector("#touch-ui .tc-pause")?.getBoundingClientRect();
     if (pause?.width && pause.left < left + width && pause.right > left) ceiling = Math.max(ceiling, pause.bottom + 4);
     // Short landscape phones scroll the list rather than run past the screen.
-    sellMenu.style.maxHeight = `${Math.max(80, Math.floor((area.bottom - 4 - ceiling) / zoom))}px`;
-    const { height } = sellMenu.getBoundingClientRect();
+    menu.style.maxHeight = `${Math.max(80, Math.floor((area.bottom - 4 - ceiling) / zoom))}px`;
+    const { height } = menu.getBoundingClientRect();
     // Line up with the button; a button low on the screen (phones) grows the menu upward instead.
     const below = at.top + height <= area.bottom - 4;
     const top = Math.max(ceiling, Math.min(below ? at.top : at.bottom - height, area.bottom - height - 4));
-    sellMenu.style.left = `${Math.round((left - area.left) / zoom)}px`;
-    sellMenu.style.top = `${Math.round((top - area.top) / zoom)}px`;
-    sellMenu.dataset.side = toLeft ? "left" : "right";
+    menu.style.left = `${Math.round((left - area.left) / zoom)}px`;
+    menu.style.top = `${Math.round((top - area.top) / zoom)}px`;
+    menu.dataset.side = toLeft ? "left" : "right";
   }
 
-  function setSellOpen(open, refocus = false) {
-    open = !!open && !!sellButton && !sellButton.disabled && !root.hidden;
-    if (open === sellOpen) return;
-    sellOpen = open;
-    if (open) renderSellMenu();
-    sellMenu.hidden = !open;
-    sellButton?.setAttribute("aria-expanded", String(open));
-    placeSellMenu();
-    if (open) (sellMenu.querySelector('[aria-checked="true"]') ?? sellMenu.querySelector("button"))?.focus({ preventScroll: true });
-    else if (refocus) sellButton?.focus({ preventScroll: true });
+  function closeMenu(refocus = false) {
+    if (!openKey) return;
+    const button = buttons.get(openKey);
+    menus.get(openKey).hidden = true;
+    openKey = null;
+    button.setAttribute("aria-expanded", "false");
+    if (refocus) button.focus({ preventScroll: true });
     update();
   }
-  const menuEvents = new AbortController();
-  if (sellButton) {
-    sellButton.setAttribute("aria-expanded", "false");
-    (hud ?? root.parentElement ?? document.body).append(sellMenu);
-    // Battle movement also listens on the page: keep menu gestures local.
-    for (const type of ["pointerdown", "pointerup", "dblclick"]) {
-      sellMenu.addEventListener(type, event => event.stopPropagation());
-    }
-    sellMenu.addEventListener("pointerleave", () => markSellOptions(null, "preview"));
-    sellMenu.addEventListener("keydown", event => {
-      event.stopPropagation();
-      const items = [...sellMenu.querySelectorAll("button")];
-      const index = items.indexOf(document.activeElement);
-      if (event.key === "Escape") { event.preventDefault(); setSellOpen(false, true); }
-      else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        items[(index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
-      }
-    });
-    document.addEventListener("pointerdown", event => {
-      if (sellOpen && !sellMenu.contains(event.target) && !sellButton.contains(event.target)) setSellOpen(false);
-    }, { capture: true, signal: menuEvents.signal });
-    window.addEventListener("resize", placeSellMenu, { signal: menuEvents.signal });
+  function toggleMenu(key) {
+    if (openKey === key) return closeMenu();
+    closeMenu();
+    openKey = key;
+    const menu = menus.get(key);
+    if (key === "compact") renderDropMenu();
+    else renderSellMenu();
+    menu.setAttribute("aria-label", labels[key]());
+    menu.hidden = false;
+    buttons.get(key).setAttribute("aria-expanded", "true");
+    update();
+    (menu.querySelector('[aria-checked="true"]') ?? menu.querySelector("button"))?.focus({ preventScroll: true });
   }
+  const menuEvents = new AbortController();
+  sellMenu?.addEventListener("pointerleave", () => markSellOptions(null, "preview"));
+  document.addEventListener("pointerdown", event => {
+    if (openKey && !menus.get(openKey).contains(event.target) && !buttons.get(openKey).contains(event.target)) closeMenu();
+  }, { capture: true, signal: menuEvents.signal });
+  window.addEventListener("resize", placeMenu, { signal: menuEvents.signal });
+  root.addEventListener("scroll", placeMenu, { capture: true, signal: menuEvents.signal });
 
   let signature = "";
   function update() {
     root.hidden = game.state === "over";
-    if (sellOpen && (root.hidden || !autoOpen || game.player.dead)) setSellOpen(false);
-    const state = [compact, autoOpen, game.autoPick, game.autoChest, game.autoDeity, game.autoSell, sellOpen, getSpeed(), game.player.dead, labels.speed(), qualityName(game.autoSell ?? 0)];
+    if (openKey && (root.hidden || !autoOpen || game.player.dead)) return closeMenu();
+    const state = [dropMode, autoOpen, game.autoPick, game.autoChest, game.autoDeity, game.autoSell, openKey, getSpeed(), game.player.dead, labels.speed(), qualityName(game.autoSell ?? 0)];
     const next = JSON.stringify(state);
     if (signature === next) return;
     signature = next;
@@ -376,8 +430,9 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
     const off = text("No", "Off", "關", "Desligado", "オフ");
     for (const [key, button] of buttons) {
       const selling = key === "autoSell" && wantsAutoSell(game, game.autoSell);
-      const active = key === "compact" ? compact : key === "speed" ? getSpeed() > 1 : key === "autoSell" ? selling : !!game[key];
-      const suffix = key === "speed" ? ` ${getSpeed()}×` : `${text(": ", ": ", "：", ": ", "：")}${selling ? qualityName(game.autoSell) : active ? on : off}`;
+      const active = key === "compact" ? dropMode !== "off" : key === "speed" ? getSpeed() > 1 : key === "autoSell" ? selling : !!game[key];
+      const value = key === "compact" ? dropLabels[dropMode]() : selling ? qualityName(game.autoSell) : active ? on : off;
+      const suffix = key === "speed" ? ` ${getSpeed()}×` : `${text(": ", ": ", "：", ": ", "：")}${value}`;
       const fullLabel = labels[key]() + suffix;
       const label = button.querySelector(".battle-control-label");
       label.textContent = shortLabels[key]();
@@ -389,10 +444,10 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
         label.append(quality);
       }
       // The speed button shows only "2×"; its accessible name still says what it is.
-      button.setAttribute("aria-label", key === "speed" ? fullLabel : shortLabels[key]() + suffix);
+      button.setAttribute("aria-label", key === "speed" || key === "compact" ? fullLabel : shortLabels[key]() + suffix);
       button.title = `${fullLabel}\n${hints[key]}`;
       button.classList.toggle("active", active);
-      button.classList.toggle("open", key === "autoSell" && sellOpen);
+      button.classList.toggle("open", key === openKey);
       button.disabled = game.player.dead;
       if (key === "autoSell") {
         if (selling) button.removeAttribute("aria-haspopup");
@@ -401,38 +456,48 @@ export function mountBattleControls({ game, enabled, text, getSpeed, setSpeed,
         else button.removeAttribute("aria-pressed");
       } else if (key !== "speed") button.setAttribute("aria-pressed", String(active));
     }
-    if (sellOpen) placeSellMenu();
+    if (openKey) placeMenu();
   }
   update();
-  // Portrait phones stack the strip under the buff icons, which wrap onto more rows as buffs
-  // accumulate; follow their bottom edge so the strip never covers them.
-  const buffs = hud?.querySelector("#buffs");
-  const clearBuffs = () => {
-    if (!buffs || !hud) return;
-    const hudTop = hud.getBoundingClientRect().top, rect = buffs.getBoundingClientRect();
-    root.style.setProperty("--battle-controls-top", rect.height > 0 ? `${Math.ceil(rect.bottom - hudTop + 6)}px` : "0px");
-  };
-  let buffWatch = null;
-  if (buffs && typeof ResizeObserver === "function") {
-    buffWatch = new ResizeObserver(clearBuffs);
-    buffWatch.observe(buffs);
-    clearBuffs();
+  // In narrow portrait windows the controls sit under the clock. Its height
+  // also includes the optional finish and level-up buttons.
+  const timer = hud?.querySelector("#timer-box");
+  let timerWatch;
+  if (timer && typeof ResizeObserver === "function") {
+    const measureTimer = () => root.style.setProperty("--battle-timer-height", timer.offsetHeight + "px");
+    timerWatch = new ResizeObserver(measureTimer);
+    timerWatch.observe(timer);
+    measureTimer();
   }
   return {
     update,
     reveal(drop, done) {
-      if (drop.autoSold && canSimplifyBattleDrop(drop)) {
-        toast(`${text("Vendido", "Sold", "已賣出", "Vendido", "売却")}${text(": ", ": ", "：", ": ", "：")}${dropName(drop)}`, drop.quality);
-        drop.closed?.();
-        done();
-        return true;
+      if (!canSimplifyBattleDrop(drop) || (dropMode === "off" && !drop.autoSold)) return false;
+      const sold = drop.autoSold ? text("Vendido", "Sold", "已賣出", "Vendido", "売却") : "";
+      if (dropMode === "compact") {
+        showCompactDrop(drop, sold);
+      } else {
+        const prefix = sold ? sold + text(": ", ": ", "：", ": ", "：") : "";
+        if (dropMode === "skip") dropLine?.remove();
+        const notice = toast(prefix + dropName(drop), drop.quality);
+        if (dropMode === "skip") {
+          dropLine = notice;
+          dropLine.classList.add("battle-drop-line");
+        }
       }
-      if (!compact || !canSimplifyBattleDrop(drop)) return false;
-      toast(dropName(drop), drop.quality);
       drop.closed?.();
       done();
       return true;
     },
-    destroy() { menuEvents.abort(); sellMenu.remove(); buffWatch?.disconnect(); root.style.removeProperty("--battle-controls-top"); root.hidden = true; root.replaceChildren(); hud?.classList.remove("has-battle-controls"); },
+    destroy() {
+      menuEvents.abort();
+      for (const menu of menus.values()) menu.remove();
+      dropLine?.remove();
+      timerWatch?.disconnect();
+      root.style.removeProperty("--battle-timer-height");
+      root.hidden = true;
+      root.replaceChildren();
+      hud?.classList.remove("has-battle-controls");
+    },
   };
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {once} from "node:events";
 import {test} from "node:test";
 import {accountMode, officialAPI, officialSite} from "../ro-survivors-frontend-2026-12-02/official-account.js";
+import {siteSessions} from "../ro-survivors-frontend-2026-12-02/official-session.js";
 import {gameRequest, serveGame} from "../ro-survivors-frontend-2026-12-02/official-game-access.js";
 
 test("hosted forks always use the official login even with an edited local allowlist", () => {
@@ -15,6 +16,40 @@ test("hosted forks always use the official login even with an edited local allow
   const own = new URL("https://self.example");
   assert.equal(accountMode(own,"https://game.example",["https://game.example"],false),"direct");
   assert.equal(accountMode(own,"https://other.example",["https://game.example"],false),null);
+});
+
+test("warehouse acknowledgement belongs only to the remembered approval and site", t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis,"localStorage");
+  const values = new Map();
+  Object.defineProperty(globalThis,"localStorage",{configurable:true,value:{
+    getItem:key=>values.get(key) ?? null,
+    setItem:(key,value)=>values.set(key,value),
+    removeItem:key=>values.delete(key),
+  }});
+  t.after(()=>{
+    if (previous) Object.defineProperty(globalThis,"localStorage",previous);
+    else delete globalThis.localStorage;
+  });
+  const site = siteSessions("https://one.example");
+  const other = siteSessions("https://two.example");
+  const remember = acknowledged => {
+    const session = site.create();
+    values.set(session.key,"fixture");
+    assert.ok(session.activate(acknowledged));
+    return session;
+  };
+  const original = remember();
+  assert.equal(site.restore(original.id).sawWarehouseNotice(),false);
+  site.forgetPrevious();
+  const confirmed = remember(true);
+  assert.equal(other.restore(confirmed.id),undefined);
+  assert.equal(site.restore(confirmed.id).sawWarehouseNotice(),true);
+  site.forgetPrevious();
+  assert.equal(site.restore(confirmed.id),undefined);
+  const next = remember(false);
+  assert.equal(site.restore(next.id).sawWarehouseNotice(),false);
+  next.forget();
+  assert.equal(site.restore(next.id),undefined);
 });
 
 test("only named game operations are allowed, including guild management", async () => {

@@ -1,4 +1,5 @@
 import {createWhisperIdentity,createWhisperTransport} from "./standalone-town-whisper.js";
+import {text as label} from "./official-text.js";
 import {CHAT_INTERVAL,TOWN_MAP,TOWN_VERSION,cleanText,validPeerId,validWhisperKey} from "./standalone-town-protocol.js";
 
 // The south gate is anonymous. Keep its ephemeral identity separate from
@@ -8,6 +9,10 @@ export async function createTownInbox({client,active,send,room,chat,exit}) {
   const dialog = document.getElementById("town-whispers");
   const list = dialog.querySelector("#town-contacts");
   const search = dialog.querySelector("input[type=search]");
+  dialog.ariaLabel = dialog.querySelector("h2").textContent = label("南門密語", "South Gate whispers");
+  dialog.querySelector("header button").ariaLabel = label("關閉", "Close");
+  search.previousSibling.data = label("選擇密語對象", "Choose a player");
+  search.placeholder = label("搜尋角色名稱", "Search characters");
   const peers = new Map();
   let closed = false, last = -Infinity, latest, unread = new Map();
   const online = () => !closed && !!active();
@@ -38,11 +43,11 @@ export async function createTownInbox({client,active,send,room,chat,exit}) {
       const button = document.createElement("button");
       button.type = "button";
       const count = unread.get(peer.request_id);
-      button.textContent = peer.name + " · " + peer.id.slice(0,8) + (count ? "（"+count+" 則未讀）" : "");
+      button.textContent = peer.name + " · " + peer.id.slice(0,8) + (count ? " (" + label("{0} 則未讀", "{0} unread").replace("{0}", count) + ")" : "");
       button.onclick = () => chat.open(peer);
       list.append(button);
     }
-    if (!visible.length) list.textContent = query ? "找不到這位玩家。" : "目前沒有其他玩家在線。";
+    if (!visible.length) list.textContent = query ? label("找不到這位玩家。", "Player not found.") : label("目前沒有其他玩家在線。", "No other players online.");
   }
   search.oninput = render;
   dialog.querySelector("header button").onclick = exit;

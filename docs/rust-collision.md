@@ -2,14 +2,15 @@
 
 遊戲仍是靜態網站，使用者不需要安裝 Rust。建置好的 [collision.wasm](../ro-survivors-frontend-2026-12-02/build/collision.wasm) 隨遊戲發布。可在遊戲網址加上 `?collision=js`，讓這次開頁完全使用原有 JavaScript 碰撞邏輯並跳過 WASM 下載。
 
-本次產物為 2,986 bytes，首次進入戰鬥時載入。遊戲的 Service Worker 會在使用快取與儲存下載內容前驗證 SHA-256。離線強制重新載入時也能沿用驗證通過的快取。首頁多載入一個 JS 介面檔，本機伺服器啟用 gzip 時測得 2,782 bytes。這兩個數字不含 HTTP 標頭。
+本次產物為 2,993 bytes，首次進入戰鬥時載入。遊戲的 Service Worker 會在使用快取與儲存下載內容前驗證 SHA-256。離線強制重新載入時也能沿用驗證通過的快取。首頁多載入一個 JS 介面檔，本機伺服器啟用 gzip 時測得 2,877 bytes。這兩個數字不含 HTTP 標頭。
 
 ## 責任分工
 
 - [Rust 核心](../rust/collision/src/lib.rs) 建立空間網格、查詢候選鄰居、判斷圓形重疊並計算推擠。大型怪物另行處理，保留 Boss 的推擠倍率與 T3 的位移規則。
 - [JS 介面](../ro-survivors-frontend-2026-12-02/standalone-collision.js) 在首次準備戰鬥時非同步下載及編譯一次。模組就緒後，從下一個邏輯步開始使用 Rust，沒有怪物數量下限。載入中、瀏覽器不支援、下載或執行失敗時，遊戲使用原有 JS 實作。戰鬥或首頁不會等待編譯。
 - 追蹤目標、地圖通行、技能、渲染、連線、存檔及 MOD 仍由原遊戲管理。每個世界有獨立的 WASM 記憶體，MOD 不需要知道記憶體配置。
-- 目前每個 WASM 實例使用 512 KiB 線性記憶體。JS 的二進位輸入陣列依需求成長，最多 128 KiB。每步只複製當下有效資料，例如從 3,000 隻降至 60 隻後，僅複製 1,920 bytes。超過 4,096 筆怪物或 65,536 格索引容量時，該步改用 JS，下一步仍可恢復 WASM。這些數字不限制關卡可以生成的怪物數量。
+- 每個 WASM 實例使用 704 KiB 線性記憶體。JS 的二進位輸入陣列依需求成長，最多 256 KiB。每步只複製當下有效資料，例如從 3,000 隻降至 60 隻後，僅複製 1,920 bytes。
+- 建立網格時，若怪物陣列超過 8,192 筆（含尚未移除的死亡怪物），或索引超過 65,536 格，該步改用 JS。下一步若兩者都在容量內，就會恢復 WASM。這些數字不限制關卡可以生成的怪物數量。
 
 ## 維持戰鬥順序
 
@@ -26,7 +27,8 @@
 完整測試會執行 Rust 建置檢查，使用 Rust 1.97.1，核心無外部 crate 依賴。一般前端開發與 Node 測試可直接使用版控中的 WASM。修改 Rust 後，從專案根目錄執行下列指令。
 
 ```sh
-rustup target add wasm32-unknown-unknown
+export RUSTUP_TOOLCHAIN=1.97.1
+rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target wasm32-unknown-unknown
 cargo test --locked --manifest-path rust/collision/Cargo.toml
 npm run build:collision
 npm run build:collision -- --check
@@ -35,7 +37,7 @@ npm run test:collision
 
 `--check` 只編譯並比對發布檔案，若編譯器版本不同，輸出位元組也可能不同。
 
-`npm run test:collision` 會核對實際 WASM 和遊戲中 JS 方法的座標結果。Chromium 測試在 1、10、59、60、300 隻的實際戰鬥中確認 Rust 的 `separate` 成功執行，並逐組比對 HTTP 503 時的 JS 戰鬥狀態。另測試手動停用及瀏覽器不支援 WASM，確認不發出下載請求且保留普通座標欄位。測試也涵蓋網格邊界、密集與稀疏場景、死亡、牆面修正、召喚、重疊、記憶體上限和執行中失敗。
+`npm run test:collision` 會核對實際 WASM 和遊戲中 JS 方法的座標結果。Node 測試涵蓋 8,192 筆的密集與稀疏場景、滿載時的召喚、8,193 筆時的 JS 備援，以及回到 8,192 筆時恢復 WASM。Chromium 測試在 1、10、59、60、300 隻的實際戰鬥中確認 Rust 的 `separate` 成功執行，並逐組比對 HTTP 503 時的 JS 戰鬥狀態。另測試手動停用及瀏覽器不支援 WASM，確認不發出下載請求且保留普通座標欄位。測試也涵蓋網格邊界、死亡、牆面修正、重疊和執行中失敗。
 
 ## 效能重測
 

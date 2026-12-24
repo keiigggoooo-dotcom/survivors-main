@@ -1,9 +1,11 @@
-import { uiText } from "./standalone-pt-br.js";
-import {emblem} from "./standalone-guild-war-emblem.js";
+import { uiText } from "./standalone-ui-text.js";
+import {emblem,setEmblemTranslator} from "./standalone-guild-war-emblem.js";
 export {emblem,guildEmblemArt} from "./standalone-guild-war-emblem.js";
+setEmblemTranslator(uiText);
 // Guild data lives in the signed-in account service, never the local save.
 // Town advertises invite availability separately from the guild nameplate.
-export let guildService;
+export let guildService, guildArtifactRules;
+export function requestBattlePass(){return guildService?.battlePass();}
 
 const errors = {
   denied:"你沒有這項權限。", changed:"會籍或邀請已變更，請確認最新名單。",
@@ -14,11 +16,16 @@ const errors = {
   profile_required:"請先設定玩家 ID。", metal_required:"請先至南門領取華麗金屬。",
   town_required:"請在南門連線後再領取。", transfer_required:"請先移交會長職位。",
   checked_in:"今天已簽到，明天再來吧。", level_max:"公會已達最高等級。",
+  merit_low:"公會戰功不足，請先累積戰功。", invalid_chest:"請選擇開啟 1 箱或 10 箱。",
+  chest_changed:"寶箱已更新，請核對開箱紀錄。這次沒有重複扣款。",
+  invalid_artifact:"找不到這件神器。", artifact_changed:"神器狀態已變更，請核對最新紀錄。",
+  artifact_unbalanced:"公會戰功或材料紀錄不符，本次未扣款或扣料，請聯絡管理員。",
+  already_renting:"每人限租一件，請先歸還。", materials_low:"公會材料不足，請先開啟寶箱。",
   research_closed:"研發魔物尚未開放。",
   research_learned:"這項研發已完成。", research_no_points:"沒有可用的研發點。",
   level_required:"公會達到 Lv.2 後，會長才能上傳自訂會徽。",
 };
-const tabs = {info:"情報", members:"成員", roles:"職位", notice:"公告", research:"研發"};
+const tabs = {info:"情報", members:"成員", roles:"職位", notice:"公告", research:"研發", chest:"寶箱"};
 const places = {select:"角色選擇", menu:"主選單", town:"普隆德拉南門", plaza:"噴泉廣場",
   battle:"單人遠征", party:"組隊戰鬥", pvp:"對戰中"};
 const lastOnlineFormat = () => new Intl.DateTimeFormat(uiText("zh-TW"), {
@@ -117,6 +124,13 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
   let tab = "info", proposed = "", unread = false, timer;
   let directorySort = "level", directoryPage = 1, createFirst = false;
   const guild = () => data?.guild;
+  let showArtifacts=false;
+  let rental;
+  function rentalChanged(item,previous) {
+    watch();
+    game?.onGuildArtifactChange?.(item,previous);
+    town?.refreshArtifact?.();
+  }
   const rights = () => guild()?.roles[guild().rank];
   // Only the public nameplate can outlive a play lease, and only during
   // this account's current visit. Chat, permissions and invites use live data.
@@ -213,6 +227,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     timer = null;
     content.inert = nav.inert = refresh.disabled = false;
     data = undefined;
+    rental?.sync();
     pending = writing = unread = false;
     proposed = "";
     town?.syncGuild(null);
@@ -229,8 +244,9 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     if (error?.code === "PGRST202") return uiText("此伺服器尚未開放公會。");
     return uiText("無法連線至公會服務，請重新整理。");
   }
-  async function rpc(name, args) {
-    const response = await getClient().rpc(name, args);
+  async function rpc(name, args, signal) {
+    const request = getClient().rpc(name, args);
+    const response = await (signal ? request.abortSignal(signal) : request);
     if (response.error) throw response.error;
     return response.data;
   }
@@ -240,8 +256,17 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     const read = ++reading;
     const waiting=applicationInbox.length;
     try {
-      const next = await rpc("ro_guild_snapshot");
+      const requestedAt = performance.now();
+      const {artifact_now,...next} = await rpc("ro_guild_snapshot");
+      // Guests never need the rental rules. Check for an account switch
+      // again after the import before applying this authenticated snapshot.
+      if (next.guild?.artifact_chest && !guildArtifactRules) {
+        guildArtifactRules=await import("./standalone-guild-artifacts.js");
+      }
       if (reading !== read || !ready()) return;
+      if (guildArtifactRules && !rental) {
+        rental=guildArtifactRules.createGuildRental(rentalChanged,()=>{ if (!document.hidden) void load(); });
+      }
       const switched = guild()?.member_id !== next.guild?.member_id;
       const leaderChanged = (guild()?.rank===0) !== (next.guild?.rank===0);
       const oldBadge = badge();
@@ -254,6 +279,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
         unread = false;
       }
       data = next;
+      rental?.sync(guild(),artifact_now,performance.now()-requestedAt);
       const members=guild()?.members.filter(member=>member.member_id!==guild().member_id) ?? [];
       chat.sync(members.concat(data.application_contacts ?? []));
       for (const {peer,text,messageId} of applicationInbox.splice(0,waiting)) deliverApplication(peer,text,messageId);
@@ -267,7 +293,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
           JSON.stringify(oldBadge) !== JSON.stringify(badge())) town?.refresh();
       if (dialog.open && (force || switched || changed)) {
         const editing = content.contains(document.activeElement) && !document.activeElement.closest(".guild-directory-header,.guild-directory,.guild-application,.guild-application-reply");
-        if (force || switched || (tab==="info" && leaderChanged) || (tab==="research" || !editing) && !content.querySelector("[data-dirty]")) {
+        if (force || switched || (tab==="info" && leaderChanged) || (tab==="research" || tab==="chest" || !editing) && !content.querySelector("[data-dirty]")) {
           render();
         } else {
           // A settlement can arrive while a guild form has unsaved edits.
@@ -312,12 +338,14 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
         const reason = action==="create" && result==="name_taken" ? uiText("這個公會名稱已有人使用，華麗金屬已保留。") : uiText(errors[result]);
         message(reason ?? uiText("操作未完成，請重新整理。"), true);
         const staleListing = action==="apply" && ["full","pending","missing"].includes(result);
-        if (action!=="research" && !staleListing && !["changed","denied","already_joined","checked_in","level_max","level_required","rename_cooldown"].includes(result)) return;
+        if (action!=="research" && !action.startsWith("artifact_") && !staleListing && !["changed","denied","already_joined","checked_in","level_max","level_required","rename_cooldown"].includes(result)) return;
       }
       // A concurrent broadcast must not supersede the post-write refresh.
       await load(true,true);
+      return result==="ok" && started===version;
     } catch (error) {
-      if (started === version) message(failure(error), true);
+      if (started === version) message(action==="artifact_chest" && !error?.code
+        ? "未收到開箱結果，請重新整理查看紀錄。" : failure(error), true);
     } finally {
       if (started === version) {
         writing = false;
@@ -593,7 +621,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     const member = guild()?.member_id;
     const available = () => member && member===guild()?.member_id && ready() && dialog.open &&
       !town?.busy() && town?.warParty()!==null && ["select","town","plaza"].includes(game.scene().place);
-    if (!available()) return message(uiText("請取消配對，並確認一般隊伍全員在線、同屬一個公會。"),true);
+    if (!available()) return message(uiText("請取消配對，並確認隊伍不超過三人、全員在線、同屬一個公會。"),true);
     const character = game.scene().read();
     if (!character) return message(uiText("請先選擇出戰角色。"),true);
     openingWar = true;
@@ -606,18 +634,28 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
       war = openGuildWar({
         profile:{name:character.name,look:game.war.appearance(character)}, guild:guild().name,member,
         getMerit:()=>guild()?.war_merit,
-        native:game.war, emblem, current:{talents:character.talents,spec:character.spec,
+        native:game.war, emblem, current:{id:character.id,level:character.level,stats:character.stats,
+          talents:character.talents,spec:character.spec,
           advancedJob:character.advancedJob,secondarySpec:character.secondarySpec},
         getParty:()=>town?.busy()?null:town?.warParty(),
         takeParty:()=>town?.takeWarParty(),
-        ticket:async()=>member===guild()?.member_id && ready() ? rpc("ro_guild_war_pass") : null,
+        // A stuck request would hold up every later one, and the war with it.
+        // Not being able to ask is no answer either. The war tries again later.
+        ticket:async()=>{
+          if(member!==guild()?.member_id)return null;
+          if(!ready())throw Error("offline");
+          return rpc("ro_guild_war_pass",undefined,AbortSignal.timeout(8000));
+        },
         suspend:()=>dialog.close(),
         resume:()=>{
           if(member!==guild()?.member_id||!ready())return false;
           open();
           return true;
         },
-        onClose:()=>{war=undefined;}
+        onClose:()=>{
+          war=undefined;
+          if(data&&!ready())reset({keepTownBadge:true});
+        }
       });
     } catch { message(uiText("無法載入公會戰，請稍後再試。"),true); }
     finally { openingWar=false; }
@@ -864,6 +902,254 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     }
   }
   let selectedTech="expand";
+  function renderArtifacts(g) {
+    const {pool,stock,recipes,artifacts,rent_seq}=g.artifact_chest;
+    const mine=Object.values(artifacts).some(inventory=>inventory.loans.some(loan=>loan.borrower===g.member_id));
+    const leader=g.rank===0;
+    const list=el("div",null,"guild-artifacts");
+    list.append(el("p","免費租用 2 小時，每人限一件。到期或離會自動歸還，會長可隨時收回。"),
+      el("small",uiText("五種裝備都可重複鍛造、多人同時租用。南門所有玩家都看得到外觀，租用者在一般單人、組隊遠征、公會戰和 PK 場享有加成，公平 PvP 只顯示外觀。")));
+    const time=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hourCycle:"h23",hour:"2-digit",minute:"2-digit"});
+    const prices=Object.values(recipes);
+    const common=pool.filter(({id})=>prices.length && prices[0][id] &&
+      prices.every(recipe=>recipe[id]===prices[0][id]));
+    function showCosts(parts,recipe) {
+      const costs=el("div",null,"guild-recipe");
+      for (const {id,name} of parts) {
+        const have=stock[id]??0;
+        const part=el("span",null,have<recipe[id]?"short":"");
+        const image=el("img");
+        image.src="./assets/items/"+id+".png";
+        image.alt="";
+        part.append(image,name,el("b",have+"/"+recipe[id]));
+        costs.append(part);
+      }
+      return costs;
+    }
+    if (common.length) list.append(el("strong","共用鍛造材料（庫存／需求）"),showCosts(common,prices[0]));
+    for (const [item,name,effect] of guildArtifactRules.guildArtifacts) {
+      const recipe=recipes[item];
+      if (!recipe) continue;
+      const {total,loans}=artifacts[item]??{total:0,loans:[]};
+      const available=total-loans.length;
+      const card=el("section",null,"guild-artifact");
+      card.dataset.item=item;
+      const title=el("div");
+      const icon=el("img");
+      icon.src="./assets/items/"+item+".png";
+      icon.alt="";
+      title.append(el("strong",name),el("small",effect),
+        el("small","可借 "+available+" 件 · 共 "+total+" 件",available?"guild-online":""));
+      const actions=el("div",null,"guild-artifact-actions");
+      card.append(icon,title,actions);
+      const args={member_id:g.member_id,item};
+      if (available) {
+        const rent=button("租用",()=>confirmAction("免費租用"+name+" 2 小時？"+effect+"。會長可隨時收回。","確認租用",
+          ()=>act("artifact_rent",{...args,rent_seq},"已租用"+name+"，2 小時後自動歸還。")),true);
+        rent.disabled=mine;
+        if (mine) rent.title="請先歸還目前租用的物品。";
+        actions.append(rent);
+      } else if (!leader && !total) actions.append(el("small","未鍛造"));
+      const required=pool.filter(({id})=>recipe[id]);
+      const extra=required.filter(material=>!common.includes(material));
+      if (extra.length) {
+        const costs=showCosts(extra,recipe);
+        costs.classList.add("guild-recipe-extra");
+        costs.prepend(el("small","另需材料"));
+        card.append(costs);
+      }
+      if (leader) {
+        const needed=required.map(({id,name})=>name+" ×"+recipe[id]);
+        const enough=Object.entries(recipe).every(([id,n])=>(stock[id]??0)>=n);
+        const forge=button(total?"再鍛造":"鍛造",()=>confirmAction(
+          "消耗公會材料「"+needed.join("、")+"」鍛造第 "+(total+1)+" 件"+name+"？成品永久留在公會，材料無法退回。","確認鍛造",
+          ()=>act("artifact_forge",{...args,recipe,total},"已鍛造"+name+"，公會共持有 "+(total+1)+" 件。")),!total);
+        forge.disabled=!enough;
+        actions.append(forge);
+      }
+      for (const loan of loans) {
+        const self=loan.borrower===g.member_id;
+        const borrower=self?"你":findMember(loan.borrower)?.handle??"會員";
+        const row=el("div",null,"guild-loan");
+        row.append(el("small","#"+loan.copy+"　"+borrower+" 租用中 · 台灣時間 "+time.format(new Date(loan.expires_at))+" 到期"));
+        if (self) {
+          card.classList.add("mine");
+          row.classList.add("mine");
+        }
+        if (self || leader) {
+          const label=self?"歸還":"收回";
+          row.append(button(label,()=>confirmAction(
+            (self?"提前歸還":"強制收回 "+borrower+" 租用的")+name+" #"+loan.copy+"？租用效果將立即結束。","確認"+label,
+            ()=>act("artifact_return",{...args,version:loan.version},"已"+label+name+"。"))));
+        }
+        card.append(row);
+      }
+      list.append(card);
+    }
+    content.append(list);
+  }
+  // Reuse the festival reel. Only the matching server receipt decides where
+  // each strip lands. Skipping or leaving the panel never repeats a purchase.
+  function revealChest(drops,pool,summary) {
+    const prizes=drops.map(id=>pool.find(item=>item.id===id));
+    if (!dialog.open || showArtifacts) return;
+    if (prizes.some(item=>!item)) return message(summary);
+    const panel=el("div",null,"guild-draw");
+    panel.dataset.dirty=""; // Keep the reveal through background guild updates.
+    const multi=prizes.length>1;
+    const grid=el("div",null,"guild-draw-grid"+(multi?" multi":""));
+    grid.setAttribute("aria-hidden","true");
+    const skip=button(uiText("略過動畫"),()=>{
+      for (const animation of grid.getAnimations({subtree:true})) animation.finish();
+    },true);
+    const title=el("h3",uiText("神器材料寶箱")+" ×"+prizes.length);
+    const chest=el("img");
+    chest.src="./assets/sprites/chest_silver.png";
+    chest.alt="";
+    panel.append(row(chest,title,skip),grid);
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const icon=id=>{
+      const img=el("img");
+      img.src="./assets/items/"+id+".png";
+      img.alt="";
+      return img;
+    };
+    const reels=prizes.map((item,index)=>{
+      const card=el("div",null,"guild-draw-card");
+      const reel=el("div",null,"fe-reel");
+      const strip=el("div",null,"fe-strip");
+      const winner=icon(item.id);
+      if (!reduced) {
+        const stop=18;
+        strip.style.setProperty("--reel",stop);
+        strip.style.setProperty("--spin",multi?"1.3s":"1.7s");
+        strip.style.setProperty("--delay",index*95+"ms");
+        for (let i=0;i<stop+3;i++) {
+          strip.append(i===stop?winner:icon(pool[(i+index)%pool.length].id));
+        }
+        reel.append(strip);
+      }
+      if (multi) card.append(el("span",String(index+1).padStart(2,"0")));
+      card.append(reel,el("b"));
+      grid.append(card);
+      return {item,card,reel,strip,winner};
+    });
+    content.replaceChildren(panel);
+    content.scrollTop=0;
+    skip.focus({preventScroll:true});
+    let remaining=reels.length;
+    for (const {item,card,reel,strip,winner} of reels) {
+      const land=()=>{
+        if (!panel.isConnected) return;
+        reel.replaceChildren(winner);
+        card.querySelector("b").textContent=item.name;
+        card.classList.add("landed");
+        if (item.chance<=5) card.classList.add("rare");
+        if (--remaining===0) {
+          message(summary);
+          skip.textContent=uiText("完成");
+          skip.onclick=()=>{
+            render();
+            nav.querySelector('[data-page="chest"]')?.focus({preventScroll:true});
+          };
+        }
+      };
+      const spin=strip.getAnimations().find(a=>a.animationName==="fe-spin");
+      if (spin) spin.finished.then(land,land);
+      else land();
+    }
+  }
+  function renderChest(g) {
+    if (g.artifact_chest.recipes) {
+      const pages=el("div",null,"guild-chest-pages");
+      for (const [artifacts,label] of [[false,"材料寶箱"],[true,"神器租借"]]) {
+        const choose=button(label,()=>{showArtifacts=artifacts;message();render();},artifacts===showArtifacts);
+        choose.setAttribute("aria-pressed",String(artifacts===showArtifacts));
+        pages.append(choose);
+      }
+      content.append(pages);
+      if (showArtifacts) return renderArtifacts(g);
+    }
+    const {cost,pity,rare,pool,misses,opened,stock,history}=g.artifact_chest;
+    const {available}=g.war_merit;
+    const remaining=pity-misses;
+    const prize=pool.find(item=>item.id===rare).name;
+    const box=el("div",null,"guild-chest");
+    const head=el("div",null,"guild-chest-head");
+    const chest=el("img");
+    chest.src="./assets/sprites/chest_silver.png";
+    chest.alt="";
+    const title=el("div");
+    title.append(el("h3",uiText("神器材料寶箱")),el("small","全會已開 "+opened.toLocaleString("zh-TW")+" 箱"));
+    head.append(chest,title,meritInfo(g.war_merit));
+    const guarantee=el("div",null,"guild-chest-pity");
+    const meter=el("div");
+    meter.setAttribute("aria-hidden","true");
+    for(let i=0;i<pity;i++) meter.append(el("i",null,i<misses?"filled":""));
+    guarantee.append(el("strong",remaining===1?"下一箱必得"+prize:"最多再開 "+remaining+" 箱必得"+prize),meter,
+      el("small","單抽與十連共用鐵鏈保底。保底箱只出鐵鏈。"));
+    const table=el("table");
+    table.setAttribute("aria-label","神器材料機率與公會庫存");
+    const columns=table.createTHead().insertRow();
+    for (const label of ["每箱隨機 1 件","基本機率","公會庫存"]) columns.append(el("th",label));
+    const body=table.createTBody();
+    for (const {id,name,chance} of pool) {
+      const line=body.insertRow();
+      if (id===rare) line.className="rare";
+      const icon=el("img");
+      icon.src="./assets/items/"+id+".png";
+      icon.alt="";
+      line.insertCell().append(icon,name);
+      line.insertCell().textContent=chance+"%";
+      line.insertCell().textContent=(stock[id]??0).toLocaleString("zh-TW");
+    }
+    function rewards({drops}) {
+      return pool.flatMap(({id,name})=>{
+        const amount=drops.filter(value=>value===id).length;
+        return amount ? [{id,label:name+" ×"+amount}] : [];
+      });
+    }
+    async function draw(count) {
+      const ok=await act("artifact_chest",{member_id:g.member_id,count,cost,opened},uiText("已開啟 {0} 箱，材料已存入公會。",count));
+      if (!ok || tab!=="chest" || guild()?.member_id!==g.member_id) return;
+      // Match this purchase, even if another tab has opened more boxes.
+      const receipt=guild().artifact_chest?.history.find(r=>r.opened===opened+count);
+      if (receipt?.drops.length===count)
+        revealChest(receipt.drops,pool,uiText("本次獲得 {0}。",rewards(receipt).map(r=>r.label).join("、")));
+    }
+    box.append(head,guarantee,table);
+    if (g.rank===0) {
+      const actions=el("div",null,"guild-chest-actions");
+      for (const count of [1,10]) {
+        const price=count*cost;
+        const open=button("開 "+count+" 箱",()=>confirmAction(
+          "花費 "+price+" 點公會戰功開啟 "+count+" 箱？可用戰功將從 "+available.toLocaleString("zh-TW")+
+          " 降至 "+(available-price).toLocaleString("zh-TW")+"。材料歸公會所有。確認後無法退回戰功。",
+          "確認開箱",()=>draw(count)
+        ),count===1);
+        open.append(el("span",price+" 戰功"));
+        open.disabled=available<price;
+        actions.append(open);
+      }
+      box.append(actions);
+      if (available<cost) box.append(el("small","還差 "+(cost-available)+" 點戰功，公會戰結算後入帳。"));
+    } else box.append(el("small","每箱 "+cost+" 戰功，僅會長可開箱。材料歸公會所有。"));
+    const log=el("div",null,"guild-chest-log");
+    log.append(el("h3","最近開箱"));
+    if (!history.length) log.append(el("small","尚無開箱紀錄。"));
+    const time=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+    for (const {opener,opened_at,drops,spent} of history) {
+      const entry=el("div");
+      entry.append(el("small",time.format(new Date(opened_at))+"　"+opener+" · "+drops.length+" 箱 · −"+spent+" 戰功"));
+      const items=el("p");
+      for (const {id,label} of rewards({drops})) items.append(el("span",label,id===rare?"rare":""));
+      entry.append(items);
+      log.append(entry);
+    }
+    box.append(log);
+    content.append(box);
+  }
   function renderResearch(g) {
     const {points,ranks,capacity,guardian_open}=g.research;
     const leader=g.rank===0;
@@ -955,20 +1241,22 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     } else if (!data) content.append(el("p",uiText("正在讀取公會資料…")));
     else if (!guild()) renderEntry();
     else {
-      if (tab==="research" && !guild().research) tab="info";
+      if (tab==="research" && !guild().research || tab==="chest" && !guild().artifact_chest) tab="info";
       for (const [key,source] of Object.entries(tabs)) {
         const text = uiText(source);
+        if (key==="chest" && !guild().artifact_chest) continue;
         if (key==="research" && !guild().research) continue;
         const pick = button(text,()=>{if (key!=="members") chat.close();tab=key;message();render();},key===tab);
         pick.dataset.page=key;
         pick.setAttribute("aria-pressed",String(key===tab));
         nav.append(pick);
       }
-      ({info:renderInfo,members:renderMembers,roles:renderRoles,notice:renderNotice,research:renderResearch})[tab](guild());
+      ({info:renderInfo,members:renderMembers,roles:renderRoles,notice:renderNotice,research:renderResearch,chest:renderChest})[tab](guild());
     }
     indicators();
   }
   function open(name = "") {
+    showArtifacts=false;
     if (dialog.open || war?.inBattle) return;
     town?.stop();
     document.getElementById("game-friends").close();
@@ -1011,15 +1299,26 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     event.stopImmediatePropagation();
     open();
   },true);
-  // Only poll while someone is looking at the roster or reading guild chat.
+  // A rental also needs a fallback if a recall broadcast is lost in combat.
   let poll;
   function watch() {
     clearInterval(poll);
-    if (dialog.open || town?.readingGuild()) {
+    if (dialog.open || town?.readingGuild() || rental?.current()) {
       poll = setInterval(() => { if (!document.hidden) void load(); }, 15000);
     }
   }
   guildService = {
+    currentArtifact:()=>rental?.current(),
+    // The socket needs a fresh, opaque, one-use pass. Never send an account
+    // token, a guild membership ID, or a client-selected artifact.
+    async battlePass() {
+      const member=guild()?.member_id;
+      if(!member||!ready())return;
+      try {
+        const pass=await rpc("ro_guild_war_pass");
+        if(member===guild()?.member_id&&ready())return pass;
+      }catch { /* Guests and unverified accounts play without a rental. */ }
+    },
     readingChanged() {
       watch();
       if (town?.readingGuild()) void load();
@@ -1038,7 +1337,10 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
       }
     },
     reset, receive, receiveWhisper, badge, publicEmblem, canReceiveInvites,
-    leaseChanged() {
+    // A battle has its own connection and membership checks. It outlasts an
+    // account service that does not answer, but not another device taking over.
+    leaseChanged(unconfirmed=false) {
+      if (!ready() && unconfirmed && war?.inBattle) return;
       if (!ready()) reset({keepTownBadge:true});
       else { message(); void load(true); }
     },

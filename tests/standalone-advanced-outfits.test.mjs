@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { PNG } from "pngjs";
 import { advancedAppearance, advancedOutfit } from "../ro-survivors-frontend-2026-12-02/standalone-advanced-outfits.js";
 import { glastAdvancement } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim-story.js";
 import { validateLook } from "../ro-survivors-frontend-2026-12-02/standalone-town-protocol.js";
@@ -25,7 +26,8 @@ test("all advancement routes resolve to their own outfit across both bodies and 
   assert.equal(advancedOutfit("knight_peco", "f"), "lord_knight");
   assert.equal(advancedOutfit("crusader_peco", "m"), "paladin");
   assert.equal(advancedOutfit("swordsman", "m"), undefined);
-  assert.equal(advancedOutfit("soul_linker", "f"), undefined);
+  // Awakened classes keep their own outfit.
+  for (const job of ["star_gladiator", "soul_linker"]) assert.equal(advancedOutfit(job, "f"), undefined);
   assert.equal(advancedOutfit("bard", "unknown"), undefined);
 });
 
@@ -68,6 +70,43 @@ test("all original advanced job bodies and both Peco variants are available", ()
             assert.ok(part.frames[frame]);
             assert.ok(Number.isFinite(x) && Number.isFinite(y));
           }
+        }
+      }
+    }
+  }
+});
+
+test("every advanced outfit has distinct visible dyes without recoloring skin or the Peco", () => {
+  const assets = new URL("../ro-survivors-frontend-2026-12-02/assets/", import.meta.url);
+  const read = file => readFileSync(new URL(file, assets));
+  const { characters: { bodies, dyes } } = JSON.parse(read("manifest.json"));
+  for (const job of [...jobs, "knight_peco", "crusader_peco"]) {
+    for (const gender of ["m", "f"]) {
+      const { bodyJob } = advancedAppearance(job, gender, bodies);
+      const { json, palettes } = bodies[bodyJob][gender];
+      const part = JSON.parse(read(json));
+      const sheet = PNG.sync.read(read("parts/" + part.image));
+      const colors = PNG.sync.read(read("parts/" + part.palette));
+      assert.equal(palettes, bodies[job][gender].palettes, json);
+      assert.equal(part.palettes, palettes, json);
+      const [x, y, w, h] = part.frames[part.actions.idle.dirs[0][0][0]];
+      const indices = new Set();
+      for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+        const pos = ((y + dy) * sheet.width + x + dx) * 4;
+        if (sheet.data[pos + 3]) indices.add(sheet.data[pos]);
+      }
+      const rgb = (row, index) => colors.data.readUIntBE((row * colors.width + index) * 4, 3);
+      // The client's original and first color are aliases on second jobs.
+      const looks = new Set();
+      for (const row of [0, 2, 3, ...dyes.map(dye => dye.row)]) {
+        assert.ok(row < colors.height, json + " missing row " + row);
+        const look = [...indices].map(i => rgb(row, i)).join();
+        assert.ok(!looks.has(look), json + " duplicate row " + row);
+        looks.add(look);
+        if (row < palettes) continue;
+        for (const i of indices) {
+          const fixed = rgb(0, i) === rgb(2, i) && rgb(0, i) === rgb(3, i);
+          if (fixed || i >= 192) assert.equal(rgb(row, i), rgb(0, i), json + " index " + i);
         }
       }
     }

@@ -1,3 +1,41 @@
+#save-indicator {
+  position: fixed;
+  z-index: 10500;
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  max-width: 83vw;
+  border-radius: 16px;
+  border: 1px solid #bed8ff;
+  box-shadow: 0 2px 5px #112c5140;
+  background: #183355f2;
+  color: white;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+#save-indicator[hidden] { display: none; }
+/* The character selector's bottom row contains the full-width Play button. */
+body:has(#charselect:not(.hidden)) #save-indicator {
+  inset: calc(env(safe-area-inset-top, 0px) + 52px) calc(env(safe-area-inset-right, 0px) + 12px) auto auto;
+  transform: none;
+}
+#save-indicator::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94e8c5;
+}
+#save-indicator[data-state="synced"]::before { background: #95d7ff; }
+#save-indicator:is([data-state="saving"],[data-state="slow"])::before { background: #ffda83; }
+#save-indicator[data-state="failed"]::before { background: #ff968b; }
+
 .select-window > .ro-title {
   display: flex;
   align-items: center;

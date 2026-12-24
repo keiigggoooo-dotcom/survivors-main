@@ -275,7 +275,7 @@ html.phone-ui {
 }
 .phone-ui #splash .sp-foot :is(.sp-legal,.sp-meta,.sp-meta a) { background: none; color: #fff; text-shadow:0 1px 3px #142e22; font-size: 11px; }
 
-/* Character selection. Reuse all fifteen live slots and the selected sprite. */
+/* Character selection. Reuse all twenty live slots and the selected sprite. */
 .phone-ui body:has(#charselect:not(.hidden)) #sp-top { display:none; }
 html.phone-ui body #charselect {
   --character-panel: clamp(267px, 42dvh, 373px);
@@ -612,7 +612,8 @@ html.phone-ui #charselect .brand {
   border:0; border-radius:9px; background:none; box-shadow:none;
 }
 .phone-ui #lobby-actions .ro-btn:active { background:#d8e9ff; }
-.phone-ui #lobby-actions .phone-icon { width:24px; height:24px; color:#315995; }
+.phone-ui #lobby-actions .phone-icon,
+.phone-ui #lobby-options svg { width:24px; height:24px; color:#315995; }
 .phone-ui #lobby-actions #lobby-options {
   position:fixed; top:var(--ph-top); right:var(--ph-right); height:44px; width:44px;
   font-size:0; gap:0; border:1px solid #647da8; border-radius:50%; background:var(--ph-chrome); box-shadow:var(--ph-shadow);
@@ -906,10 +907,16 @@ html.phone-ui #hud #timer-box {
 .phone-ui body.in-standalone-party-battle #chat-channel { display:none; }
 .phone-ui body.in-standalone-party-battle #chat-emote { width:40px; }
 .phone-ui #chat-form .phone-send { display:none; }
-.phone-ui body.in-standalone-party-battle #chat-form .phone-send {
-  display:grid; place-items:center; width:42px; height:42px; background:none; color:var(--ro-blue-3);
-  border:none; padding:0;
+.phone-ui body:is(.in-south-gate-town, .in-standalone-party-battle) #chat-form .phone-send {
+  display:grid; place-items:center; width:42px; height:42px; padding:0;
 }
+.phone-ui body.in-standalone-party-battle #chat-form .phone-send { background:none; color:var(--ro-blue-3); border:none; }
+.phone-ui body.in-south-gate-town #chat-form .phone-send {
+  flex:none; background:linear-gradient(var(--ro-blue-1),var(--ro-blue-2)); color:white;
+  border:1px solid var(--ro-blue-3); border-radius:10px; box-shadow:inset 0 1px #fff6;
+}
+.phone-ui body.in-south-gate-town #chat-form .phone-send:active { background:var(--ro-blue-3); }
+.phone-ui body.in-south-gate-town .town-compact-chat #chat-input { padding-inline:4px; }
 .phone-ui #chat-input:disabled ~ .phone-send { visibility:hidden; }
 html.phone-ui.touch #hud > #run-party { left:var(--ph-left); top:calc(var(--ph-top) + 107px); width:145px; zoom:1; }
 .phone-ui body.in-standalone-party-battle #hud #boss-bar { top:calc(var(--ph-top) + 220px); }

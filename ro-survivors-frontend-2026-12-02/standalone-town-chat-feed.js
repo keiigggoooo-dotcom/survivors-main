@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 import {CHAT_INTERVAL,cleanText} from './standalone-town-protocol.js';
 import {townChatTopic,validTownChatSource,publicChatKey,createChatIdentity,chatKeyId,chatVerifier,chatPost,chatFeedPacket,TOWN_CHAT_MAX_AGE} from './standalone-town-chat-protocol.js';
 
@@ -13,7 +14,7 @@ export function rememberTownChat(message){
   history.messages.push({...message});if(history.messages.length>80)history.messages.shift();return true;
 }
 export const recentTownChat=source=>(histories.get(source)?.messages??[]).map(message=>({...message}));
-export const nativeTownMessage=message=>({ch:'general',name:message.name+(message.origin==='battle'?'（出團）':''),text:message.text,
+export const nativeTownMessage=message=>({ch:'general',name:message.name+(message.origin==='battle'?uiText("（出團）"):''),text:message.text,
   id:message.origin==='town'?message.id:undefined,self:message.self===true,messageId:message.messageId,source:message.source});
 
 // A separate chat-only topic. Never subscribe to the legacy motion topic,

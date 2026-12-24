@@ -3,8 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { ANT_NEST_STAGE, MAYA_PET } from "../ro-survivors-frontend-2026-12-02/standalone-ant-hell.js";
+import { SOGRAT_STAGE, PHREEONI_PET } from "../ro-survivors-frontend-2026-12-02/standalone-phreeoni.js";
+import { BOSSES } from "../ro-survivors-frontend-2026-12-02/standalone-world-boss-protocol.js";
 import { ALICE_EGG, ALICE_PET, ALIZA_EGG, ALIZA_PET, KNIGHTS_ID, KNIGHTS_STAGE, PRISON_ID, PRISON_STAGE, ZEALOTUS_EGG, ZEALOTUS_PET } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim.js";
 import { XMAS_STAGE, XMAS_GARM_EGG, XMAS_GARM_PET } from "../ro-survivors-frontend-2026-12-02/standalone-xmas.js";
+import { registerFestivalPets } from "../ro-survivors-frontend-2026-12-02/standalone-festivals.js";
+import { NEW_YEAR_SCRIPT } from "../ro-survivors-frontend-2026-12-02/extensions/new-year/index.js";
+import { NEW_YEAR_PETS } from "../ro-survivors-frontend-2026-12-02/extensions/new-year/monsters.js";
 
 const bundle = readFileSync(new URL(
   "../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url,
@@ -39,7 +44,7 @@ function fixture({ standalone = true, roll = 0, pets = {}, world = {} } = {}) {
   let state = { pets: structuredClone(pets) }, randomCalls = 0, writes = 0;
   const drops = [];
   const context = {
-    ...bonuses, MAYA_PET, ALICE_EGG, ALICE_PET, ALIZA_EGG, ALIZA_PET, ZEALOTUS_EGG, ZEALOTUS_PET, XMAS_GARM_EGG, XMAS_GARM_PET, Fo: [{ id: "another_secret", egg: 9999, secret: true }],
+    ...bonuses, MAYA_PET, PHREEONI_PET, BOSSES, ALICE_EGG, ALICE_PET, ALIZA_EGG, ALIZA_PET, ZEALOTUS_EGG, ZEALOTUS_PET, XMAS_GARM_EGG, XMAS_GARM_PET, registerFestivalPets, Fo: [{ id: "another_secret", egg: 9999, secret: true }],
     isStandaloneGame: () => standalone,
     ge: () => { randomCalls++; return roll; }, Gn: 0,
     awardStandaloneShadowDyeForKill: () => false,
@@ -183,6 +188,18 @@ test("world hunts, other stages, blocked loot and ordinary ant eggs cannot award
     assert.deepEqual(f.drops, []);
   }
   assert.equal(fixture({ standalone: false }).eggMap[9149], undefined);
+});
+
+test("only a hunt's settlement gives Phreeoni's egg, and it hatches once", () => {
+  const f = fixture({ world: { stageId: SOGRAT_STAGE, script: {} } });
+  assert.equal(f.eggMap[BOSSES.phreeoni.egg], "phreeoni");
+  f.kill("phreeoni");
+  assert.deepEqual([f.drops, f.randomCalls()], [[], 0]);
+  f.settle([BOSSES.phreeoni.egg]);
+  assert.equal(f.state().pets.phreeoni.intimacy, 250);
+  f.settle([], "phreeoni", 50);
+  f.settle([BOSSES.phreeoni.egg]);
+  assert.equal(f.state().pets.phreeoni.intimacy, 260);
 });
 
 test("Maya survives resume and settlement without duplicate eggs or lost intimacy", () => {
@@ -354,4 +371,37 @@ test("a Garm Baby egg hatches once and an owned Garm Baby never drops another", 
   resumed.restore([XMAS_GARM_EGG], []);
   resumed.kill("garm");
   assert.deepEqual(resumed.drops, []);
+});
+
+const newYear = { stageId: "newyear", script: { season: true } };
+
+test("each New Year companion's egg drops only from its own boss, at the 1% boss rate times the loot multiplier", () => {
+  for (const { id, egg } of NEW_YEAR_PETS) for (const multiplier of [1, 2]) {
+    const boss = NEW_YEAR_SCRIPT.rare.id === id ? "mvp" : "mini";
+    const hit = fixture({ world: newYear, roll: .01 * multiplier - .000001 });
+    assert.equal(hit.eggMap[egg], id);
+    hit.kill(id, { multiplier, boss });
+    hit.kill(id, { multiplier, boss });
+    assert.deepEqual(hit.drops, [["egg", 24, 24, 0, egg, 0]]);
+    const miss = fixture({ world: newYear, roll: .01 * multiplier });
+    miss.kill(id, { multiplier, boss });
+    assert.deepEqual(miss.drops, []);
+    const owner = fixture({ world: newYear, pets: { [id]: { intimacy: 250 } } });
+    owner.kill(id, { multiplier, boss });
+    assert.equal(owner.randomCalls(), 0);
+  }
+  assert.equal(fixture({ standalone: false }).eggMap[NEW_YEAR_PETS[0].egg], undefined);
+});
+
+test("New Year bosses keep their eggs to their own stage", () => {
+  for (const { id } of NEW_YEAR_PETS) for (const [world, options] of [
+    [snowFestival, {}], [{ stageId: "prontera", script: {} }, {}], [{ ...newYear, localStageLoot: false }, {}],
+    [newYear, { blocked: true }], [newYear, { boss: null }],
+  ]) {
+    const f = fixture({ world });
+    f.kill(id, options);
+    assert.deepEqual([f.drops, f.randomCalls()], [[], 0], `${world.stageId}/${id}`);
+  }
+  const tengu = fixture({ world: newYear }); tengu.kill("tengu", { boss: "mini" });
+  assert.deepEqual(tengu.drops, []);
 });

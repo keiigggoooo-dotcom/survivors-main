@@ -5,7 +5,7 @@ export const PVP_CHALLENGE_MS=60000;
 export const PVP_CHALLENGE_PENDING="ro-party.pvp-challenge-pending.v1";
 
 export function validPvpParty(value){
-  if(!value||!peer(value.id)||!mid(value.mid)||value.mid<1||!mid(value.leader)||value.leader<1||!Array.isArray(value.roster)||value.roster.length>3||!value.roster.length||!value.roster.every(n=>mid(n)&&n>0)||new Set(value.roster).size!==value.roster.length||!value.roster.includes(value.mid)||!value.roster.includes(value.leader)||value.mode!=="coop"||value.phase!=="lobby")return null;
+  if(!value||!peer(value.id)||!mid(value.mid)||value.mid<1||!mid(value.leader)||value.leader<1||!Array.isArray(value.roster)||value.roster.length>5||!value.roster.length||!value.roster.every(n=>mid(n)&&n>0)||new Set(value.roster).size!==value.roster.length||!value.roster.includes(value.mid)||!value.roster.includes(value.leader)||value.mode!=="coop"||value.phase!=="lobby")return null;
   return {id:value.id,mid:value.mid,leader:value.leader,roster:[...value.roster],mode:"coop",phase:"lobby"};
 }
 export function challengeParty(room,me){

@@ -2,6 +2,17 @@ import {WebSocket,WebSocketServer} from "ws";
 import {WAR_PROTOCOL} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {watchWarCards} from "./guild-war-cards.mjs";
 import {createGuildWar} from "./guild-war.mjs";
+// A fighter's membership is checked once a minute. The account service can be
+// slow or away, so a check without an answer does not end the fight. Only five
+// minutes without a single good one does.
+export const RENEW_AFTER=60000,GRACE=300000;
+// Frames and pongs tell a dead connection apart, whatever the account service does.
+const PING_EVERY=10000,SILENT=35000;
+// After a short network stall everything the player sent arrives at once. Count
+// over ten seconds, so that catching up is not mistaken for flooding.
+const BURST=10000,MOVES=500,PICKUPS=300;
+// A tick this late means the service itself stood still.
+const STALL=1000,LOG_LINES=120;
 const tokenPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
 export function guildWarFromEnv(env){
@@ -13,6 +24,7 @@ export function guildWarFromEnv(env){
   if(url.protocol!=="https:" || !key?.startsWith("sb_publishable_") || !env.GUILD_WAR_FILE)
     throw Error("Configure guild war with the HTTPS account service, publishable key and a persistent journal.");
   return {
+    log:line=>console.log(line),
     arena:createGuildWar({file:env.GUILD_WAR_FILE,log:console.error,
       reportProgress:secret?async({guild,start,captures,kills,settled,winner=false})=>{
         const response=await fetch(new URL(settled?"ro_guild_war_settle":"ro_guild_war_progress",url),{
@@ -57,6 +69,15 @@ export function guildWarFromEnv(env){
       if(!response.ok)throw Error("Emblem moderation service unavailable");
       return response.json();
     },
+    rentals:secret?async keys=>{
+      const response=await fetch(new URL("ro_guild_battle_artifacts",url),{
+        method:"POST",redirect:"error",signal:AbortSignal.timeout(2000),
+        headers:{"content-type":"application/json",apikey:key},
+        body:JSON.stringify({p_secret:secret,p_keys:keys}),
+      });
+      if(!response.ok)throw Error("Rental verification unavailable");
+      return response.json();
+    }:undefined,
     async redeem(token){
       const response=await fetch(url,{method:"POST",redirect:"error",signal:AbortSignal.timeout(5000),
         headers:{"content-type":"application/json",apikey:key},body:JSON.stringify({p_token:token})});
@@ -68,7 +89,7 @@ export function guildWarFromEnv(env){
 
 // All members of all guilds join the same arena. Only accept an opaque,
 // single-use token from the game client, never a client-supplied guild ID.
-export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cardsUrl},{allowedOrigin,limited,clientAddress,rateNow,warRoom,warWaiting}){
+export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cardsUrl,log},{entry,allowedOrigin,limited,clientAddress,rateNow,warRoom,warWaiting,artifacts}){
   const stopCards=cardsUrl&&watchWarCards(cardsUrl,arena.updateCards);
   const sockets=new WebSocketServer({noServer:true,maxPayload:16384,perMessageDeflate:false});
   let closed=false,failedSync=false,failedCastles=false;
@@ -111,6 +132,20 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
   }
   const connections=new Map();
   const waiting=new Map();
+  // Why fighters lose their connection. The fighter is the number every player
+  // in the battle already sees. Names, accounts and addresses are never written.
+  let logged=0,logFrom=-Infinity;
+  function note(event,detail){
+    if(!log||closed)return;
+    if(rateNow()-logFrom>=60000){logFrom=rateNow();logged=0;}
+    if(++logged>LOG_LINES+1)return;
+    if(logged>LOG_LINES){event="more not listed";detail={};}
+    log("[guild war] "+JSON.stringify({at:new Date().toISOString(),event,...detail}));
+  }
+  function cut(ws,reason){
+    ws.ended??=reason;
+    ws.terminate();
+  }
   function upgrade(request,socket,head){
     const ip=clientAddress(request);
     if(!allowedOrigin(request.headers.origin)||sockets.clients.size>=256||limited("war:"+ip,1,60,60000)){
@@ -121,18 +156,30 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
   function dismiss(ws,error,extra={}){
     if(ws.readyState!==WebSocket.OPEN)return;
     if(error==="respawning")extra.epoch=arena.epoch;
+    if(ws.id)ws.ended??=error;
+    else if(ws.returning)note("refused",{error});
     ws.send(JSON.stringify({t:"error",error,...extra}));
     ws.close(1008,error);
   }
+  function register(ws,user){
+    const current=()=>connections.get(ws.seat)===ws&&arena.start===ws.round&&arena.battleEpoch===ws.epoch;
+    artifacts?.bind(ws,user,()=>current()&&ws.readyState===WebSocket.OPEN,item=>{
+      if(current())arena.setArtifact(ws.id,item);
+    });
+  }
   function welcome(ws,user,start,joined,status){
     const old=connections.get(user.seat);
+    entry?.joined(ws.battleEntry);
     ws.seat=user.seat;ws.guild=user.guild;ws.round=start;ws.epoch=status.epoch;ws.id=joined.id;
     ws.user=user;
     connections.set(user.seat,ws);
+    ws.joined=rateNow();
+    if(ws.returning)note("back",{fighter:ws.id,replaced:!!old});
     if(old)dismiss(old,"replaced");
+    register(ws,user);
     // The round is shared, but the chest history belongs to this seat alone.
     ws.send(JSON.stringify({t:"welcome",me:ws.id,spawn:joined.spawn,profile:joined.profile,
-      progress:joined.progress,rollSeed:joined.rollSeed,rollKit:joined.rollKit,picks:joined.picks,skills:arena.skillInfo(user),...status}));
+      renewAfter:RENEW_AFTER,progress:joined.progress,rollSeed:joined.rollSeed,rollKit:joined.rollKit,picks:joined.picks,skills:arena.skillInfo(user),...status}));
   }
   function release(group){
     waiting.delete(group.room);
@@ -156,7 +203,7 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
   }
   // Wait for the whole live lobby before requesting short-lived account passes.
   // No waiting socket participates in combat or receives another player's kit.
-  function assemble(ws,msg){
+  function assemble(ws,msg,ip){
     const room=warRoom?.(msg.party);
     if(!room)return dismiss(ws,"party");
     if(msg.start!==arena.start)return dismiss(ws,"ended");
@@ -165,12 +212,15 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
     if(status.restartAt)return dismiss(ws,"restarting");
     let group=waiting.get(room);
     if(group&&!validGroup(group)){cancel(group,"party");return dismiss(ws,"party");}
+    if(group?.peers.has(msg.party.mid))return dismiss(ws,"party");
+    const until=group?.until??rateNow()+120000;
+    if(entry&&!entry.waitForGuild(ws,msg.entry,ip,until))return dismiss(ws,"battle_expired");
+    ws.battleEntry=msg.entry;
     if(!group){
-      group={room,start:msg.start,epoch:arena.epoch,peers:new Map(),until:rateNow()+120000};
+      group={room,start:msg.start,epoch:arena.epoch,peers:new Map(),until};
       waiting.set(room,group);
       warWaiting(room,true);
     }
-    if(group.peers.has(msg.party.mid))return dismiss(ws,"party");
     ws.group=group;ws.proof=msg.party;
     group.peers.set(msg.party.mid,ws);
     const count=group.peers.size,total=room.members.size;
@@ -200,18 +250,27 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
       if(arena.start===ws.round&&arena.battleEpoch===ws.epoch)arena.leave(ws.id);
     }
   }
-  sockets.on("connection",ws=>{
+  sockets.on("connection",(ws,request)=>{
+    const ip=clientAddress(request);
     ws.until=rateNow()+10000;
+    ws.heard=ws.pinged=rateNow();
+    ws.on("pong",()=>{ws.heard=rateNow();});
     ws.on("error",()=>{});
-    ws.on("close",()=>detach(ws));
+    ws.on("close",code=>{
+      // 1000 with a reason of ours is the end of a battle, not a lost player.
+      if(ws.id&&ws.ended!=="over")note("lost",{fighter:ws.id,code,reason:ws.ended??(code===1000?"left":code===4000?"page heard nothing":"cut off"),
+        silentMs:Math.round(rateNow()-ws.heard),unsentBytes:ws.bufferedAmount,playedSec:Math.round((rateNow()-ws.joined)/1000),others:connections.size-(connections.get(ws.seat)===ws)});
+      detach(ws);
+    });
     ws.on("message",async(raw,binary)=>{
+      ws.heard=rateNow();
       if(ws.readyState!==WebSocket.OPEN)return;
       if(ws.id&&(ws.round!==arena.start||ws.epoch!==arena.battleEpoch||connections.get(ws.seat)!==ws))return;
       let msg;
       try{if(binary)throw Error();msg=JSON.parse(raw.toString());}catch{return dismiss(ws,"invalid");}
       if(!msg||typeof msg!=="object")return dismiss(ws,"invalid");
       if(ws.id&&msg.t==="native"){
-        if(limited("war:move:"+ws.seat,1,50,1000))return dismiss(ws,"rate");
+        if(limited("war:move:"+ws.seat,1,MOVES,BURST))return dismiss(ws,"rate");
         const timers=arena.control(ws.id,msg);
         if(timers)ws.send(JSON.stringify({t:"timers",...timers}));
         return;
@@ -222,7 +281,7 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
         return;
       }
       if(ws.id&&(msg.t==="gems"||msg.t==="chest")){
-        if(limited("war:loot:"+ws.seat,1,30,1000))return dismiss(ws,"rate");
+        if(limited("war:loot:"+ws.seat,1,PICKUPS,BURST))return dismiss(ws,"rate");
         if(msg.t==="gems"){
           if(arena.collect(ws.id,msg.ids,msg.food)){
             const {bonus,personalXP}=arena.progression(ws.id);
@@ -240,7 +299,8 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
         return;
       }
       if(!ws.id&&msg.v!==WAR_PROTOCOL)return dismiss(ws,"upgrade");
-      if(!ws.id&&!ws.pending&&!ws.group&&msg.t==="party")return assemble(ws,msg);
+      if(!ws.id&&msg.reconnect===true)ws.returning=true;
+      if(!ws.id&&!ws.pending&&!ws.group&&msg.t==="party")return assemble(ws,msg,ip);
       const casting=ws.id&&msg.t==="skill";
       if(casting&&(!["recall","guardian"].includes(msg.skill)||limited("war:skill:"+ws.seat,1,5,10000))){
         ws.send(JSON.stringify({t:"skills",result:"rate",ack:true,skills:arena.skillInfo(ws.user)}));
@@ -250,10 +310,16 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
           (ws.group&&(!ws.group.authorizing||msg.start!==ws.group.start))||
           (ws.id && !casting && rateNow()-ws.checked<5000))return dismiss(ws,"invalid");
       ws.pending=true;
+      ws.checked=rateNow();
       const epoch=arena.epoch;
       try{
-        const user=await redeem(msg.token);
+        // No answer, or a pass that ran out on its way here, says nothing about
+        // the membership. A player who left the guild is not issued another one.
+        const user=await (ws.id?Promise.resolve().then(()=>redeem(msg.token)).catch(()=>null):redeem(msg.token));
         if(ws.readyState!==WebSocket.OPEN)return;
+        if(ws.id&&!user)
+          return ws.send(JSON.stringify({t:"skills",ack:true,retry:true,skills:arena.skillInfo(ws.user),
+            ...casting?{result:"unavailable"}:{}}));
         // Renewals for active players remain valid across the final hit.
         if(!ws.id&&epoch!==arena.epoch){
           return dismiss(ws,arena.status().restartAt?"restarting":"restarted");
@@ -262,10 +328,11 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
         if(!user?.guild||!user.seat || (ws.id&&(user.seat!==ws.seat||user.guild!==ws.guild)))
           return dismiss(ws,"membership");
         ws.checked=rateNow();
-        ws.until=ws.checked+35000;
+        ws.until=ws.checked+GRACE;
         if(ws.id){
           if(connections.get(ws.seat)!==ws||ws.round!==arena.start||ws.epoch!==arena.battleEpoch)return;
           ws.user=user;
+          register(ws,user);
           arena.refreshEmblem(user);
           const result=casting?arena.castSkill(user,msg.skill):undefined;
           ws.send(JSON.stringify({t:"skills",ack:true,skills:arena.skillInfo(user),result}));
@@ -274,6 +341,15 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
               peer.send(JSON.stringify({t:"skills",skills:arena.skillInfo(peer.user)}));
           }
           return;
+        }
+        if(entry){
+          if(ws.group&&ws.battleEntry!==msg.entry)return cancel(ws.group,"battle_expired");
+          const denied=entry.attach(ws,msg.entry,"guild",ip,user.entry_seat??user.seat);
+          if(denied)return ws.group?cancel(ws.group,denied):dismiss(ws,denied);
+          ws.battleEntry=msg.entry;
+          // The seat has moved here, even if joining fails below.
+          const old=connections.get(user.seat);
+          if(old&&old!==ws){detach(old);dismiss(old,"replaced");}
         }
         if(ws.group){
           ws.entry={user,profile:msg.profile,build:msg.build};
@@ -289,7 +365,11 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
     });
   });
   let lastRevision=-1,metadata,compact,designs=new Map();
+  let ticked=rateNow();
   const tick=setInterval(()=>{
+    const late=rateNow()-ticked-100;
+    ticked=rateNow();
+    if(late>=STALL&&connections.size)note("service stalled",{ms:Math.round(late),fighters:connections.size});
     const state=arena.tick();
     if(!state.idle)syncCrystal(state.holder);
     if(!sockets.clients.size)return;
@@ -318,16 +398,20 @@ export function mountGuildWar({arena,redeem,removals,castleEmblems,crystal,cards
       if(ws.id&&(state.idle||state.start!==ws.round)){
         const next=arena.status();
         const done=next.previous?.start===ws.round && next.cancelledStart!==ws.round;
+        ws.ended="over";
         ws.send(JSON.stringify(done?{t:"result",...next.previous}:{t:"cancelled"}));
         ws.close(1000,done?"ended":"cancelled");continue;
       }
       if(ws.id&&arena.battleEpoch!==ws.epoch){
         restart??=JSON.stringify({t:"restart",...arena.status()});
+        ws.ended="over";
         ws.send(restart);ws.close(1000,"restarted");continue;
       }
       if(ws.until<=rateNow()){dismiss(ws,"expired");continue;}
       if(!ws.id)continue;
-      if(ws.bufferedAmount>524288){ws.terminate();continue;}
+      if(rateNow()-ws.heard>SILENT){cut(ws,"no answer");continue;}
+      if(rateNow()-ws.pinged>=PING_EVERY){ws.pinged=rateNow();ws.ping();}
+      if(ws.bufferedAmount>524288){cut(ws,"too far behind");continue;}
       if(state.restartAt){
         const seconds=Math.ceil((state.restartAt-state.at)/1000);
         if(seconds>0&&seconds!==ws.lastCountdown){

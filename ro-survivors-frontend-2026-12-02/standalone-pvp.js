@@ -1,3 +1,4 @@
+import {uiText} from "./standalone-ui-text.js";
 import {createPvpTimedChests} from "./standalone-pvp-chests.js";
 import {pvpBattleScript,pvpNaturalGrowth,pvpSpeedGrowth,pvpGemGrowth,pvpGemReward} from "./standalone-pvp-balance.js";
 import {PVP_SECONDS,pvpMonster,applyPvpMonster,PVP_STATS,pvpRoomLimit,pvpFormat,pvpTeamSize,pvpRulesName,pvpCharacterBattle,PVP_FAIR_UI_ENABLED,PVP_MAP_NAME,PVP_TIMED_CHEST_VALUE} from "./standalone-pvp-protocol.js";
@@ -8,18 +9,45 @@ export function mountPvpBattle({game,coop,client,room,jobName,onFinish,onAbort,o
   const roster=room.members;
   let snapshot=null,receivedAt=performance.now(),finished=false,destroyed=false,lastState=0,lastKills=0;
   const outbox=new Map(),applied=new Set(),pending=new Map(),receivedSpawns=new Map();
-  const panel=document.createElement("section");panel.id="pvp-scoreboard";panel.className="ro-window";panel.setAttribute("aria-label","PVP 比賽狀態");
+  const panel=document.createElement("section");panel.id="pvp-scoreboard";panel.className="ro-window";panel.setAttribute("aria-label",uiText("PVP 比賽狀態"));
   const heading=document.createElement("b"),score=document.createElement("p"),enemies=document.createElement("div"),status=document.createElement("p");
-  heading.textContent=`${pvpFormat(room)} ${pvpRulesName(room)} · ${PVP_MAP_NAME} · 等待 ${pvpRoomLimit(room)} 人載入`;score.textContent="10:00 · 比生還人數，再比擊殺";
+  heading.textContent=uiText("{0} {1} · {2} · 等待 {3} 人載入",pvpFormat(room),uiText(pvpRulesName(room)),uiText(PVP_MAP_NAME),pvpRoomLimit(room));score.textContent=uiText("10:00 · 比生還人數，再比擊殺");
   status.className="pvp-status";status.setAttribute("role","status");
-  const configure=document.createElement("button");configure.type="button";configure.className="ro-btn small";configure.dataset.pvpConfigure="";configure.textContent=pvpCharacterBattle(room)?"查看出戰配置":"PVP 開場配置";configure.onclick=()=>{game.releaseKeys();onConfigure();};
+  const configure=document.createElement("button");configure.type="button";configure.className="ro-btn small";configure.dataset.pvpConfigure="";configure.textContent=pvpCharacterBattle(room)?uiText("查看出戰配置"):uiText("PVP 開場配置");configure.onclick=()=>{game.releaseKeys();onConfigure();};
   configure.hidden=!PVP_FAIR_UI_ENABLED&&!pvpCharacterBattle(room);
   panel.append(heading,score,enemies,status,configure);document.getElementById("hud").append(panel);
   const rows=roster.filter(m=>m.team!==team).map(m=>{
     const row=document.createElement("div"),name=document.createElement("span"),health=document.createElement("meter"),value=document.createElement("small");
-    row.className="pvp-opponent";name.textContent=`${m.name} · ${jobName(m.look)}`;health.min=0;health.max=1;health.value=1;health.setAttribute("aria-label",`${m.name} 血量`);
-    row.append(name,health,value);enemies.append(row);return {mid:m.mid,health,value};
+    row.className="pvp-opponent";name.textContent=`${m.name} · ${jobName(m.look)}`;health.min=0;health.max=1;health.value=1;health.setAttribute("aria-label",uiText("{0} 血量",m.name));
+    row.append(name,health,value);enemies.append(row);return {mid:m.mid,name,health,value};
   });
+  // Fair opponents fight on separate maps. Show the verified rental beside
+  // their name, and paint our team in the world. Never set game.guildArtifact.
+  const fair=room.pvpRules==="fair";
+  const artifactNames={1530:uiText("雷神之錘"),2629:uiText("雷神腰帶"),2410:uiText("史雷普尼爾之靴"),
+    2630:uiText("女神頸鍊"),5022:uiText("太陽神頭盔")};
+  let lastRoster;
+  function costumes(){
+    if(!fair)return;
+    const members=client.room?.members??roster;
+    game.guildPeers=coop.mates;
+    for(const member of members){
+      if(member.mid===client.me)game.guildCostume=member.artifact;
+      const mate=coop.mates.get(member.mid);
+      if(mate)mate.artifact=member.artifact;
+    }
+    if(members===lastRoster)return;
+    lastRoster=members;
+    for(const row of rows){
+      const id=members.find(m=>m.mid===row.mid)?.artifact;
+      row.name.querySelector("img")?.remove();
+      if(!Object.hasOwn(artifactNames,id))continue;
+      const icon=document.createElement("img");
+      icon.width=icon.height=17;icon.title=icon.alt=artifactNames[id];icon.style.verticalAlign="middle";
+      icon.src=new URL("./assets/items/"+id+".png",import.meta.url).href;
+      row.name.prepend(icon);
+    }
+  }
   game.pvp={team,remaining:()=>PVP_SECONDS-elapsed(),destroy};
   // Remove expedition endings and bosses; the match clock is the only ending.
   game.script=pvpBattleScript(game.script,openingCurve);game.mvpUntil=-1;
@@ -103,27 +131,27 @@ export function mountPvpBattle({game,coop,client,room,jobName,onFinish,onAbort,o
   };
   // PVP deaths are permanent. Nearby co-op revival and early all-down endings do not apply.
   const updateRow=coop.updateRow.bind(coop),onData=coop.onData.bind(coop);
-  coop.updateRow=(mate,...args)=>{updateRow(mate,...args);if(mate.down)mate.row.querySelector(".bar > span").textContent="已陣亡";};
+  coop.updateRow=(mate,...args)=>{updateRow(mate,...args);if(mate.down)mate.row.querySelector(".bar > span").textContent=uiText("已陣亡");};
   coop.onData=(from,data)=>{
     if(data?.k==="chest"&&from===coop.host&&data.pct)timedChests.consume(data.pct);
     const mate=coop.mates.get(from),onLoot=game.events.onLoot;
-    if(data?.k==="me"&&data.down&&mate&&!mate.down)game.events.onLoot=()=>onLoot(`${mate.avatar.name} 已陣亡，無法復活。`);
+    if(data?.k==="me"&&data.down&&mate&&!mate.down)game.events.onLoot=()=>onLoot(uiText("{0} 已陣亡，無法復活。",mate.avatar.name));
     try{return onData(from,data);}finally{game.events.onLoot=onLoot;}
   };
-  coop.updateDown=()=>{coop.revive=0;if(game.player.dead)status.textContent=pvpTeamSize(room)===1?"你已陣亡，等待比賽結束。":"你已陣亡；可觀戰隊友，等待比賽結束。";};
+  coop.updateDown=()=>{coop.revive=0;if(game.player.dead)status.textContent=pvpTeamSize(room)===1?uiText("你已陣亡，等待比賽結束。"):uiText("你已陣亡；可觀戰隊友，等待比賽結束。");};
   coop.holdStart=()=>{
     if(snapshot?.startAt!==null&&snapshot&&snapshot.serverNow+performance.now()-receivedAt>=snapshot.startAt){const started=coop.started;coop.begin();if(!started)onStarted();}
-    else{game.state="partywait";coop.waitEl.classList.remove("hidden");coop.waitEl.classList.add("big");coop.waitEl.textContent=snapshot?.preparing?.length?"玩家正在載入／配置，完成後重新倒數…":"等待雙方載入與比賽倒數…";}
+    else{game.state="partywait";coop.waitEl.classList.remove("hidden");coop.waitEl.classList.add("big");coop.waitEl.textContent=snapshot?.preparing?.length?uiText("玩家正在載入／配置，完成後重新倒數…"):uiText("等待雙方載入與比賽倒數…");}
   };
   function render(){
     if(!snapshot)return;
-    configure.textContent=pvpCharacterBattle(room)?"查看出戰配置":coop.started?"設定下場 PVP":"PVP 開場配置";
+    configure.textContent=pvpCharacterBattle(room)?uiText("查看出戰配置"):coop.started?uiText("設定下場 PVP"):uiText("PVP 開場配置");
     const left=Math.ceil(PVP_SECONDS-elapsed());
-    heading.textContent=`${pvpFormat(room)} ${pvpRulesName(room)} · ${PVP_MAP_NAME} · ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+    heading.textContent=`${pvpFormat(room)} ${uiText(pvpRulesName(room))} · ${uiText(PVP_MAP_NAME)} · ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
     const mine=snapshot.teams[team],other=snapshot.teams[1-team];
-    score.textContent=`我方 ${mine.survivors} 人 / ${mine.kills} 殺 · 對手 ${other.survivors} 人 / ${other.kills} 殺`;
-    for(const row of rows){const p=other.players.find(p=>p.mid===row.mid);row.health.max=p.mhp;row.health.value=p.hp;row.value.textContent=!p.online?"連線中斷":p.down?"已陣亡":`${Math.ceil(p.hp)} / ${Math.ceil(p.mhp)}`;}
-    if(!game.player.dead){const count=mine.waves.reduce((sum,w)=>sum+w.count,0);status.textContent=count?`對手送來 ${count} 隻強化怪 · 三秒後抵達`:"送怪血量 +10%、攻擊 +5%，每次疊加；每10秒每隊1寶箱";}
+    score.textContent=uiText("我方 {0} 人 / {1} 殺 · 對手 {2} 人 / {3} 殺",mine.survivors,mine.kills,other.survivors,other.kills);
+    for(const row of rows){const p=other.players.find(p=>p.mid===row.mid);row.health.max=p.mhp;row.health.value=p.hp;row.value.textContent=!p.online?uiText("連線中斷"):p.down?uiText("已陣亡"):`${Math.ceil(p.hp)} / ${Math.ceil(p.mhp)}`;}
+    if(!game.player.dead){const count=mine.waves.reduce((sum,w)=>sum+w.count,0);status.textContent=count?uiText("對手送來 {0} 隻強化怪 · 三秒後抵達",count):uiText("送怪血量 +10%、攻擊 +5%，每次疊加；每10秒每隊1寶箱");}
   }
   function receive(message){
     if(destroyed)return;
@@ -145,6 +173,7 @@ export function mountPvpBattle({game,coop,client,room,jobName,onFinish,onAbort,o
   const update=coop.update.bind(coop);
   coop.update=dt=>{
     if(finished||destroyed)return;
+    costumes();
     game.difficulty.speed=originalDifficulty.speed*pvpSpeedGrowth(elapsed());
     update(dt);
     if(finished||destroyed)return;

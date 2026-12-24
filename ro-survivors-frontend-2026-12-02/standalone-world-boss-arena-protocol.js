@@ -1,11 +1,14 @@
-// The shared world boss map: up to ARENA_CAP players fight the same Maya.
+// The shared world boss map: up to ARENA_CAP players fight the same boss.
 // Shared by the browser (standalone-world-boss-arena.js) and the battle service
 // (server/world-boss-arena.mjs). The service owns her position, target, skills
 // and bar; every browser draws the same casts from their seed. Hunt points still
 // travel in the normal reports (standalone-world-boss-protocol.js).
 // Design: docs/world-boss-design.md.
 
-export const ARENA_PROTOCOL = 1;
+import { BOSS_MODES, PHREEONI, SOGRAT_BOSS_AT } from "./standalone-world-boss-protocol.js";
+
+// A v1 client would replay these skill indices as Maya's attacks on the wrong map.
+export const ARENA_PROTOCOL = 2;
 export const ARENA_CAP = 100;
 export const ARENA_TICK_MS = 100;
 // Players sent on every tick they move; everyone else is refreshed at 2 Hz.
@@ -22,23 +25,41 @@ export const ARENA_MAX_HELP = 8;
 // PARTY_HEAL_RANGE. That file is not on the battle service, so a test compares them.
 export const ARENA_HELP_RANGE = 520;
 
-// Collision cells of anthell02. Maya never leaves the central chamber, so nobody
-// can drag her down a tunnel, away from the other players.
+// One terrain and cast list per shared hunt. Dungeon fights choose their own map.
 export const ARENA_CELL = 32;
-export const ARENA_MAP = Object.freeze({ name: "anthell02", w: 300, h: 300 });
-export const ARENA_HOME = Object.freeze([162, 135]);
-export const ARENA_CHAMBER = Object.freeze({ x0: 116, y0: 112, x1: 178, y1: 156 });
+export const DESERT_ARENA = BOSS_MODES.world.boss === "phreeoni";
+export const ARENA_MAP = Object.freeze(DESERT_ARENA
+  ? { name: "moc_fild17", w: 192, h: 198 } : { name: "anthell02", w: 300, h: 300 });
+export const ARENA_HOME = DESERT_ARENA ? SOGRAT_BOSS_AT : Object.freeze([162, 135]);
+export const ARENA_CHAMBER = Object.freeze(DESERT_ARENA
+  ? { x0: 40, y0: 52, x1: 151, y1: 157 } : { x0: 116, y0: 112, x1: 178, y1: 156 });
+
+// Keep the indices in createPhreeoniSkills order. Only the first six are casts,
+// the others carry local sandworm counts. All times are in game seconds.
+const { tongue, quake, burrow, stone, swallow, whirl } = PHREEONI;
+const interval = burrow.warning + burrow.open + burrow.sink;
+const landings = burrow.bursts.map((_, i) => burrow.dive + i * interval + burrow.warning);
+const spin = whirl.secs + whirl.warning + whirl.dizzy;
+const desertSkills = [
+  { cd: tongue.cooldown, range: tongue.reach + 10, phase: 1, secs: tongue.warning + .3, slow: tongue.warning + PHREEONI.guard },
+  { cd: quake.cooldown, range: 650, phase: 1, secs: .9, spread: true },
+  { cd: burrow.cooldown, range: 650, phase: 1, secs: landings.at(-1) + burrow.rest, landings },
+  { cd: stone.cooldown, range: 650, phase: 1, secs: .9 },
+  { cd: swallow.cooldown, range: swallow.reach, phase: 2, secs: swallow.secs + .4, swallow: true },
+  { cd: whirl.cooldown + spin, range: 700, phase: 3, secs: whirl.warning, spin },
+];
 
 // Maya's skills, by their position in the game's own skill list. cd, range, secs
 // and at are game seconds. A test compares cd and range with the game.
-export const ARENA_SKILLS = Object.freeze([
+const nestSkills = [
   { cd: 6, range: 260, phase: 1, secs: 1.25 },              // jaws
   { cd: 11, range: 650, phase: 1, secs: .9, spread: true }, // tremor
   { cd: 14, range: 650, phase: 1, secs: 3.45, burst: { aimAt: 1.8, landAt: 2.9 } }, // underground assault
   { cd: 18, range: 700, phase: 1, secs: .8 },               // soldiers
   { cd: 20, range: 700, phase: 2, secs: .8 },               // eggs
   { cd: 9, range: 700, phase: 3, secs: 1.5, charge: 640 },  // charge
-].map(Object.freeze));
+];
+export const ARENA_SKILLS = Object.freeze((DESERT_ARENA ? desertSkills : nestSkills).map(Object.freeze));
 // One tremor for every this many fighters, so a crowd cannot ignore her.
 export const ARENA_PLAYERS_PER_TREMOR = 15;
 export const ARENA_MAX_TREMORS = 6;

@@ -29,7 +29,7 @@ const cardRoll = "o&&ge()<u&&";
 assert.equal(source.split(cardRoll).length, 2);
 // Test-only handles, added to the response in this isolated context only.
 const hook = `
-window.xmasCardTest={We,OI,II,io,st,Zi,An,cl,hide:()=>Gt.hide(),world:()=>W,Zt,Pt,Yo,Lh,ig,hl,K5,
+window.xmasCardTest={We,OI,II,io,st,Zi,An,cl,hide:()=>Gt.hide(),world:()=>W,hud:()=>yt.update(),Zt,Pt,Yo,Lh,ig,hl,K5,
   cardName:jt,cardImage:Ca,socketCard:vb,cardScore:Wl,balls:xmasFestivalControls,hooks:ns,app:Es};`;
 
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -78,7 +78,7 @@ try {
     4109: "聖誕南瓜先生卡片", 4417: "冰巨人卡片", 4415: "雪獸卡片", 4243: "安東尼奧卡片", 95101: "聖誕哥布靈卡片", 95102: "聖誕獸人卡片",
     4318: "冰暴騎士卡片", 4324: "卡崙卡片",
   });
-  assert.deepEqual(registry.unique, [4142, 4318, 4324, 4625]);
+  assert.deepEqual(registry.unique, [4142, 4263, 4318, 4324, 4431, 4625]);
 
   // A Snow Festival run: normal monsters drop their cards, bosses never do.
   const drops = await page.evaluate(async cards => {
@@ -299,6 +299,131 @@ try {
   assert.deepEqual(combat.meat, [50]);
   assert.equal(combat.cookie, 50);
   assert.ok(combat.saved?.xmasStormReadyAt > 0 && combat.saved?.xmasHowlReadyAt > 0, "Saved cooldowns");
+
+  // Use socketed gear and the real combat hooks. Stop the ticker so only game time
+  // can change the counters, even while the player is reading a tooltip.
+  await page.evaluate(async () => {
+    const t = window.xmasCardTest;
+    t.cl();
+    const hero = t.st("xmas-cards");
+    hero.cards = { 4318: 2, 4324: 1, 4144: 2 };
+    for (const [slot, item, ...cards] of [["weapon", 1105, 4318, 4318], ["acc1", 2607, 4144, 4324], ["acc2", 2607, 4144]]) {
+      const gear = { ...t.Lh(item, t.ig(item, 4)), quality: 4, tier: 4, refine: 0, affixes: [] };
+      hero.inventory.push(gear);
+      hero.equipped[slot] = gear.uid;
+      cards.forEach((id, index) => {
+        const error = t.socketCard(hero, gear.uid, index, id);
+        if (error) throw Error(error);
+      });
+    }
+    t.io(hero);
+    await t.Zi(t.st(hero.id), undefined, t.An, "prontera");
+    await t.world().world3d.whenReady();
+    t.hud();
+  });
+  const clocks = page.locator("#card-cooldowns [data-card-cooldown]");
+  const toggle = page.locator("#card-cooldowns-toggle");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.equal(await toggle.getAttribute("aria-label"), "收合卡片冷卻");
+  assert.deepEqual(await clocks.allTextContents(), ["×2", "", ""]);
+  await page.evaluate(() => {
+    const t = window.xmasCardTest, g = t.world();
+    g.time = 10;
+    g.god = false;
+    g.pickShieldUntil = 0;
+    g.hurtPlayer(g.stats.maxHp * 2, null, true);
+    t.hud();
+  });
+  assert.deepEqual(await clocks.allTextContents(), ["", "", ""]);
+  assert.equal(await clocks.locator("span:visible").count(), 0, "Ready skills and the last revive show only card art");
+  await page.evaluate(() => {
+    const t = window.xmasCardTest, g = t.world();
+    const enemy = g.spawnEnemy("poring", 1, false, { x: g.player.x + 60, y: g.player.y });
+    enemy.hp = enemy.maxHp = 1e6;
+    g.rebuildGrid();
+    const random = Math.random;
+    Math.random = () => 0;
+    try { g.damageEnemy(enemy, 100, { src: "atk_sword", final: true }); } finally { Math.random = random; }
+    g.hp = g.stats.maxHp;
+    g.hurtPlayer(Math.ceil(g.hp * .8), enemy, true);
+    g.addBuff("slow", .1, 20, "bash");
+    t.hud();
+  });
+  assert.deepEqual(await clocks.allTextContents(), ["", "8s", "60s"]);
+  const iconSize = el => [el.offsetWidth, el.offsetHeight];
+  const buffSize = await page.locator("#active-buffs .buff").first().evaluate(iconSize);
+  assert.deepEqual(await clocks.last().evaluate(iconSize), buffSize, "Cards match desktop buff icons");
+  assert.equal(await toggle.evaluate(el => el.offsetHeight), buffSize[1]);
+  const storm = page.locator('[data-card-cooldown="4318"]');
+  await storm.hover({timeout: 5000});
+  const tip = page.locator("#skill-tip");
+  assert.match(await tip.innerText(), /冰暴騎士卡片[\s\S]*剩餘 8 秒[\s\S]*暴風雪/);
+  const advance = time => page.evaluate(time => {
+    const t = window.xmasCardTest;
+    t.world().time = time;
+    t.hud();
+  }, time);
+  await toggle.click();
+  assert.equal(await tip.isVisible(), false);
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await toggle.getAttribute("aria-label"), "展開卡片冷卻");
+  assert.equal(await clocks.first().isVisible(), false);
+  await advance(17.99);
+  await toggle.press("Enter");
+  assert.equal(await clocks.first().isVisible(), true);
+  await storm.hover();
+  assert.deepEqual(await clocks.allTextContents(), ["", "1s", "53s"]);
+  await advance(18);
+  assert.deepEqual(await clocks.allTextContents(), ["", "", "52s"]);
+  assert.match(await tip.innerText(), /冷卻完成/);
+  await toggle.click();
+  await page.evaluate(async () => {
+    const t = window.xmasCardTest, g = t.world();
+    g.hurtPlayer(g.stats.maxHp * 2, null, true);
+    const snapshot = JSON.parse(JSON.stringify(g.snapshot()));
+    t.cl();
+    await t.Zi(t.st("xmas-cards"), snapshot, t.An, "prontera");
+    await t.world().world3d.whenReady();
+    t.hud();
+  });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false", "Resume keeps the card row folded");
+  assert.equal(await storm.isVisible(), false);
+  await toggle.click();
+  assert.equal(await storm.isVisible(), true);
+  assert.deepEqual(await clocks.allTextContents(), ["", "", "52s"], "Resume preserves revives and cooldowns");
+  assert.equal(await clocks.first().getAttribute("data-state"), "spent");
+  assert.match(await clocks.first().locator("img").evaluate(img => getComputedStyle(img).filter), /grayscale\(1\)/);
+  await advance(70);
+  assert.deepEqual(await clocks.allTextContents(), ["", "", ""]);
+  assert.equal(await clocks.locator("span:visible").count(), 0);
+  assert.equal(await clocks.first().getAttribute("data-state"), "spent");
+  await page.evaluate(() => {
+    const t = window.xmasCardTest;
+    t.world().pvp = { remaining: () => 60 };
+    t.hud();
+  });
+  assert.equal(await clocks.count(), 0);
+  assert.equal(await toggle.isVisible(), false, "No empty toggle without active cards");
+
+  // Give each of the other six effects a distinct deadline to catch crossed timers.
+  await page.evaluate(() => {
+    const t = window.xmasCardTest, g = t.world();
+    g.pvp = null;
+    Object.assign(g.stats.ext, { timeholderMatk: 1, marionette: 1, punkSpeed: 1,
+      clockGuard: 1, xmasPumpkin: 1, xmasGiftHeal: 1 });
+    Object.assign(g, { timeholderReadyAt: g.time + 10, marionetteReadyAt: g.time + 8,
+      punkReadyAt: g.time + 6, clockReadyAt: g.time + 4, xmasPumpkinReadyAt: g.time + 3,
+      xmasGiftAt: g.time + 19 });
+    t.hud();
+  });
+  const coolingCards = () => clocks.evaluateAll(nodes => Object.fromEntries(
+    nodes.filter(node => node.textContent).map(node => [node.dataset.cardCooldown, node.textContent])
+  ));
+  assert.deepEqual(await coolingCards(), {
+    4625: "10s", 4113: "8s", 4313: "6s", 4299: "4s", 4109: "3s", 4243: "19s",
+  });
+  await advance(78);
+  assert.deepEqual(await coolingCards(), { 4625: "2s", 4243: "11s" });
 
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ registry: Object.keys(registry.out).length, drops: drops.mobDrops.length, balls, combat }));

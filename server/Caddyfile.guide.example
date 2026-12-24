@@ -1,0 +1,10 @@
+# Insert inside the existing supabase.xaidating.com site, before its
+# catch-all `handle`. Leave all other routes and site settings unchanged.
+handle_path /game-guide/* {
+    reverse_proxy ro-game-guide:8789 {
+        header_up -Cookie
+        header_up -Authorization
+        header_up -apikey
+        header_up X-Ro-Client-IP {remote_host}
+    }
+}

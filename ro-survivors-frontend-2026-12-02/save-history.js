@@ -56,3 +56,22 @@ export function saveHistory(snapshot) {
     };
   });
 }
+
+// The backups of the active identity, including its copy from before slots.
+export function eraseHistory() {
+  const key = saveKey("recent");
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open(database, 1);
+    open.onupgradeneeded = () => open.result.createObjectStore(storeName);
+    open.onerror = open.onblocked = () => reject(open.error ?? new Error("History database blocked"));
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction(storeName, "readwrite", {durability: "strict"});
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error ?? new Error("History transaction aborted"));
+      tx.objectStore(storeName).delete(key);
+      if (key === "recent") tx.objectStore(storeName).delete("beforeSlots");
+      db.close();
+    };
+  });
+}

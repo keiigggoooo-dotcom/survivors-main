@@ -11,6 +11,10 @@ const ADVANCEMENTS = Object.freeze({
   rogue: { id: "stalker", en: "Stalker", zh: "神行太保", pt: "Desordeiro" },
   blacksmith: { id: "whitesmith", en: "Mastersmith", zh: "神工匠", pt: "Mestre-Ferreiro" },
   alchemist: { id: "creator", en: "Biochemist", zh: "創造者", pt: "Criador" },
+  // The Taekwon line has no transcendent class. These two awaken here instead: the same
+  // Job Lv cap, second specialization and stats, without new skills or an outfit.
+  star_gladiator: { id: "awakened_star_gladiator", en: "Awakened Star Gladiator", zh: "覺醒拳聖", pt: "Mestre Taekwon Desperto", awakening: true },
+  soul_linker: { id: "awakened_soul_linker", en: "Awakened Soul Linker", zh: "覺醒悟靈士", pt: "Espiritualista Desperto", awakening: true },
 });
 const gypsy = { id: "gypsy", en: "Gypsy", zh: "冷豔舞姬", pt: "Cigana" };
 
@@ -21,6 +25,13 @@ export function glastAdvancement(character) {
 
 export function hasGlastAdvancement(character) {
   return !!character.advancedJob && character.advancedJob === glastAdvancement(character)?.id;
+}
+
+// Characters that rescued the princess before their class could awaken do so on loading.
+export function awakenRescued(character) {
+  const next = character.glastRescued && glastAdvancement(character);
+  if (next && next.awakening) character.advancedJob = next.id;
+  return character;
 }
 
 export function glastStoryCleared(character) {
@@ -501,7 +512,7 @@ export function createGlastHeimStory(Base, { text, cell, actor, sound, enterThro
         await glow(this.g, this.character, this.advanceTo);
         if (this.disposed) return;
         await this.wait(0.9);
-        await this.say("selene", text(`Rise, ${next.en}.`, `起身吧，${next.zh}。`, `Levante-se, ${next.pt}.`));
+        await this.say("selene", text(`Rise, ${next.en}.`, `起身吧，${next.zh}。`, `Levante-se, ${next.pt}.`, `En pie, ${next.en}.`, `立つがよい、${next.en}。`));
       } else {
         await this.say("selene", text("You brought the princess home. I'll see that she gets safely to the king.", "你把公主帶回來了。我會護送她去見國王。", "Você trouxe a princesa de volta. Vou garantir que ela chegue ao rei em segurança."));
       }

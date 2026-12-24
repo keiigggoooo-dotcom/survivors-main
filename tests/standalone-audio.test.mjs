@@ -43,9 +43,13 @@ test("unlock downloads nothing, first hit plays once, mute and voice limits appl
   const audio = new GameAudio(assets, settings, callback => callback(), data => Object.assign(settings, data));
   audio.bank = new SoundBank(async url => { calls.push(url); return new Response("audio"); });
   audio.unlock();
+  audio.preloadSfx("a");
   audio.play("a");
   assert.deepEqual(calls, []);
   audio.toggleMute();
+  audio.preloadSfx("a");
+  assert.deepEqual(calls, ["hit.wav"]);
+  assert.equal(sources.length, 0);
   audio.play("a", 1, 1);
   audio.play("a", 1, 1);
   await audio.bank.pending.get("hit.wav");

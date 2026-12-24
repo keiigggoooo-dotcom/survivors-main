@@ -41,6 +41,64 @@ test("the dragon cards resist, ward and break an opponent's magic only",()=>{
  roll=.079;const breaker=duel({spellBreakChance:.08},()=>roll);spell(breaker,1);assert.equal(breaker.player(2).hp,1000);roll=.08;spell(breaker,2);assert.equal(breaker.player(2).hp,980);
  const forged=fixture();forged.build(2,20,20,true,{magicResist:2});assert.equal(forged.player(2).ready,false);
 });
+test("the Sphinx shield cards resist physical hits only, and never hits of unknown kind",()=>{
+ const f=fixture();f.build(1);f.build(2,20,20,true,{physicalResist:.1});f.advance(3000);
+ const hit=(seq,kind)=>{const before=f.player(2).hp;f.match.handle(f.members.get(1),{t:"duelHit",seq,damage:100,control:0,slow:0,...kind});return before-f.player(2).hp;};
+ assert.deepEqual([hit(1,{magic:false}),hit(2,{magic:true}),hit(3,{})],[18,20,20]);
+ const forged=fixture();forged.build(2,20,20,true,{physicalResist:2});assert.equal(forged.player(2).ready,false);
+});
+test("the Pasana card resists fire hits of either kind, on top of the physical shield",()=>{
+ const f=fixture();f.build(1);f.build(2,20,20,true,{physicalResist:.1,fireResist:.2});f.advance(3000);
+ const hit=(seq,kind)=>{const before=f.player(2).hp;f.match.handle(f.members.get(1),{t:"duelHit",seq,damage:100,control:0,slow:0,...kind});return +(before-f.player(2).hp).toFixed(6);};
+ assert.deepEqual([hit(1,{magic:true,fire:true}),hit(2,{magic:true,fire:false}),hit(3,{magic:false,fire:true}),hit(4,{})],[16,20,14.4,20]);
+ assert.equal(hit(5,{magic:true,fire:1}),0,"a malformed kind is dropped");
+ const forged=fixture();forged.build(2,20,20,true,{fireResist:2});assert.equal(forged.player(2).ready,false);
+});
+test("a duel stun uses the defender's locked VIT and server coordinates through the last millisecond",()=>{
+ const f=fixture();
+ f.build(1,20,20,true,{vit:100});f.build(2,20,20,true,{vit:30});
+ f.build(2,20,20,true,{vit:100});
+ assert.equal(f.player(2).vit,30);
+ f.advance(3000);
+ const send=(mid,msg)=>f.match.handle(f.members.get(mid),msg);
+ const move=x=>send(2,{t:"duelFrame",x,y:100,f:1});
+ const stun=(mid,seq,seconds)=>send(mid,{t:"duelHit",seq,damage:0,stun:seconds,control:0,slow:0});
+ move(100);stun(1,1,1.4);
+ assert.equal(f.player(2).controlUntil,1003980);
+ assert.equal(f.player(2).stunnedUntil,1003980);
+ f.advance(979);move(120);f.hit(2,1);
+ assert.equal(f.player(2).x,100);
+ assert.equal(f.player(1).hp,1000);
+ send(2,{t:"duelCast",cast:["coldbolt",1,null]});
+ assert.ok(!f.packets.some(p=>p.t==="duelCast"));
+ f.advance(1);move(120);f.hit(2,2);
+ assert.equal(f.player(2).x,120);
+ assert.equal(f.player(1).hp,980);
+ stun(2,3,1.4);
+ assert.equal(f.player(1).controlUntil,0);
+ assert.equal(f.player(1).immuneUntil,0);
+ stun(1,2,1.4);
+ assert.equal(f.player(2).controlUntil,1003980);
+ f.advance(2500);stun(1,3,.7);
+ assert.equal(f.player(2).controlUntil,1006970);
+});
+test("invalid VIT and stun times are rejected and immunity does not grant a free hit",()=>{
+ const f=fixture();
+ for(const vit of [NaN,-1,Infinity,"30"])f.build(1,20,20,true,{vit});
+ assert.equal(f.player(1).ready,false);
+ f.start();
+ for(const stun of [NaN,-1,Infinity,"1",6,30])f.match.handle(f.members.get(1),{t:"duelHit",seq:1,stun,damage:10,slow:0,control:0});
+ assert.equal(f.player(1).seq,0);
+ f.match.handle(f.members.get(2),{t:"duelFrame",x:100,y:100,f:0,ward:{immune:true,armor:0,reduction:0}});
+ f.match.handle(f.members.get(1),{t:"duelHit",seq:1,stun:1.4,damage:10,slow:0,control:0});
+ assert.equal(f.player(2).controlUntil,0);
+ assert.equal(f.player(2).hp,1000);
+});
+test("the Flame Skull card shortens an opponent's stuns and slows",()=>{
+ const f=fixture();f.build(1);f.build(2,20,20,true,{controlResist:.2});f.advance(3000);f.hit(1,1,1,.5,2);
+ assert.equal(f.player(2).controlUntil,1003400);assert.equal(f.player(2).slowUntil,1004600);
+ const forged=fixture();forged.build(2,20,20,true,{controlResist:2});assert.equal(forged.player(2).ready,false);
+});
 test("reconnection keeps HP, ready state and receipts; disconnect before countdown cancels that countdown",()=>{
  const f=fixture();f.build(1);f.build(2);f.members.get(2).online=false;f.advance(500);assert.equal(f.match.view().startAt,null);
  f.members.get(2).online=true;f.match.tick();assert.equal(f.match.view().startAt,1003500);f.advance(3000);f.hit(1,1,100);f.match.welcome(f.members.get(2));

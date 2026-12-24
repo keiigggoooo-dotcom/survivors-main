@@ -1,3 +1,4 @@
+import { uiText } from "../../standalone-ui-text.js";
 import { PARTY_LIMIT, PARTY_TO_HOST, partyText, validatePartyProfile, validateSharedPartyLoot } from "../../standalone-party-protocol.js";
 import { MAX_PLAYERS, number, position, stats, expedition, battleData } from "./room.js";
 
@@ -70,11 +71,11 @@ function battleClient(room, me, send, release) {
     backToLobby: () => false,
     disconnected() {
       close();
-      handlers?.fatal("私人房間連線已中斷。");
+      handlers?.fatal(uiText("私人房間連線已中斷。"));
     },
     createRunLink(callbacks) {
       handlers = callbacks;
-      if (closed) queueMicrotask(() => handlers.fatal("私人房間已關閉。"));
+      if (closed) queueMicrotask(() => handlers.fatal(uiText("私人房間已關閉。")));
       else write({ t: "loaded" });
       return {
         get online() { return online; },
@@ -149,9 +150,9 @@ export function createClient(send, notify) {
             if (!this.online || disposed || closed) return false;
             const packet = command(action);
             if (action.t === "partyGo") {
-              const reason = packet ? api.blocked(packet.trip) : "這個地圖或難度不支援私人組隊。";
-              if (team?.members.some(p => !p.online)) { notify("請等所有隊員返回廣場。"); return true; }
-              if (reason || team?.leader !== me) { notify(reason || "請由隊長選擇遠征。"); return true; }
+              const reason = packet ? api.blocked(packet.trip) : uiText("這個地圖或難度不支援私人組隊。");
+              if (team?.members.some(p => !p.online)) { notify(uiText("請等所有隊員返回廣場。")); return true; }
+              if (reason || team?.leader !== me) { notify(reason || uiText("請由隊長選擇遠征。")); return true; }
               approved = proposal(packet.trip);
             }
             if (action.t === "partyReady") approved = packet.ok ? offered : null;
@@ -160,8 +161,8 @@ export function createClient(send, notify) {
           this.receive = m => {
             if (disposed) return;
             switch (m.t) {
-              case "duplicate": return notify("私人廣場已有同名角色，請更換角色。");
-              case "invalid": return notify("角色名稱或外觀不符組隊規則，請更換角色。");
+              case "duplicate": return notify(uiText("私人廣場已有同名角色，請更換角色。"));
+              case "invalid": return notify(uiText("角色名稱或外觀不符組隊規則，請更換角色。"));
               case "welcome":
                 if (this.online || !id(m.id) || !Array.isArray(m.players) || m.players.length >= MAX_PLAYERS) return;
                 me = m.id;
@@ -221,7 +222,7 @@ export function createClient(send, notify) {
           };
           view = this;
           const packet = command({ ...presence(), t: "enter" });
-          if (!packet) notify("私人廣場需要符合組隊規則的角色名稱和外觀。");
+          if (!packet) notify(uiText("私人廣場需要符合組隊規則的角色名稱和外觀。"));
           else send(packet);
         }
       });

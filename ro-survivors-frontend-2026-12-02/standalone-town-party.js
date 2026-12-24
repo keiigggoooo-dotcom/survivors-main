@@ -1,4 +1,4 @@
-import { uiText } from "./standalone-pt-br.js";
+import { uiText } from "./standalone-ui-text.js";
 import {appendGuildLabel, guildService} from "./standalone-guilds.js";
 import {DUEL_UI_ENABLED} from "./standalone-duel-protocol.js";
 import {partyRoomLimit} from "./standalone-party-protocol.js";

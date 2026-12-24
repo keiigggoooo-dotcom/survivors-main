@@ -80,6 +80,51 @@ test("browser transport connects three guests, relays combat, and rejoins its or
   assert.deepEqual(events.flat().filter(e=>["fatal","error"].includes(e.kind)),[]);
 });
 
+test("350% parties relay a full horde in order without duplicating rewards or hits", async t => {
+  const app = createPartyServer(), url = await app.listen();
+  t.after(() => app.close());
+  class LocalSocket extends WebSocket {
+    constructor(url) { super(url, {origin:"http://127.0.0.1"}); }
+  }
+  const trip = {stage:"payon_cave", diff:{count:3.5, damage:1, hp:1, speed:1, events:1, pace:1}};
+  const clients = [], messages = [[], [], []];
+  for (const name of ["甲", "乙", "丙"]) {
+    const client = await openParty({serverUrl:url, profile:profile(name), code:clients[0]?.room.code,
+      trip, WebSocketImpl:LocalSocket, onError:assert.fail});
+    t.after(() => client.close());
+    clients.push(client);
+    await until(() => client.online && client.room.members.length === clients.length);
+    assert.equal(client.room.trip.diff.count, 3.5);
+  }
+  for (const client of clients) client.ready(true);
+  await until(() => clients[0].room.members.length === 3 && clients[0].room.members.every(m => m.ready));
+  clients[0].start();
+  await until(() => clients.every(client => client.room.phase === "running"));
+  const links = clients.map((client, i) => client.createRunLink({
+    welcome(){}, host(){}, join(){}, leave(){}, status(){}, fatal:assert.fail,
+    data:(_, packet) => messages[i].push(packet),
+  }));
+  await until(() => links.every(link => link.online));
+
+  // Payon Cave's last wave plus a horde, with the three-player scale.
+  const count = Math.ceil(358 * 3.5 * 2.75) + 120 * 3.5 * 2.75;
+  const updates = Array.from({length:count}, (_, i) => [i + 1, 5500, 6800, 120000, 0, 1, 12, 44]);
+  const spawn = [[1, "sohee", 0, 120000, 5500, 6800, 120000]];
+  const economy = [1, 0, 10, 0, 0, 0, 0];
+  assert.ok(links[0].send({k:"mobs", n:spawn, u:updates, d:[5001], g:[], e:economy, tu:80}));
+  await until(() => messages.slice(1).every(list => list.at(-1)?.tu === 80));
+  for (const list of messages.slice(1)) {
+    assert.deepEqual(list.flatMap(m => m.n), spawn);
+    assert.deepEqual(list.flatMap(m => m.u), updates);
+    assert.deepEqual(list.flatMap(m => m.d), [5001]);
+    assert.deepEqual(list.filter(m => m.e).map(m => m.e), [economy]);
+  }
+  const hits = updates.map(([id]) => [id, 10]);
+  assert.ok(links[1].send({k:"hits", h:hits, x:[count]}));
+  await until(() => messages[0].at(-1)?.x?.[0] === count);
+  assert.deepEqual(messages[0].flatMap(m => m.h), hits);
+});
+
 test("a disconnected host settles once after the room replays the last card",async t=>{
   const app=createPartyServer(),url=await app.listen();t.after(()=>app.close());
   let interrupted=false;

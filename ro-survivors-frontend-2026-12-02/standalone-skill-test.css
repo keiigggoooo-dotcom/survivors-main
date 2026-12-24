@@ -123,3 +123,17 @@ body:has(.practice-readout) :is(#hud #timer-box, #pause #pause-pvp-build) { disp
   padding: 4px 7px;
   font-size: 12px;
 }
+.practice-basic-row { display: flex; margin-top: 4px; }
+.practice-basic-row .practice-basic { flex: 1; min-width: 0; height: auto; padding: 8px 4px; }
+.practice-basic small { display: block; font-size: 12px; margin-top: 3px; }
+.practice-basic:disabled { opacity: 1; }
+.practice-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #e6eefb;
+  color: #546d90;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}

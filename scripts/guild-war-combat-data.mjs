@@ -1,3 +1,4 @@
+import {battleSpeed} from "../server/walking.mjs";
 // Compile native skill definitions into plain server data. Custom callbacks
 // (e.g. a trap or a charge) need an explicit siege profile, never a value
 // supplied by the player. Multiple strikes are resolved as one volley.
@@ -21,10 +22,27 @@ const selfAreas={heal:140,sanctuary:130,aqua_benedicta:110,signum_crucis:135,sig
   call_spirits:105,call_homunculus:240,detecting:300,sandman:190,lullaby:220,lokis_veil:220,
   divest_weapon:180,venom_dust:140,volcano:150,deluge:150,warmth_sun:140,graffiti:140};
 const range={charge_attack:420,bowling_bash:145,shield_charge:360,back_stab:300,new_moon_kick:180,
-  blitz_beat:520,tracking:650,cart_rush:330,estun:420};
+  blitz_beat:520,tracking:650,cart_rush:330,estun:420,shadowstep:420};
 const multipliers={new_moon_kick:1.3,full_moon_kick:1.3,kunai:1.3,shuriken:1.3,lightning_strike:2,
-  flaming_petals:2,tornado_kick:2.5,heel_drop:2.5,roundhouse:2.5,counter_kick:2.5};
+  flaming_petals:2,tornado_kick:6,heel_drop:6,roundhouse:6,counter_kick:6};
 const round=n=>Math.round(n*1e6)/1e6;
+// Only read the native hit callbacks whose stun is available before firing.
+// Scripted echoes, charges and first-pulse effects resolve in the siege volley.
+function stunProfile(id,adv,w){
+  if(adv)return {stun:adv.stun,primaryStun:adv.primaryStun};
+  if(id==="napalm")return {stun:.8};
+  if(id==="cart_rush")return {stun:1};
+  if(id==="charge_attack"||id==="shadowstep")return {stun:w.eff("stun")};
+  if(id==="shield_charge")return {stun:1,stunChance:w.eff("stun")};
+  if(w.cfg?.onceHit?.stun)return {stun:w.cfg.onceHit.stun};
+  if(["holy_smite","throw_stone","heel_drop","meteor_storm","intimidate","rush_quake","estun"].includes(id)){
+    const {stun,stunChance}=w.cfg.hit(1,w);
+    if(!(stun>0))throw Error("Review war stun "+id);
+    return {stun,stunChance};
+  }
+}
+// Kaupe still expires in PK and guild war. Safety Wall lasts until spent.
+const siegeUpgrades={kaupe:["cd","duration"]};
 export function combatData({skills,actions,advanced,weapons,talents,items,neutral,first,second,registry}){
   const profiles={},modifiers={},upgrades={};
   for(const id of new Set([...weapons.map(w=>w.attack),...Object.keys(actions)])){
@@ -43,7 +61,7 @@ export function combatData({skills,actions,advanced,weapons,talents,items,neutra
       reach:round(reach),radius:round(radius),count,school:tags.includes("magic")?"magic":
         tags.includes("hybrid")?"hybrid":tags.includes("melee")?"melee":"ranged",
       basic:basic||undefined,self:self||undefined,cast:adv?.castTime||w?.castTime||undefined,
-      duration:adv?.duration||undefined,element:actions[id]?.element??"neutral"};
+      duration:adv?.duration||undefined,element:actions[id]?.element??"neutral",...stunProfile(id,adv,w)};
     if(adv?.hpCostRatio){
       profile.hpCostRatio=adv.hpCostRatio;
       profile.damagePerHp=adv.damagePerHp;
@@ -55,12 +73,12 @@ export function combatData({skills,actions,advanced,weapons,talents,items,neutra
         buff:values=>Object.assign(effects,values),charge:(key,n)=>effects[key]=n});
       profile.effects=effects;
     }
-    const options=adv?(buff?["cd","duration"]:["dmg","cd",...radius?["area"]:[]]):w.aspects();
+    const options=siegeUpgrades[id]??(adv?(buff?["cd","duration"]:["dmg","cd",...radius?["area"]:[]]):w.aspects());
     upgrades[id]=options.filter(k=>["dmg","cd","duration","reach","area","count","targets"].includes(k));
     if(!upgrades[id].length)upgrades[id]=["cd"];
   }
   for(const [id,t] of Object.entries(talents)){
-    const rows=[];
+    const rows=[],hits=[];
     for(let rank=1;rank<=t.maxRank;rank++){
       const s=neutral({ext:neutral({})});
       t.stat?.(s,rank);
@@ -68,13 +86,21 @@ export function combatData({skills,actions,advanced,weapons,talents,items,neutra
       const row=Object.fromEntries(Object.entries({...stats,...ext}).filter(([key,value])=>
         !["maxHp","maxHpPct","revives"].includes(key)&&Number.isFinite(value)&&value!==0));
       rows.push(row);
+      // Some talents add time per rank, others add a fixed stun with a
+      // rank-dependent chance. Keep the actual native value at each rank.
+      const {stun,stunChance}=t.mod?.hit?.(rank)??{};
+      if(stun)hits[rank-1]={stun:round(stun),stunChance:stunChance==null?undefined:round(stunChance)};
     }
     const stats=rows.some(row=>Object.keys(row).length)?rows:undefined;
     const per=t.mod?.per;
-    if(stats||per&&Object.keys(per).length)modifiers[id]={stats,skill:t.mod?.skill,per,
+    if(stats||hits.length||per&&Object.keys(per).length)modifiers[id]={stats,skill:t.mod?.skill,per,hit:hits.length?hits:undefined,
       shield:t.needsShield||undefined,weapons:t.weapons&&weapons.filter(w=>t.weapons.includes(items[w.id].wtype)).map(w=>w.id)};
   }
-  const jobs=Object.fromEntries([...first,...second].map(j=>[j.id,{armor:j.armor,hp:j.hp,rank:j.rank??1}]));
+  for(const found of [.1,.75,3]){
+    const s=registry.bK(first[0]);s.speedMult+=.2;registry.bW(s);s.speedMult+=found;registry.bY(s);
+    if(Math.abs(s.speedMult-1.2-battleSpeed(found))>1e-9)throw Error("Review battleSpeed in server/walking.mjs");
+  }
+  const jobs=Object.fromEntries([...first,...second].map(j=>[j.id,{armor:j.armor,hp:j.hp,rank:j.rank??1,pace:round(j.speed*registry.f7)}]));
   const drops={};
   for(const item of Object.values(registry.dj)){
     const {slot,range,unit,stack}=item;

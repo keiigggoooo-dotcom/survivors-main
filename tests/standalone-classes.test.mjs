@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { awakenRescued } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim-story.js";
 
 // Exercise the shipped functions, not a second implementation of migration.
 // Explicit adjacent declarations bound extraction, so bundle changes fail loudly.
@@ -46,7 +47,7 @@ function fixture({ standalone = true } = {}) {
   // Dependencies are deliberately small catalogs/curves/storage adapters.
   // BI/Aw/Rw/Pc themselves are always extracted verbatim from the real bundle.
   const context = {
-    isStandaloneGame: () => standalone,
+    isStandaloneGame: () => standalone, awakenRescued,
     _e: (id) => jobs[id] ?? jobs.swordsman,
     sr: (id) => pairs.filter(([base]) => base === id).map(([, job]) => jobs[job]),
     ao: chain, It: talentDefinitions,
@@ -131,6 +132,19 @@ test("loading a saved true second job preserves its later progression and branch
   assert.equal(loaded.spec, 0);
   assert.deepEqual(plain(loaded.talents), saved.talents);
   assert.deepEqual(plain(loaded.standalonePromotion), saved.standalonePromotion);
+});
+
+test("Star Gladiators and Soul Linkers that already rescued the princess awaken on loading", () => {
+  for (const job of ["star_gladiator", "soul_linker"]) {
+    const saved = { ...hero(job, job), jobLevel: 50, glastRescued: true };
+    const loaded = fixture().context.BI(saved);
+    assert.equal(loaded.advancedJob, `awakened_${job}`);
+    assert.deepEqual([loaded.job, loaded.jobLevel, loaded.jobExp], [job, 50, saved.jobExp]);
+    assert.equal(fixture().context.BI({ ...saved, glastRescued: undefined }).advancedJob, undefined);
+    assert.equal(fixture({ standalone: false }).context.BI(saved).advancedJob, undefined);
+  }
+  // Other classes still choose their advancement at the end of the rescue.
+  assert.equal(fixture().context.BI({ ...hero("knight", "knight"), glastRescued: true }).advancedJob, undefined);
 });
 
 test("an old promoted character finishes its suspended run before migrating", () => {

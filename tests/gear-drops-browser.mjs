@@ -96,7 +96,18 @@ export async function verifyGearDrops(page) {
           for (const [index, { id }] of table.entries()) {
             const upper = lower + weights[index] / total;
             for (const pick of [lower + epsilon, upper - epsilon]) {
-              check(chance - epsilon, pick, Array(rolls).fill(id));
+              if (!def.uniqueLoot) { check(chance - epsilon, pick, Array(rolls).fill(id)); continue; }
+              // An item that dropped leaves the pool for the rest of this kill.
+              const expected = [];
+              let pool = table.map((item, i) => [item.id, weights[i]]);
+              for (let n = 0; n < rolls; n++) {
+                let left = pick * pool.reduce((sum, row) => sum + row[1], 0);
+                const row = pool.find(row => (left -= row[1]) < 0) ?? pool.at(-1);
+                expected.push(row[0]);
+                pool = pool.length > 1 ? pool.filter(other => other !== row) : table.map((item, i) => [item.id, weights[i]]);
+              }
+              if (expected[0] !== id || new Set(expected).size !== Math.min(rolls, table.length)) throw Error("Repeated loot: " + source);
+              check(chance - epsilon, pick, expected);
             }
             lower = upper;
           }

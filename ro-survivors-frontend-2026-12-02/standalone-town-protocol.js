@@ -1,6 +1,8 @@
+import { isGuildArtifact } from "./standalone-guild-artifacts.js";
 import { validQuickSeek } from "./standalone-town-quick-party.js";
 import { FALCON_JOBS } from "./standalone-falcon.js";
 import {validPvpParty} from "./standalone-town-pvp-protocol.js";
+import { costumeFields } from "./standalone-party-protocol.js";
 export const TOWN_MAP = "prt_fild08";
 export const TOWN_VERSION = 1;
 // Collision-grid coordinates, not screen pixels. This is the connected clearing
@@ -109,8 +111,11 @@ export function validateLook(value, jobs, equipment) {
     result[key] = number;
   }
   if (value.promotion) result.promotion = value.promotion;
+  if (isGuildArtifact(value.artifact)) result.artifact = value.artifact;
   if (value.peco === true) result.peco = true;
+  if (value.aura99 === true) result.aura99 = true;
   if (value.advancedOutfit === true) result.advancedOutfit = true;
+  Object.assign(result, costumeFields(value));
   if (typeof value.pet === "string" && equipment?.pets?.has(value.pet)) result.pet = value.pet;
   result.equip = {};
   const items = equipment?.items ?? equipment;

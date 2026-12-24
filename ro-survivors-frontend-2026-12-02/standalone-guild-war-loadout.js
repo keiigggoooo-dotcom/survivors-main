@@ -1,14 +1,19 @@
-import {restoreWarAccessories,warDraft,warSkillSelection,WAR_JOBS} from "./standalone-guild-war-rules.js";
+import {uiText} from "./standalone-ui-text.js";
+import {characterAllocation,validWarStats,WAR_ATTRIBUTES,restoreWarAccessories,warDraft,warSkillSelection,WAR_JOBS} from "./standalone-guild-war-rules.js";
 
 // A membership UUID identifies one account's current guild seat. Never store
 // passes, profiles, live combat stats or rewards with these local preferences.
 const fallback=new Map();
 export const WAR_RECORD_SLOTS=5;
-export function warLoadout(member,job,storage=()=>globalThis.localStorage,gender){
+export function warLoadout(member,job,storage=()=>globalThis.localStorage,gender,character){
+  const source=characterAllocation(character);
+  const matchesSource=stats=>WAR_ATTRIBUTES.every(k=>source.stats[k]===stats[k]);
   const key="ro-survivors.guild-war-kit.v1."+member+"."+job;
   // Normalize old quick-entry drafts and the five named presets the same way.
   function restore(draft){
+    if(!draft)return null;
     restoreWarAccessories(draft);
+    if(!Object.hasOwn(draft,"stats")&&!Object.hasOwn(draft,"level"))draft={...draft,...source};
     // Older local drafts have no talent fields. Still check all gear and cards.
     let build=warDraft(job,{talents:{},spec:null,...draft},gender);
     const unchanged=!!build;
@@ -34,14 +39,23 @@ export function warLoadout(member,job,storage=()=>globalThis.localStorage,gender
       const result=restore(draft);
       if(!result)return null;
       const {build,unchanged}=result;
-      const start=unchanged&&Number.isSafeInteger(saved.start)?saved.start:null;
+      const sameHero=!character||saved.characterId===character.id;
+      if(character){
+        build.level=source.level;
+        if(!sameHero||saved.copied||!validWarStats(source.level,build.stats))build.stats={...source.stats};
+      }
+      const start=unchanged&&sameHero&&Number.isSafeInteger(saved.start)?saved.start:null;
       return {build,start};
     }catch{return null;}
   }
+  function currentDraft(input){
+    if(character&&input?.level!==source.level)return null;
+    return warDraft(job,input,gender);
+  }
   function save(input,start=null){
-    const build=warDraft(job,input,gender);
+    const build=currentDraft(input);
     if(!build)return;
-    const raw=JSON.stringify({build,start});
+    const raw=JSON.stringify({build,start,characterId:character?.id,copied:matchesSource(build.stats)});
     try{
       storage().setItem(key,raw);
       fallback.delete(key);
@@ -53,33 +67,38 @@ export function warLoadout(member,job,storage=()=>globalThis.localStorage,gender
   // Manual records are independent of the auto-saved draft and round.
   // Keep each in its own key so a broken entry can't erase another slot.
   function recordKey(n){
-    if(!Number.isInteger(n)||n<1||n>WAR_RECORD_SLOTS)throw RangeError("無效的紀錄格。");
+    if(!Number.isInteger(n)||n<1||n>WAR_RECORD_SLOTS)throw RangeError(uiText("無效的紀錄格。"));
     return key+".record."+n;
   }
   function readRecord(n){
     const k=recordKey(n);
     let raw;
-    try{raw=storage().getItem(k);}catch{throw Error("無法讀取紀錄，請檢查瀏覽器的儲存權限。");}
+    try{raw=storage().getItem(k);}catch{throw Error(uiText("無法讀取紀錄，請檢查瀏覽器的儲存權限。"));}
     if(raw==null)return null;
     try{
       const {name,build,at}=JSON.parse(raw);
       const kit=restore(build)?.build;
       if(kit&&typeof name==="string"&&name.length<=16&&Number.isFinite(at)){
+        // A record saves the allocation, not permission to use its author's level.
+        if(character){
+          if(!validWarStats(source.level,kit.stats))return {name,build:kit,at,overBudget:true};
+          kit.level=source.level;
+        }
         return {name,build:kit,at};
       }
     }catch{}
     return {invalid:true};
   }
   function saveRecord(n,name,input){
-    const k=recordKey(n),build=warDraft(job,input,gender);
-    if(!build)throw Error("配置無法儲存，請檢查天賦、技能及裝備。");
-    const entry={name:name.trim().slice(0,16)||"配置 "+n,build,at:Date.now()};
+    const k=recordKey(n),build=currentDraft(input);
+    if(!build)throw Error(uiText("配置無法儲存，請檢查素質、天賦、技能及裝備。"));
+    const entry={name:name.trim().slice(0,16)||uiText("配置 {0}",n),build,at:Date.now()};
     try{storage().setItem(k,JSON.stringify(entry));}
-    catch{throw Error("儲存失敗，請檢查瀏覽器空間或儲存權限。");}
+    catch{throw Error(uiText("儲存失敗，請檢查瀏覽器空間或儲存權限。"));}
   }
   function deleteRecord(n){
     const k=recordKey(n);
-    try{storage().removeItem(k);}catch{throw Error("刪除失敗，請檢查瀏覽器的儲存權限。");}
+    try{storage().removeItem(k);}catch{throw Error(uiText("刪除失敗，請檢查瀏覽器的儲存權限。"));}
   }
   return {read,save,readRecord,saveRecord,deleteRecord};
 }

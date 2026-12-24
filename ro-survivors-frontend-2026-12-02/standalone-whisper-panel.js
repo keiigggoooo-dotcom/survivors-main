@@ -4,6 +4,8 @@ const labels={
   me:["Yo", "Me", "我", "Eu", "自分"],
   friends:["Volver a amigos", "Back to friends", "返回好友名單", "Voltar aos amigos", "フレンドに戻る"],
   members:["Volver a miembros", "Back to members", "返回成員名單", "Voltar aos membros", "メンバーに戻る"],
+  applications:["Volver a solicitudes e invitaciones", "Back to applications and invitations", "返回申請與邀請", "Voltar aos pedidos e convites", "申請と招待に戻る"],
+  town:["Volver a la lista de la Puerta Sur", "Back to the South Gate list", "返回南門名單", "Voltar à lista do Portão Sul", "南門の一覧に戻る"],
   unread:["Mensajes sin leer", "Unread messages", "有未讀密語", "Mensagens não lidas", "未読あり"],
   close:["Cerrar", "Close", "關閉", "Fechar", "閉じる"],
   online:["En línea", "Online", "在線", "Online", "オンライン"],
@@ -224,10 +226,10 @@ export function createWhispers({getLease,getClient,translate,place,delegated=fal
     whisper.id=friend?"friend-chat":"guild-whisper";
     draft.id=friend?"friend-message":"guild-message";
     dialog.append(whisper);
-    back.title=friend?t("friends"):member.application_id ? "返回申請與邀請" : t("members");
+    back.title=friend?t("friends"):member.application_id ? t("applications") : t("members");
     const close=whisper.querySelector("#guild-whisper-close");
     close.title=close.ariaLabel=t("close");
-    if (dialog.id==="town-whispers") back.title="返回南門名單";
+    if (dialog.id==="town-whispers") back.title=t("town");
     log.ariaLabel=t("log");
     draft.ariaLabel=t("prompt");
     send.textContent=t("send");

@@ -64,7 +64,7 @@ try{
   for(const [captain,ally]of [[people[0],people[1]],[people[2],people[3]]]){
    await menu(captain,ally);
    await captain.page.locator('[data-town-party="invite"]').click();await ally.page.locator('[data-town-party="accept"]').click();
-   for(const p of [captain,ally])await p.page.locator('#town-party-window .pw-heading').filter({hasText:'組隊 2/3'}).waitFor();
+   for(const p of [captain,ally])await p.page.locator('#town-party-window .pw-heading').filter({hasText:'組隊 2/5'}).waitFor();
    await ally.page.locator('[data-party-action="close"]').click();
   }
   for(const [player,opponent,reason] of [[people[1],people[2],/隊長/],[people[0],people[1],/自己的隊伍/]]){
@@ -149,7 +149,7 @@ try{
   await a.page.reload({waitUntil:'domcontentloaded'});releaseReload();
   await a.page.waitForFunction(()=>window.__challengeTest&&!document.querySelector('#sp-play').disabled,null,{timeout:120000});await a.page.locator('#sp-play').click();await a.page.locator('#charselect:not(.hidden)').waitFor();await a.page.evaluate(()=>window.__challengeTime=22000);await a.page.locator('#btn-town:not(:disabled)').click();await a.page.locator('#south-gate-town[data-connection="online"]').waitFor({timeout:30000});await a.page.locator('#loading').waitFor({state:'hidden',timeout:120000});a.id=await a.page.evaluate(()=>window.__challengeTest.lobby().myId);
   for(const p of people.slice(1))await p.page.evaluate(()=>window.__challengeTest.resumeRender());
-  for(const p of people){await p.page.locator('#town-pvp-challenge').waitFor({state:'hidden'});await p.page.locator('#town-party-window .pw-heading').filter({hasText:'組隊 2/3'}).waitFor();}
+  for(const p of people){await p.page.locator('#town-pvp-challenge').waitFor({state:'hidden'});await p.page.locator('#town-party-window .pw-heading').filter({hasText:'組隊 2/5'}).waitFor();}
   await until(()=>app.rooms.size===2);assert.deepEqual(await sessions(),saved);report.checks.push('a refresh during room preparation recovers the original party instead of adopting an unfinished match');
   for(const p of people)await p.page.evaluate(()=>window.__challengeTime+=11000);
   await waitForMode();
@@ -218,6 +218,10 @@ try{
  for(const seconds of [0,300,599]){
   time=room.pvp.view().startAt+seconds*1000;for(const member of room.members.values())member.lastSeenAt=time;room.pvp.publish();
   await a.page.waitForFunction(left=>Math.abs(window.__challengeTest.world().pvp.remaining()-left)<1,600-seconds);
+  // The network callback updates remaining() immediately. Movement speed
+  // uses that clock on the next simulation tick, even at the 15 FPS cap.
+  const tick=await a.page.evaluate(()=>window.__challengeTest.world().time);
+  await a.page.waitForFunction(previous=>window.__challengeTest.world().time>previous,tick,{timeout:3000});
   growth.push(await a.page.evaluate(()=>{const g=window.__challengeTest.world(),e=g.spawnEnemy('orc_warrior',g.mobHp,false);if(!e)throw Error('Orc Village spawn failed');const base=Object.getPrototypeOf(g).spawnEnemy.call(g,'orc_warrior',g.mobHp,false);const stats={hp:e.maxHp,damage:e.damage,baseHp:base.maxHp,baseDamage:base.damage,speed:e.def.speed,worldSpeed:g.difficulty.speed,def:e.def.def??0,mdef:e.def.mdef??0};g.vanishEnemy(e);g.vanishEnemy(base);return stats;}));
  }
  for(const [i,seconds]of [0,300,599].entries()){

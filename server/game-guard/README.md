@@ -53,7 +53,9 @@ Set `RO_ADMIN_ORIGIN` to the exact HTTPS origin of the [standalone reviewer site
 
 ## 存檔警告與拒絕紀錄
 
-先套用新版 [game-security.sql](../game-security.sql)，再執行 [save-rejections.sql](../save-rejections.sql)。若重新套用遊戲驗證函式，請再次套用這個遷移。遷移會把原先執行存檔寫入的函式移到非公開的 `ro_guard`，遊戲仍呼叫同名的公開函式。管理員可在資料庫主機執行 [list-save-rejections.sh](list-save-rejections.sh)。
+先套用新版 [game-security.sql](../game-security.sql)，再執行 [save-rejections.sql](../save-rejections.sql)。若重新套用遊戲驗證函式，請再次套用這個遷移。玩家在線時也能套用，期間存檔會短暫等待。若出現 `lock timeout`，該檔案的變更已全部退回，重新執行即可。遷移會把原先執行存檔寫入的函式移到非公開的 `ro_guard`，遊戲仍呼叫同名的公開函式。管理員可在資料庫主機執行 [list-save-rejections.sh](list-save-rejections.sh)。
+
+這些檔案都會記下已套用的版本。重新套用 `game-security.sql` 會清除 `save-rejections.sql` 和 [account-deletion.sql](../account-deletion.sql) 的版本，三個都套用後才能發布主專案網站。可在專案根目錄執行 `node scripts/database-schema.mjs check` 確認，詳見[發布前更新帳號資料庫](../../docs/ci-publication.md#發布前更新帳號資料庫)。
 
 ```sh
 ./list-save-rejections.sh

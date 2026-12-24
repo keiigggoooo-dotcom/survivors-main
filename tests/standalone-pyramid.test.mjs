@@ -23,9 +23,9 @@ function fixture({ stage = "pyramid", mobDmg = 1, t3Boss = false } = {}) {
   const context = {
     Q: def => { definitions[def.id] = def; }, Xe: definitions,
     pyO: PYRAMID_WAVES,
-    tb: 120, fr: 1e12, rM: 0, lM: 1, H: { music() {} }, d: text => text,
+    tb: 120, fr: 1e12, rM: 0, lM: 1, H: { music() {} }, Be: { lang: "es" }, d: text => text,
     qj: () => ({ hp: 1, damage: 1, gems: 1 }),
-    restoreBossFury, restorePyramidCombat, pyramidStateAdapters: {},
+    restoreBossFury, pyramidStateAdapters: {},
     um: class {
       constructor(def, x, y, multiplier) {
         Object.assign(this, { def, x, y, damage: def.damage, maxHp: def.hp * multiplier,
@@ -53,6 +53,7 @@ function fixture({ stage = "pyramid", mobDmg = 1, t3Boss = false } = {}) {
   vm.runInContext("function saveClock(){return{" + extract(main, "mvpUntil:this.mvpUntil,", "nextEliteAt:this.nextEliteAt") + "}}", context);
   const pyramid = vm.runInContext("pyramid", context);
   const game = {
+    stageId: stage, pyramidState: stage === "pyramid" ? { restorePyramidCombat } : null,
     script: stage === "pyramid" ? pyramid : { mobDmg: .75 }, mobDmg, t3Boss,
     itemTier: () => stage === "pyramid" ? 3 : 2,
     enemies: [], bosses: [], bossBrains: new Map(),

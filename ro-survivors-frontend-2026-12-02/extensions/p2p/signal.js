@@ -1,3 +1,4 @@
+import { uiText } from "../../standalone-ui-text.js";
 // Only exchange data-channel ICE credentials, the SHA-256 fingerprint and
 // bounded UDP candidates. Never apply pasted SDP or decompress input.
 const ascii = new TextEncoder();
@@ -5,7 +6,7 @@ const read = new TextDecoder("utf-8", { fatal: true });
 const digest = async bytes => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).slice(0, 4);
 const hex = bytes => [...bytes].map(v => v.toString(16).padStart(2, "0")).join(":").toUpperCase();
 const kinds = ["host", "srflx"];
-const requireCode = ok => { if (!ok) throw Error("連線碼無效，請重新複製完整的 RO3 直連碼。"); };
+const requireCode = ok => { if (!ok) throw Error(uiText("連線碼無效，請重新複製完整的 RO3 直連碼。")); };
 const credential = s => /^[a-zA-Z0-9+/]{4,64}$/.test(s);
 function address(s) {
   if (/^[a-f0-9-]{36}\.local$/i.test(s)) return true;
@@ -37,7 +38,7 @@ export async function encode(sdp, replyTo = null) {
     bytes.push(type, +port >> 8, +port & 255, ipv4 ? 0 : ip.length, ...ip);
     if (++count >= 12) break;
   }
-  if (!count) throw Error("找不到可用的直連位址，請換個網路再試。");
+  if (!count) throw Error(uiText("找不到可用的直連位址，請換個網路再試。"));
   const tag = await digest(Uint8Array.from(bytes));
   const base64 = btoa(String.fromCharCode(...bytes, ...tag)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
   return { code: "RO3-" + base64, tag };

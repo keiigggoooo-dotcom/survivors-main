@@ -110,6 +110,56 @@ try {
   }
   await page.evaluate(() => window.__battleTest.start());
   const desktop = await graphics();
+  await page.keyboard.press("Escape");
+  await page.locator("#btn-pause-options").click();
+  await page.locator('[data-opt-tab="graphics"]').click();
+  const quality = page.locator('[data-level="fxQuality"]');
+  assert.deepEqual(await quality.allTextContents(), ["高","中","低","關"]);
+  assert.deepEqual(await page.locator('[data-level="resolution"]').allTextContents(), ["高","中","低"]);
+  await quality.last().click();
+  assert.equal(await page.locator('[data-level="fxQuality"].active').textContent(), "關");
+  const disabled = await page.evaluate(() => {
+    const w = window.__battleTest.world();
+    const saved = JSON.parse(localStorage.getItem("ro-survivors:settings"));
+    w.renderWorld();
+    const before = w.numbers.length;
+    w.addNumber(123, w.player.x, w.player.y, 40, 0xffffff);
+    return [saved.fxQuality, saved.fxOpacity, saved.damageNumbers, w.fxRoom(), w.fxLayer.visible,
+      w.warnLayer.visible, w.numberLayer.visible, w.numbers.length-before];
+  });
+  assert.deepEqual(disabled, ["off",1,true,false,false,true,true,0]);
+  assert.deepEqual(await graphics(), {...desktop, preferred:"off", effects:"off"});
+  await quality.first().click();
+  await page.locator("#opt-close").click();
+  await page.locator("#btn-resume").click();
+  assert.ok(await page.evaluate(() => {
+    const w = window.__battleTest.world();
+    w.renderWorld();
+    return w.fxLayer.visible && w.fxRoom();
+  }));
+  assert.deepEqual(await graphics(), desktop);
+  await page.waitForFunction(() => { const { img } = window.__battleTest.hud().minimap; return img.complete && img.naturalWidth > 0; });
+  const magnet = await page.evaluate(() => {
+    const t = window.__battleTest, w = t.world(), map = t.hud().minimap, { pickups, enemies } = w;
+    const at = { x: w.player.x + 300, y: w.player.y, dead: false, quality: 1 };
+    const draw = (kinds, foes = []) => {
+      w.pickups = kinds.map(kind => ({ ...at, kind }));
+      w.enemies = foes;
+      map.update(0);
+      return map.ctx.getImageData(0, 0, map.size, map.size).data;
+    };
+    // Edges blend with whatever lies below, so allow some difference: the boss red is 49 away.
+    const red = (data, i) => Math.abs(data[i] - 255) + Math.abs(data[i + 1] - 59) + Math.abs(data[i + 2] - 74) <= 30;
+    try {
+      const alone = draw(["magnet"]), pixels = [];
+      for (let i = 0; i < alone.length; i += 4) if (red(alone, i)) pixels.push(i);
+      const shown = data => pixels.filter(i => red(data, i)).length;
+      return { size: pixels.length, none: shown(draw([])), drops: shown(draw(["magnet", "chest", "loot", "card", "egg"])),
+        boss: shown(draw(["magnet"], [{ ...at, def: { boss: "mvp" } }])) };
+    } finally { w.pickups = pickups; w.enemies = enemies; map.update(0); }
+  });
+  assert.ok(magnet.size > 0, "The minimap marks magnets");
+  assert.deepEqual(magnet, { size: magnet.size, none: 0, drops: magnet.size, boss: magnet.size }, "Drops and bosses never cover a magnet");
   const minimapToggle = page.locator("#minimap-toggle");
   const mapCanvas = page.locator("#minimap canvas");
   assert.equal(await minimapToggle.getAttribute("aria-label"), "關閉小地圖");
@@ -148,7 +198,7 @@ try {
   assert.equal(await mapCanvas.isVisible(), true, "A remounted minimap toggles just once");
   await autoTitle.click();
   assert.equal(await control("autoPick").isVisible(), true);
-  assert.deepEqual(await page.locator(".battle-auto-controls .battle-control-label").allTextContents(), ["略過展示", "選取卡片", "選取寶箱", "選取神祇", "賣出"]);
+  assert.deepEqual(await page.locator(".battle-auto-controls .battle-control-label").allTextContents(), ["掉落展示", "選取卡片", "選取寶箱", "選取神祇", "賣出"]);
   assert.equal(await page.evaluate(() => window.__battleTest.speed()), 1);
 
   async function checkSpeed(expected) {
@@ -216,14 +266,30 @@ try {
   await page.keyboard.press("1");
   await page.locator("#picker").waitFor({state:"hidden"});
 
-  await control("compact").click();
-  assert.match(await control("compact").getAttribute("aria-label"), /^略過展示/);
-  assert.match(await control("compact").getAttribute("title"), /^略過掉落展示/);
+  const display = control("compact"), dropMenu = page.locator("#battle-drop-menu");
+  const displayLabel = display.locator(".battle-control-label");
+  const dropOption = mode => dropMenu.locator(`[data-drop-mode="${mode}"]`);
+  const loot = page.locator("#party-loot-feed .party-loot");
+  await display.click();
+  assert.equal(await display.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(await dropMenu.getByRole("menuitemradio").allTextContents(), ["略過展示", "精簡展示", "關閉"]);
+  assert.equal(await dropOption("off").getAttribute("aria-checked"), "true");
+  await page.keyboard.press("Escape");
+  assert.equal(await dropMenu.isVisible(), false);
+  await display.click();
+  await control("autoSell").click();
+  assert.equal(await dropMenu.isVisible(), false);
+  await display.click();
+  assert.equal(await page.locator("#battle-sell-menu").isVisible(), false);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  assert.equal(await displayLabel.textContent(), "略過展示");
+  assert.equal(await dropMenu.isVisible(), false);
   const drops = await page.evaluate(() => {
     const t=window.__battleTest,w=t.world(),before=w.runCards.length;
     w.collect({kind:"card",ref:4003,quality:2});
     if(w.runCards.length!==before+1||w.runCards.at(-1)!==4003)throw Error("Card reward changed");
-    if(w.state!=="playing"||!document.querySelector("#drop-reveal").classList.contains("hidden"))throw Error("Compact drop paused combat");
+    if(w.state!=="playing"||!document.querySelector("#drop-reveal").classList.contains("hidden"))throw Error("Text-only drop paused combat");
     w.collect({kind:"egg",ref:9148,quality:4});
     if(w.runEggs.at(-1)!==9148||w.state!=="playing")throw Error("Egg reward changed");
     const gearBefore=w.runLoot.length;
@@ -236,9 +302,73 @@ try {
   assert.equal(drops.cards, 1);
   assert.equal(drops.egg, 9148);
   assert.ok(drops.toasts > 0);
+  assert.equal(await page.locator("#toasts .battle-drop-line").count(), 1);
+  assert.equal(await loot.count(), 0);
   await page.evaluate(() => window.__battleTest.start());
-  assert.equal(await control("compact").getAttribute("aria-pressed"), "true");
-  await control("compact").click();
+  assert.equal(await displayLabel.textContent(), "略過展示", "A new skip choice stays text-only");
+  await page.evaluate(() => window.__battleTest.world().collect({kind:"card",ref:4147,quality:5}));
+  assert.equal(await loot.count(), 0, "An MVP in skip mode is also a single line");
+  assert.equal(await page.locator("#toasts .battle-drop-line").count(), 1);
+  await page.evaluate(() => {
+    localStorage.setItem("ro-survivors:battle-compact-drops", "1");
+    return window.__battleTest.start();
+  });
+  assert.equal(await displayLabel.textContent(), "精簡展示");
+  assert.equal(await page.evaluate(() => localStorage.getItem("ro-survivors:battle-compact-drops")), "compact");
+  await display.click();
+  assert.equal(await dropOption("compact").getAttribute("aria-checked"), "true");
+  await page.screenshot({path:fileURLToPath(new URL("drop-menu.png", artifacts)), clip:{x:820,y:0,width:460,height:360}});
+  await page.mouse.click(400, 400);
+  assert.equal(await dropMenu.isVisible(), false);
+  const compact = await page.evaluate(() => {
+    const w = window.__battleTest.world(), before = w.runCards.length;
+    w.collect({kind:"card",ref:4003,quality:5});
+    const feed = document.querySelector("#party-loot-feed"), ordinary = feed.firstElementChild;
+    w.collect({kind:"card",ref:4147,quality:2});
+    const first = feed.firstElementChild;
+    w.collect({kind:"egg",ref:9148,quality:4});
+    const egg = feed.children[1];
+    for (let i=0; i<6; i++) w.collect({kind:"loot",ref:2311,quality:0});
+    w.collect({kind:"card",ref:4144,quality:2});
+    const cards = [...feed.children];
+    return { playing:w.state, awarded:w.runCards.slice(before), egg:w.runEggs.at(-1),
+      pinned:cards[0] === first && cards[1] === egg && !ordinary.isConnected,
+      highlights:cards.map(el=>el.dataset.special ?? ""),
+      animation:cards.map(el=>getComputedStyle(el.querySelector(".party-loot-art")).animationName),
+      durations:cards.map(el=>parseFloat(getComputedStyle(el).animationDuration)) };
+  });
+  assert.equal(compact.playing, "playing");
+  assert.deepEqual(compact.awarded, [4003,4147,4144]);
+  assert.equal(compact.egg, 9148);
+  assert.ok(compact.pinned);
+  assert.deepEqual(compact.highlights, ["mvp","egg","mvp",""]);
+  assert.equal(new Set(compact.animation).size, 3, "MVPs, eggs and ordinary items have different animations");
+  assert.deepEqual(compact.durations, [8,8,8,4.2]);
+  await page.waitForFunction(() => [...document.querySelectorAll(".party-loot img")].every(img=>img.naturalWidth));
+  await page.waitForTimeout(900);
+  await page.screenshot({path:fileURLToPath(new URL("compact-drops.png", artifacts)), clip:{x:500,y:0,width:780,height:340}});
+  await page.locator(".party-loot:not([data-special])").first().waitFor({state:"detached"});
+  assert.equal(await loot.count(), 3, "MVPs and eggs outlast ordinary drops");
+  await page.evaluate(() => {
+    const w = window.__battleTest.world();
+    w.collect({kind:"egg",ref:9148,quality:4});
+    w.collect({kind:"card",ref:4147,quality:2});
+    w.collect({kind:"loot",ref:2311,quality:0});
+  });
+  assert.equal(await loot.filter({visible:true}).count(), 4);
+  assert.equal(await loot.last().getAttribute("data-special"), "mvp");
+  assert.equal(await loot.last().isVisible(), false);
+  assert.equal(await page.evaluate(() => window.__battleTest.world().runCards.at(-1)),4147);
+  await loot.last().waitFor({state:"visible"});
+  await page.waitForFunction(() => document.querySelectorAll(".party-loot").length === 2);
+  assert.deepEqual(await loot.evaluateAll(items => items.map(item => item.dataset.special)), ["egg","mvp"]);
+  await loot.first().waitFor({state:"detached"});
+  assert.equal(await loot.count(), 0);
+  await display.click();
+  await dropOption("off").click();
+  assert.equal(await display.getAttribute("aria-pressed"), "false");
+  await page.evaluate(() => window.__battleTest.start());
+  assert.equal(await displayLabel.textContent(), "掉落展示");
   await page.evaluate(() => window.__battleTest.world().collect({kind:"card",ref:4003,quality:2}));
   await page.locator("#drop-reveal").waitFor({state:"visible"});
   await page.locator("#drop-reveal").waitFor({state:"hidden"});
@@ -335,6 +465,27 @@ try {
   assert.equal(await sell.getAttribute("aria-haspopup"), "true");
   assert.equal(await page.evaluate(() => localStorage.getItem("ro-survivors:battle-auto-sell")), null);
   assert.equal(await page.evaluate(() => window.__battleTest.world().autoSell), null);
+
+  // An auto-sale still identifies the item, but can't replace a pinned pet.
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await display.click();
+  await dropOption("compact").click();
+  await sell.click();
+  await sellMenu.locator(".battle-sell-option.q0").click();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    const w = window.__battleTest.world();
+    w.collect({kind:"egg",ref:9001,quality:1});
+    w.collect({kind:"loot",ref:2311,quality:0});
+  });
+  assert.equal(await loot.first().getAttribute("data-special"), "egg");
+  assert.equal(await loot.first().locator(".party-loot-art").evaluate(el=>getComputedStyle(el).animationName), "none");
+  assert.match(await loot.last().textContent(), /已賣出/);
+  await sell.click();
+  await display.click();
+  await dropOption("off").click();
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.evaluate(() => window.__battleTest.start());
 
   // Lv 20 deity: its own auto switch on the bar and in its picker; auto
   // cards and auto chests leave it to the player.
@@ -444,7 +595,7 @@ try {
   await page.evaluate(() => window.__battleTest.start());
   await control("autoPick").click();
   await control("speed").click();
-  for (const [name,width,height] of [["desktop",1280,900],["large-desktop",3840,2160],["retina-desktop",1920,1000],["tablet",768,1024],["mobile",390,844],["small-mobile",320,568],["short-mobile",320,480],["landscape",844,390],["small-landscape",568,320]]) {
+  for (const [name,width,height] of [["desktop",1280,900],["large-desktop",3840,2160],["retina-desktop",1920,1000],["tablet",768,1024],["portrait-window",560,840],["short-window",320,480],["mobile",390,844],["small-mobile",320,568],["short-mobile",320,480],["landscape",844,390],["small-landscape",568,320]]) {
     if(name === "mobile" || name === "retina-desktop") {
       const touch = name === "mobile";
       const layoutContext = await browser.newContext({viewport:{width,height},locale:"zh-TW",hasTouch:touch,isMobile:touch,deviceScaleFactor:2,serviceWorkers:"block"});
@@ -483,6 +634,37 @@ try {
     }
     await page.setViewportSize({width,height});
     await page.evaluate(() => {const t=window.__battleTest;t.app.resize();t.hud().update();t.world().renderWorld();t.app.render()});
+    if (name.endsWith("-window")) {
+      // A narrow desktop uses the clock column, even when a party has enough
+      // buffs to wrap. Let layout and ResizeObserver settle after each change.
+      const layout = await page.evaluate(async () => {
+        const box = id => document.getElementById(id).getBoundingClientRect();
+        const cards = document.getElementById("card-cooldowns");
+        const measure = async () => {
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const strip = box("battle-controls"), timer = box("timer-box");
+          return {x:strip.x, y:strip.y, right:strip.right, timerRight:timer.right, timerBottom:timer.bottom, buffs:box("buffs").height};
+        };
+        const samples = [];
+        for (const party of [false, true]) {
+          document.body.classList.toggle("in-standalone-party-battle", party);
+          const icons = Array.from({length:8}, () => document.createElement("div"));
+          cards.append(icons[0]);
+          const before = await measure();
+          cards.append(...icons.slice(1));
+          const after = await measure();
+          icons.forEach(icon => icon.remove());
+          samples.push({before, after});
+        }
+        document.body.classList.remove("in-standalone-party-battle");
+        return samples;
+      });
+      for (const {before, after} of layout) {
+        assert.ok(before.right === before.timerRight && before.y >= before.timerBottom, JSON.stringify(before));
+        assert.ok(after.buffs > before.buffs);
+        assert.deepEqual([after.x, after.y], [before.x, before.y]);
+      }
+    }
     const bounds = await page.locator("#battle-controls").evaluate(el => {
       const r=el.getBoundingClientRect();
       const overlaps = ["#basic-info","#minimap","#timer-box","#skillbar","#runitems",".tc-pause"].flatMap(selector=>{
@@ -516,7 +698,70 @@ try {
     assert.ok(selected.contrast>=4.5, JSON.stringify({name,selected}));
     assert.equal(selected.marker,"block");
     await page.screenshot({ path:fileURLToPath(new URL(`${name}.png`,artifacts)) });
-    // The 賣出 menu fits on screen beside the strip in every layout.
+    // Both popups fit beside the strip, including when it scrolls on a short phone.
+    await control("compact")[bounds.touch ? "tap" : "click"]();
+    const modes = page.locator("#battle-drop-menu");
+    const menuFits = await modes.evaluate(menu => {
+      const strip=document.querySelector("#battle-controls").getBoundingClientRect(),r=menu.getBoundingClientRect();
+      return r.left>=0 && r.top>=0 && r.right<=innerWidth+.5 && r.bottom<=innerHeight+.5 &&
+        (r.right<=strip.left+.5 || r.left>=strip.right-.5);
+    });
+    assert.ok(menuFits, name);
+    await modes.locator('[data-drop-mode="compact"]')[bounds.touch ? "tap" : "click"]();
+    await page.evaluate(() => {
+      const w = window.__battleTest.world();
+      w.collect({kind:"card",ref:4147,quality:5});
+      w.collect({kind:"egg",ref:9148,quality:4});
+    });
+    const portrait = bounds.touch && height > width;
+    const checkDrops = async state => {
+      const layout = await page.locator("#party-loot-feed").evaluate(feed => {
+        const r = feed.getBoundingClientRect(), strip = document.querySelector("#battle-controls");
+        const menu = document.querySelector(".battle-menu:not([hidden])");
+        const above = el => Number(getComputedStyle(el).zIndex) > Number(getComputedStyle(feed).zIndex);
+        const overlaps = ["#basic-info","#timer-box","#minimap",".tc-pause","#skillbar","#runitems","#battle-controls"].filter(selector => {
+          const t = document.querySelector(selector)?.getBoundingClientRect();
+          return t?.width && t.height && r.left<t.right && r.right>t.left && r.top<t.bottom && r.bottom>t.top;
+        });
+        return {overlaps, left:r.left, right:r.right, top:r.top, bottom:r.bottom,
+          mapRight:document.querySelector("#minimap").getBoundingClientRect().right,
+          controlsAbove:above(strip) && (!menu || above(menu))};
+      });
+      const note = JSON.stringify({name,state,layout});
+      const covered = portrait && state !== "collapsed" && layout.overlaps.includes("#battle-controls");
+      assert.deepEqual(layout.overlaps, covered ? ["#battle-controls"] : [], note);
+      assert.ok(layout.left>=0 && layout.top>=0 && layout.right<=width+.5 && layout.bottom<=height+.5, note);
+      if (portrait) {
+        assert.ok(layout.controlsAbove && Math.abs(layout.right-layout.mapRight)<1, note);
+        if (state === "expanded" && width === 320) assert.ok(covered, note);
+      }
+      return [layout.left, layout.top, layout.right];
+    };
+    const anchor = await checkDrops("expanded");
+    if (bounds.touch) {
+      await page.waitForTimeout(900);
+      await page.screenshot({path:fileURLToPath(new URL(`${name}-drop.png`,artifacts))});
+    }
+    if (portrait) {
+      const auto = page.locator("#battle-auto-title");
+      await auto.tap();
+      assert.deepEqual(await checkDrops("collapsed"), anchor);
+      await page.screenshot({path:fileURLToPath(new URL(`${name}-drop-closed.png`,artifacts))});
+      await auto.tap();
+      await page.evaluate(() => {
+        const w = window.__battleTest.world();
+        w.collect({kind:"card",ref:4144,quality:5});
+        w.collect({kind:"loot",ref:2311,quality:0});
+      });
+      assert.equal(await page.locator(".party-loot:visible").count(), 4);
+      await control("autoSell").tap();
+      assert.deepEqual(await checkDrops("sell menu"), anchor);
+      await page.keyboard.press("Escape");
+    }
+    await control("compact").click();
+    if (portrait) assert.deepEqual(await checkDrops("drop menu"), anchor);
+    await modes.locator('[data-drop-mode="off"]').click();
+    assert.equal(await page.locator(".party-loot").count(), 0);
     if (await control("autoSell").isVisible()) {
       await control("autoSell").click();
       const placed = await page.locator("#battle-sell-menu").evaluate(menu => {

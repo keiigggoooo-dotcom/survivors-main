@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { PARTY_STAGES, validatePartyTrip, PARTY_DEFAULT_TRIP, FESTIVAL_BALLS } from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 import { syncPartyFestivalBalls } from "../ro-survivors-frontend-2026-12-02/standalone-party-combat.js";
 import {
-  XMAS_MONSTERS, XMAS_WAVES, XMAS_SCRIPT, XMAS_BOSS_IDS, XMAS_GEAR_ROLES, XMAS_GEAR_DROPS, XMAS_STAGE_ENTRY, XMAS_NAMES_ZH, XMAS_TEXTS, XMAS_NPC,
+  XMAS_MONSTERS, XMAS_WAVES, XMAS_SCRIPT, XMAS_BOSS_IDS, XMAS_GEAR_ROLES, XMAS_GEAR_DROPS, XMAS_STAGE_ENTRY, XMAS_NAMES_ZH, XMAS_TEXTS,
   XMAS_WEATHER, XMAS_ICE, XMAS_STOCKING, XMAS_BALLS, XMAS_BALL_IDS, XMAS_BALL_BOSSES, XMAS_COSMETICS, XMAS_ITEM_NAMES, XMAS_PANEL,
   extendFestivalTables, registerXmasItemNames, registerXmasGearDrops, registerXmasTexts, applyXmasWeather, xmasOnIce, xmasIceStep,
   xmasIceFriction, xmasWhiteout,
@@ -61,7 +61,7 @@ test("the Snow Festival plays on the native Lutie Field with the field's own BGM
 });
 
 test("the Snow Festival keeps the Lantern Festival's seasonal rules and boss schedule", () => {
-  assert.match(data, /xmas:XMAS_SCRIPT,endless:\{/);
+  assert.match(data, /xmas:XMAS_SCRIPT,\.\.\.FESTIVAL_SCRIPTS,endless:\{/);
   assert.equal(XMAS_SCRIPT.season, true);
   assert.equal(XMAS_SCRIPT.rare.id, "garm");
   const lantern = data.match(/louyang:\{map:"festival".*?bosses:(\[.*?\])/)[1];
@@ -70,11 +70,11 @@ test("the Snow Festival keeps the Lantern Festival's seasonal rules and boss sch
   assert.equal(XMAS_SCRIPT.bosses.at(-1).id, "knight_of_windstorm");
   for (const id of XMAS_BOSS_IDS) assert.ok(XMAS_SCRIPT.bossHp[id] > 0, id);
   // Snow Festival bosses stay out of the Ms008 arena for now.
-  assert.match(data, /t!=="goblin_king_t"&&!XMAS_BOSS_IDS\.includes\(t\)&&/);
+  assert.match(data, /t!=="goblin_king_t"&&!XMAS_BOSS_IDS\.includes\(t\)&&!FESTIVAL_BOSS_IDS\.includes\(t\)&&/);
   // Keep the saved Snow Festival index immediately after Biolabs.
   assert.match(main, /sn\(BIOLAB_ID\)\},\{\.\.\.XMAS_STAGE_ENTRY,\.\.\.sn\(XMAS_STAGE\)\}/);
   // The wiki lists each festival's ball cards under its own stage: the Lantern Festival's balls and the Christmas balls.
-  assert.match(main, /for\(const o of s\.id==="louyang"\?Xl:s\.id===XMAS_STAGE\?XMAS_BALL_IDS:\[\]\)for\(const i of oR\[o\]\)/);
+  assert.match(main, /for\(const o of s\.id==="louyang"\?Xl:s\.id===XMAS_STAGE\?XMAS_BALL_IDS:festivalOfStage\(s\.id\)\?festivalBallIds\(festivalOfStage\(s\.id\)\):\[\]\)for\(const i of oR\[o\]\)/);
 });
 
 test("the Snow Festival is a Lv 68–72 tier 4 stage, one step above the Biolab", () => {
@@ -103,7 +103,7 @@ test("Snow Festival waves only spawn Lutie residents with client sprites", () =>
   const defined = new Map(XMAS_MONSTERS.map(monster => [monster.id, monster]));
   for (const monster of provenance.monsters) {
     assert.equal(manifest.sprites[monster.id], `sprites/xmas/${monster.id}.json`);
-    assert.ok(defined.has(monster.id) || monster.id === XMAS_NPC.sprite, monster.id);
+    assert.ok(defined.has(monster.id), monster.id);
   }
   for (const wave of XMAS_WAVES) {
     for (const id of wave.pool) assert.ok(NATIVE_REGULARS.includes(id), id);
@@ -113,7 +113,6 @@ test("Snow Festival waves only spawn Lutie residents with client sprites", () =>
     assert.ok(manifest.sprites[id], id);
     assert.ok(XMAS_NAMES_ZH[defined.get(id).name], id);
   }
-  assert.ok(manifest.sprites[XMAS_NPC.sprite]);
   // Tier 4 gear: every regular drops a Biolab first job's table, copied so neither can change the other.
   assert.deepEqual(Object.keys(XMAS_GEAR_DROPS).sort(), [...NATIVE_REGULARS].sort());
   const table = {};
@@ -156,7 +155,7 @@ test("Lutie Field snows instead of raining and lights its star tree at night", (
   assert.deepEqual(lutie.cur, { ...XMAS_WEATHER.clear });
   // The weather class reads its table per instance; other fields keep rain and frogs.
   assert.match(main, /const i=\(this\.table\?\?Ll\)\[this\.weather\]/);
-  assert.match(main, /drawRain\(e,t,s\)\{if\(this\.snow\)return drawXmasSnow\(this,e,t,s\);/);
+  assert.match(main, /drawRain\(e,t,s\)\{if\(this\.drawSky\)this\.drawSky\(e,t,s\);if\(this\.snow\)return drawXmasSnow\(this,e,t,s\);/);
   assert.match(main, /const n=!this\.snow&&\(s\.rain>\.3/);
 });
 
@@ -187,7 +186,7 @@ test("the icy patches sit on open snowfield and make the player slide", () => {
   assert.equal(xmasIceFriction(game, { x: start[0], y: start[1] }, .9), .9);
   assert.ok(xmasIceFriction(game, { ...patch, kx: 0, ky: 20 }, .9) > .9);
   assert.equal(xmasIceFriction(game, { ...patch, kx: 0, ky: 0 }, .9), .9, "Without knockback the ice is not looked up");
-  assert.match(main, /c=_\/_l,u=F\/_l\}\}\[c,u\]=xmasIceStep\(this,c,u,e\);xmasBlindStep\(this\)&&this\.events\.onAnnounce\(d\("¡Vuelves a ver!"\)\);const g=/);
+  assert.match(main, /c=_\/_l,u=F\/_l\}\}\[c,u\]=xmasIceStep\(this,c,u,e\);xmasBlindStep\(this\)&&this\.events\.onAnnounce\(d\("¡Vuelves a ver!"\)\);festivalStep\(this,festivalKit\);const g=/);
   assert.match(main, /p\.kx\*=xmasIceFriction\(this,p,o\),p\.ky\*=xmasIceFriction\(this,p,o\),/);
 });
 
@@ -292,8 +291,8 @@ test("the Christmas gifts extend the Lantern Festival's gacha without changing i
   assert.match(main, /Fc=\[25761,25764,25759\]/);
   assert.match(main, /extendFestivalTables\(\{items:Fc,fragments:vi,names:Xs,cards:oR,bosses:sR\}\)/);
   assert.match(main, /function x9\(a,e,t="gacha",cfg=null\)\{const BL=\(cfg==null\?void 0:cfg\.balls\)\?\?Xl/);
-  assert.match(main, /function xmasPanel\(a\)\{x9\(isStandaloneGame\(\)\?xmasFestivalControls:null,\(\)=>xmasTrip\(a\),"gacha",XMAS_PANEL\)\}/);
-  assert.match(data, /for\(const c of XMAS_COSMETICS\)As\(c\.ball,c\.slot,\[c\.id\]\);/);
+  assert.ok(main.includes('if (stage === XMAS_STAGE) x9(isStandaloneGame() ? xmasFestivalControls : null, () => depart(stage), "gacha", XMAS_PANEL);'));
+  assert.match(data, /for\(const c of\[\.\.\.XMAS_COSMETICS,\.\.\.FESTIVAL_COSMETICS\]\)As\(c\.ball,c\.slot,\[c\.id\]\);/);
   assert.match(data, /registerXmasItemNames\(\{"zh-TW":JL,"pt-BR":YL,ja:XL\}\)/);
 });
 
@@ -315,7 +314,7 @@ test("Garm follows Stormy Knight like Evil Snake Lord: 20% of solo runs, every r
   const pup = XMAS_MONSTERS.find(m => m.id === "garm_pup");
   assert.equal(pup.sprite, "garm_baby");
   assert.ok(pup.fuse.touch);
-  assert.match(main, /const xmas=s===XMAS_STAGE,incense=xmas\?useXmasStocking\(\):useLocalFestivalIncense\(\);/);
+  assert.match(main, /xmas=s===XMAS_STAGE,incense=festival\?festivalPanels\.get\(s\)\.use\(\):xmas\?useXmasStocking\(\):useLocalFestivalIncense\(\);/);
   assert.match(main, /this\.stageId===XMAS_STAGE\?\(xmasRitual\(this,n,o,SM\)/);
   assert.match(main, /xmasBlindStep\(this\)&&this\.events\.onAnnounce/);
   for (const text of ["Algo despierta en la nieve…", "¡Garm ha despertado!", "¡Vuelves a ver!", "¡Ceguera de la nieve! Ve junto al árbol o a una corona encendidos"]) {
@@ -332,14 +331,21 @@ test("the Snow Festival can be played in a party, and every member gets the boss
   const replica = { standaloneParty: true, localStageLoot: true, script: { season: true }, runBalls: [3] };
   syncPartyFestivalBalls(replica, [3, 3, 4, 5]);
   assert.deepEqual(replica.runBalls, [3, 3, 4, 5]);
-  assert.match(main, /function xmasTrip\(a\)\{const e=st\(a\);if\(e\)\{if\(ce!=null&&ce\.inParty\(\)\)return U1\(e,XMAS_STAGE\);/);
+  assert.match(main, /function festivalTrip\(a,stage\)\{const e=st\(a\);if\(e\)\{if\(ce!=null&&ce\.inParty\(\)\)return U1\(e,stage\);/);
   // A boss killed by another player still drops its ball for this member (the Lantern Festival's too).
   assert.match(main, /netKill\(e\)\{e\.netDeadSent=!0,e\.dead\|\|\(this\.zenyPayout\(e\),this\.replicaDeath\(e\)\);if\(!e\.netPaid\)this\.seasonBall\(e\);this\.payKill\(e\)\}/);
 });
 
-test("Santa also stands at the south gate, beside the Lantern Festival host, with the same panel", () => {
-  assert.match(main, /const SOUTH_GATE_SERVICE_SHEETS = \[[^\]]*"npc_lantern_girl","npc_santa"\];/);
-  assert.equal(XMAS_NPC.sprite, "npc_santa");
-  assert.ok(main.includes('{ id:"xmas", sheet:XMAS_NPC.sprite, name:d(XMAS_NPC.name), action:d(XMAS_NPC.talk),'));
-  assert.ok(main.includes('x9(xmasFestivalControls, () => solo(d(XMAS_NPC.name), guard => launchSouthGateStage(characterId, onBack, guard, XMAS_STAGE, d(XMAS_NPC.name))), "gacha", XMAS_PANEL)'));
+test("the Festival Host lists the Lantern and Snow Festivals; Santa's NPC is gone", () => {
+  assert.match(main, /const festivalHostStages = new Map\(\[\["louyang", Xl\], \[XMAS_STAGE, XMAS_BALL_IDS\]\]\);/);
+  // Both squares open the same list, and each square starts the battle its own way.
+  assert.ok(main.includes('()=>openFestivalHost(a,stage=>festivalTrip(a,stage),'));
+  assert.ok(main.includes('open:({ solo }) => openFestivalHost(characterId, stage => solo(d("Anfitriona del Festival"), guard => launchSouthGateStage(characterId, onBack, guard, stage,'));
+  assert.ok(!main.includes("npc_santa") && !main.includes("XMAS_NPC"));
+  assert.equal(manifest.sprites.npc_santa, undefined);
+  assert.deepEqual(provenance.npcs, []);
+  for (const text of ["Gacha y colección", "Gacha y colección / Partir"]) for (const lang of ["en", "zh-TW", "pt-BR", "ja"]) assert.ok(XMAS_TEXTS[text][lang], `${text} ${lang}`);
+  // Something new shows an exclamation mark in both squares until the player talks to the NPC.
+  assert.ok(main.includes('ce.setNpcAlert("festival",festivalNotices.get("festival").pending())') && main.includes('ce.setNpcAlert(npc.id,festivalNotices.get(npc.id).pending())'));
+  assert.ok(main.includes('alert:festivalNotices.get("festival").pending') && main.includes('alert:festivalNotices.get(festival.npc.id).pending'));
 });

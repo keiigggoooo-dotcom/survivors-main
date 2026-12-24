@@ -94,7 +94,7 @@ test("boss cards come from the Christmas balls at the Lantern Festival's odds", 
   assert.deepEqual({ ...XMAS_BALL_CARD_RATES }, { 3: .01, 4: .02, 5: .02 });
   // Bosses never drop cards in battle in a local festival; normal monsters still roll the usual rate.
   assert.match(main, /u=l\|\|e\.def\.boss&&\(this\.difficulty\.easy===1\|\|localFestival\)\?0:/);
-  assert.match(main, /const localFestivalCardRates=Object\.assign\(\[\.01,\.02,\.02\],XMAS_BALL_CARD_RATES\);/);
+  assert.match(main, /const localFestivalCardRates=Object\.assign\(\[\.01,\.02,\.02\],XMAS_BALL_CARD_RATES,NEW_YEAR_BALL_CARD_RATES\);/);
 });
 
 test("Cruiser boosts ranged physical hits at any distance and multiplies with Garm Baby", () => {
@@ -127,8 +127,8 @@ test("Christmas Orc reduces damage below 40% HP, also with no attacker", () => {
   game.pvp = {};
   assert.equal(xmasCardResistance(game), 0);
   // The reduction is added inside monsterCardResistance, so the damage-reduction cap still applies.
-  assert.match(main, /const lowHpGuard = xmasCardResistance\(this\);\s*const info = jr\[attacker\?\.def\?\.id\];\s*if \(!info\) return lowHpGuard;/);
-  assert.match(main, /reduction=Math\.min\(cap,this\.stats\.damageReduction\+[^;]*this\.monsterCardResistance\(t\)\)/);
+  assert.match(main, /const lowHpGuard = xmasCardResistance\(this\) \+ newYearBossGuard\(this, attacker\);\s*const info = jr\[attacker\?\.def\?\.id\];[\s\S]{0,200}?return lowHpGuard \+/);
+  assert.match(main, /reduction=Math\.min\(cap,this\.stats\.damageReduction\+[^;]*this\.monsterCardResistance\(t,fire\)\)/);
 });
 
 test("Marin chills and Christmas Goblin slows on hit, bosses for half as long", () => {

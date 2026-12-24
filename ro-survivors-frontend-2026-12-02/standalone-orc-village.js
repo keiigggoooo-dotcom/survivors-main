@@ -10,6 +10,9 @@ export const ORC_VILLAGE_MONSTERS = Object.freeze([
 ].map(def => Object.freeze(def.ranged ? { ...def, ranged: Object.freeze(def.ranged) } : def)));
 
 export const ORC_VILLAGE_NAMES_ZH = Object.freeze({ "Orc Baby": "獸人寶寶", "Orc Archer": "獸人弓箭手" });
+export const ORC_VILLAGE_NAMES_JA = Object.freeze({
+  "Orc Baby": "オークベイビー", "Orc Archer": "オークアーチャー",
+});
 
 // Orc Village is a Lv 44–48 stage, but most of its residents keep the low
 // levels they have elsewhere (Prontera Castle uses the same orcs). Base EXP

@@ -3,7 +3,9 @@ import { glastAdvancement } from "./standalone-glast-heim-story.js";
 export function advancedOutfit(job, gender) {
   if (typeof job !== "string" || (gender !== "m" && gender !== "f")) return undefined;
   const body = job.endsWith("_peco") ? job.slice(0, -5) : job;
-  return glastAdvancement({ job: body, look: { gender } })?.id;
+  const next = glastAdvancement({ job: body, look: { gender } });
+  // Awakened classes keep their own outfit.
+  return next?.awakening ? undefined : next?.id;
 }
 
 export function advancedAppearance(job, gender, bodies) {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import {
-  FALCON_TALENT, FALCON_LIFT, hasFalcon, falconRole, falconAway, markFalconAway,
+  FALCON_TALENT, FALCON_LIFT, autoBlitzChance, hasFalcon, falconRole, falconAway, markFalconAway,
   falconFlightPose, createFalconFlight, perchFrame, animatePerchedFalcon, withoutFalcon,
 } from "../ro-survivors-frontend-2026-12-02/standalone-falcon.js";
 import { validateLook } from "../ro-survivors-frontend-2026-12-02/standalone-town-protocol.js";
@@ -55,6 +55,14 @@ test("the falcon part has the perched loop, the landing dives and the glide in e
   }
   // Placement measured on the client: the bird is beside the head, clear of the body.
   assert.deepEqual(json("parts/falcon/import-provenance.json").falcon.shoulder[0], [33, -82]);
+});
+
+test("Free Falcon adds one percentage point per full three LUK to its 15% base chance", () => {
+  assert.equal(autoBlitzChance(), .15);
+  for (const [luk, chance] of [[0, .15], [2, .15], [3, .16], [5, .16], [6, .17],
+    [30, .25], [60, .35], [90, .45], [98, .47], [99, .48], [102, .49], [300, 1]]) {
+    assert.equal(autoBlitzChance(luk), chance, `LUK ${luk}`);
+  }
 });
 
 test("only Hunters who learned the Falcon tree's first talent carry a falcon", () => {
@@ -148,7 +156,7 @@ test("still pictures of the character leave the falcon out", () => {
 });
 
 test("the game draws the falcon and flies it for every falcon skill", () => {
-  assert.match(main, /import \{ hasFalcon as hasFalcon\$ \} from "\.\.\/standalone-falcon\.js";/);
+  assert.match(main, /import \{ hasFalcon as hasFalcon\$, autoBlitzChance \} from "\.\.\/standalone-falcon\.js";/);
   assert.match(main, /cart:\$E\.has\(a\.job\)\?EE\(a\.level\):void 0,falcon:hasFalcon\$\(a\)\|\|void 0\}/);
   assert.match(linker, /from "\.\.\/standalone-falcon\.js";/);
   assert.match(linker, /loadOptional\(falcon === true \? characters\.falcon : undefined\)/);

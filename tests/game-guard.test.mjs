@@ -195,6 +195,17 @@ test("mail quotas follow a normalized address across IPs, REST buckets are indep
   assert.equal(calls.length,3);
 });
 
+test("battle tickets and the shared server's redemptions have separate quotas", async t=>{
+  const {send}=await fixture(t, true);
+  for (const [name,max] of [["ro_battle_pass",12],["ro_redeem_battle_pass",360]]) {
+    for(let i=0;i<=max;i++){
+      const res=await send("limit",undefined,{"x-ro-path":"/rest/v1/rpc/"+name});
+      assert.equal(res.status,i<max?204:429);
+    }
+  }
+  assert.equal((await send("limit",undefined,{"x-ro-path":"/rest/v1/rpc/ro_redeem_guild_war_pass"})).status,204);
+});
+
 const dnsError = code => async () => { throw Object.assign(new Error(code), {code}); };
 test("MX, null MX, implicit IPv4/6, nonexistent domains and transient failures are distinct",async()=>{
   const resolve = records => resolveMailDomain("example.test", records);

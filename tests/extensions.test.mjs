@@ -122,3 +122,36 @@ test("opt-in example clones only the selected solo wave without changing the sha
   }
   assert.deepEqual(stage.waves[0].pool, ["poring"]);
 });
+
+test("a mod's town NPC needs its place, and a broken one reports itself", async () => {
+  const at = { x: 1, y: 2, dir: 3 }, errors = [], seen = [];
+  const npc = { id: "keeper", sheet: "npc_knight", name: "Keeper", action: "Talk", southGate: at, open: context => { seen.push(context); throw Error("closed"); } };
+  const registry = createRegistry([mod("a", { townNpcs: [npc] })], (...error) => errors.push(error));
+  assert.equal(registry.townNpcs.length, 1);
+  assert.ok(Object.isFrozen(registry.townNpcs) && Object.isFrozen(registry.townNpcs[0]));
+  registry.townNpcs[0].open("context");
+  assert.deepEqual(seen, ["context"]);
+  assert.equal(errors.length, 1);
+  assert.deepEqual(createRegistry([mod("a")]).townNpcs, []);
+  for (const wrong of [{ id: "Bad id" }, { sheet: "" }, { name: "" }, { action: "" }, { southGate: undefined }, { southGate: { x: 1, y: NaN, dir: 0 } }, { southGate: { x: 1, y: 1, dir: 8 } }, { open: null }, { available: true }]) {
+    assert.throws(() => createRegistry([mod("a", { townNpcs: [{ ...npc, ...wrong }] })]), /Invalid town NPC/, JSON.stringify(wrong));
+  }
+  assert.throws(() => createRegistry([mod("a", { townNpcs: [npc] }), mod("b", { townNpcs: [npc] })]), /Invalid town NPC/);
+  // Away only when its own check says so.
+  errors.length = 0; let open = false;
+  const some = createRegistry([mod("a", { townNpcs: [npc, { ...npc, id: "guest", available: async () => open }, { ...npc, id: "unsure", available: async () => { throw Error("offline"); } }] })], (...error) => errors.push(error));
+  const there = async () => (await some.presentTownNpcs()).map(({ id }) => id);
+  assert.deepEqual(await there(), ["keeper", "unsure"]); assert.equal(errors.length, 1);
+  open = true; assert.deepEqual(await there(), ["keeper", "guest", "unsure"]);
+});
+
+test("a MOD's party destination is found by its stage, and bad ones are refused", () => {
+  const trip = { stage: "my_arena", name: "Arena", summary: () => "text", enter() {} };
+  const registry = createRegistry([mod("a", { partyTrips: [trip] })]);
+  assert.equal(registry.partyTrip("my_arena").name, "Arena"); assert.ok(Object.isFrozen(registry.partyTrip("my_arena")));
+  for (const stage of ["prontera", undefined, "constructor"]) assert.equal(registry.partyTrip(stage), undefined);
+  for (const wrong of [{ stage: "Bad id" }, { name: "" }, { summary: "text" }, { enter: null }]) {
+    assert.throws(() => createRegistry([mod("a", { partyTrips: [{ ...trip, ...wrong }] })]), /Invalid party trip/, JSON.stringify(wrong));
+  }
+  assert.throws(() => createRegistry([mod("a", { partyTrips: [trip] }), mod("b", { partyTrips: [trip] })]), /Invalid party trip/);
+});

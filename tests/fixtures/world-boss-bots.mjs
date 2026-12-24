@@ -6,14 +6,14 @@ import { ARENA_PROTOCOL, ARENA_HOME, ARENA_CELL, ARENA_INPUT_MS, decodeArenaFram
 
 const JOBS = [["knight", "bash"], ["wizard", "fire_ball"], ["hunter", "double_strafe"], ["priest", "holy_light"], ["assassin", "sonic_blow"]];
 
-export async function joinBots(serviceUrl, count, { prefix = "Bot", pointsPerSecond = 20, actsPerSecond = 2, address } = {}) {
+export async function joinBots(serviceUrl, count, { prefix = "Bot", pointsPerSecond = 20, actsPerSecond = 2, address, access } = {}) {
   const url = serviceUrl.replace(/^http/, "ws").replace(/\/$/, "") + "/shared-boss/socket", bots = [];
   await Promise.all(Array.from({ length: count }, (_, i) => new Promise((resolve, reject) => {
     const [job, skill] = JOBS[i % JOBS.length], ws = new WebSocket(url, { origin: "http://localhost:1", headers: address ? { "x-forwarded-for": address(i) } : {} });
     const bot = { ws, me: null, bytes: 0, messages: 0, frames: 0, casts: [], frame: null, points: 0, closed: null };
     const angle = i * 2.399963, radius = 130 + 28 * Math.sqrt(i) * 1.6;
     ws.binaryType = "nodebuffer";
-    ws.on("open", () => ws.send(JSON.stringify({ t: "hello", v: ARENA_PROTOCOL, kind: "anon", id: `${prefix}-${String(i).padStart(4, "0")}-000000000000`,
+    ws.on("open", () => ws.send(JSON.stringify({ t: "hello", v: ARENA_PROTOCOL, kind: "anon", entry: access?.[i]?.entry, id: access?.[i]?.pid ?? `${prefix}-${String(i).padStart(4, "0")}-000000000000`,
       profile: { name: `${prefix}${i + 1}`, look: { job, gender: i % 2 ? "f" : "m", hair: 1 + i % 20, hairColor: i % 8, cloth: 0, equip: {} } } })));
     ws.on("message", (raw, binary) => {
       bot.bytes += raw.length; bot.messages++;

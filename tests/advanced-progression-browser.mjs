@@ -30,7 +30,7 @@ try {
         if(Math.abs(actual-expected)>1e-8)throw Error(label+": "+actual+" versus "+expected);
       };
       const jobs = ["knight","crusader","wizard","sage","hunter","bard","priest","monk",
-        "assassin","rogue","blacksmith","alchemist"];
+        "assassin","rogue","blacksmith","alchemist","star_gladiator","soul_linker"];
       const report = [];
       for (const job of jobs) {
         for (const gender of job==="bard"?["m","f"]:["m"]) {
@@ -49,7 +49,7 @@ try {
           Q0(starting);
           const advancedBase = Math.floor(starting.baseMaxHp * (1 + .02 * starting.vit) * 1.25);
           const flatHp = starting.maxHp - starting.baseMaxHp;
-          const expectedHp = Math.round((advancedBase + flatHp) * (1 + starting.maxHpPct));
+          const expectedHp = Math.round((advancedBase + flatHp * (1 + .02 * starting.vit)) * (1 + starting.maxHpPct));
           close(after.maxHp, expectedHp, "HP bonus "+job);
           for (const [key, gearKey] of [["atk", "atk"], ["atkRanged", "atk"], ["matk", "matk"]]) {
             const gearAttack = starting[gearKey];
@@ -111,9 +111,28 @@ try {
         Nm(stats, job.rank, job.id);
         return stats.maxHp;
       };
-      close(withBonuses(true), (Math.floor(job.hp * 1.5 * 1.25) + 100) * 1.2 * 1.1,
-        "Advanced HP applies the bonus to base HP after VIT, then flat and percentage bonuses");
-      close(withBonuses(false), (job.hp + 100) * 1.1 * 1.7, "Ordinary HP calculation");
+      close(withBonuses(true), (Math.floor(job.hp * 1.5 * 1.25) + 100 * 1.5) * 1.2 * 1.1,
+        "Advanced HP scales base and flat HP with VIT, with the 25% bonus on base HP only");
+      close(withBonuses(false), (job.hp + 100) * 1.5 * 1.2 * 1.1, "Ordinary HP multiplies VIT and percent bonuses");
+      // Advancing must never lower max HP, whatever the VIT and gear.
+      const maxHpWith = (id, advanced, vit, flat, pct) => {
+        const stats = Ia(_e(id));
+        stats.ext.advancedJob = advanced;
+        stats.vit = vit;
+        stats.maxHp += flat;
+        stats.maxHpPct = pct;
+        applyMaxHpMultiplier(stats, 1.1);
+        Nm(stats, _e(id).rank, id);
+        return stats.maxHp;
+      };
+      for (const id of jobs) for (const vit of [1, 20, 50, 99, 150]) {
+        for (const flat of [0, 75, 290, 1000]) for (const pct of [0, .2, .5]) {
+          const second = maxHpWith(id, false, vit, flat, pct), advanced = maxHpWith(id, true, vit, flat, pct);
+          if (!(advanced > second)) {
+            throw Error("Advancing lowered HP: " + JSON.stringify({id, vit, flat, pct, second, advanced}));
+          }
+        }
+      }
       Gt.hide();
       document.getElementById("splash").classList.add("hidden");
       await Zi(hero,undefined,An,"glast_heim");
@@ -134,9 +153,9 @@ try {
   await page.waitForFunction(() => window.verifyAdvancedProgression && !document.querySelector("#sp-play").disabled,
     null, { timeout: 90000 });
   const report = await page.evaluate(() => window.verifyAdvancedProgression());
-  assert.equal(new Set(report).size, 13);
+  assert.equal(new Set(report).size, 15);
   assert.deepEqual(errors, []);
-  console.log("All 13 advancements gain HP and attribute-based attack, reach Job Lv 100 and persist their talent points.");
+  console.log("All 13 advancements and both awakenings gain HP and attribute-based attack, reach Job Lv 100 and persist their talent points.");
 } finally {
   await browser?.close();
   server.kill();
