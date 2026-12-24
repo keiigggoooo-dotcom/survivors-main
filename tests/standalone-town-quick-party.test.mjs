@@ -260,12 +260,13 @@ test("quick party always uses Normal mode, default details and 3x speed", async 
     assert.equal(validQuickSeek({trip:{stage:"prontera",diff},at:5}), null);
   }
   // Quick party leaves the tier 3+ challenge checks off.
-  for (const stage of ["geffen","glast_heim","geffen_dungeon"]) {
+  for (const stage of ["geffen","glast_heim","geffen_dungeon","gl_knt01","gl_prison1"]) {
     assert.ok(QUICK_PARTY_STAGES.includes(stage));
     assert.ok(quickPartyKey({stage,diff:fixed.diff}));
     for (const key of ["bossUp","revenge","totem","caster"])
       assert.equal(quickPartyKey({stage,diff:{...fixed.diff,[key]:1}}), null, key);
   }
+  assert.equal(QUICK_PARTY_STAGES.includes("abyss_03"), false, "large expeditions never match strangers");
   // Whatever settings a caller passes, only the map is kept: both players match.
   const world = town();
   const a = world.add("a","甲"), b = world.add("b","乙");

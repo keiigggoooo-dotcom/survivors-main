@@ -1,6 +1,6 @@
-// Central-plaza service NPCs repeated at the south gate. Each one opens the
-// same panel as in Prontera and reads the same local save; the NPC itself is
-// local map scenery like the captain, never a Presence participant.
+import { uiText } from "./standalone-pt-br.js";
+// South Gate NPCs use the original service panels. Like the captain, they
+// are local map scenery, never Presence participants.
 
 // The city gate's four-cell passage is centred 4.5 collision cells west of
 // the spawn.
@@ -30,6 +30,7 @@ export const TOWN_PLAZA_LAYOUT = Object.freeze({
   vendor: { x: 9, y: -4, dir: 3 },
   librarian: { x: -4, y: -1, dir: 5 },
   armory: { x: 4, y: -1, dir: 3 },
+  postman: { x: 10, y: 1.5, dir: 3 },
 });
 export const TOWN_SERVICE_LAYOUT = Object.freeze(Object.fromEntries(
   Object.entries(TOWN_PLAZA_LAYOUT).filter(([id]) => id !== "captain")));
@@ -57,8 +58,8 @@ export function townServicePosition(area, id) {
 }
 
 export function soloLaunchBlock(party) {
-  if (party?.working) return "正在處理組隊或出發，請稍候。";
-  if (party?.room) return "請先離開目前隊伍，再進行單人遠征。";
+  if (party?.working) return uiText("正在處理組隊或出發，請稍候。");
+  if (party?.room) return uiText("請先離開目前隊伍，再進行單人遠征。");
   return null;
 }
 
@@ -66,17 +67,17 @@ export function soloLaunchBlock(party) {
 // after they agree; teammates do not follow. launch(guard) receives a guard
 // that re-checks the party right before the battle starts. Returns "working",
 // "room" (the consent dialog is open) or "ready" (launch was called).
-export function requestSoloLaunch({ getParty, showDialog, title, launch, npcTitle = title, closeLabel = "確定",
-  leaveLabel = "離隊並出發", stayLabel = "留在隊伍", onStay, text = "<p>你目前已有隊伍。單人出發需要先離隊，隊友不會跟隨出發。</p>" }) {
+export function requestSoloLaunch({ getParty, showDialog, title, launch, npcTitle = title, closeLabel = uiText("確定"),
+  leaveLabel = uiText("離隊並出發"), stayLabel = uiText("留在隊伍"), onStay, text = `<p>${uiText("你目前已有隊伍。單人出發需要先離隊，隊友不會跟隨出發。")}</p>` }) {
   const party = getParty();
   const guard = () => soloLaunchBlock(getParty());
-  if (party?.working) { showDialog(npcTitle, "<p>正在處理組隊或出發，請稍候再試。</p>", [{ label: closeLabel }]); return "working"; }
+  if (party?.working) { showDialog(npcTitle, `<p>${uiText("正在處理組隊或出發，請稍候再試。")}</p>`, [{ label: closeLabel }]); return "working"; }
   if (party?.room) {
     showDialog(title, text, [
       { label: stayLabel, ...onStay ? { run: onStay } : {} },
       { label: leaveLabel, primary: true, run: () => {
         if (party.leave()) launch(guard);
-        else showDialog(npcTitle, "<p>隊伍正在出發，請稍候。</p>", [{ label: "確定" }]);
+        else showDialog(npcTitle, `<p>${uiText("隊伍正在出發，請稍候。")}</p>`, [{ label: uiText("確定") }]);
       } },
     ]);
     return "room";
@@ -126,7 +127,8 @@ export function mountTownServices({ lobby, area, services, context = {} }) {
     refresh,
     destroy() {
       destroyed = true;
-      for (const { npc, choose } of mounted) {
+      for (const { service, npc, choose } of mounted) {
+        service.destroy?.();
         npc.label.removeEventListener("click", choose);
         npc.label.removeEventListener("keydown", choose);
       }

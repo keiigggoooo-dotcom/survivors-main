@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {connect as connectSocket} from "node:net";
 import {WebSocket} from "ws";
 import {createPartyServer,partyOriginMatcher,PARTY_CLOSE} from "../server/party-server.mjs";
 import {dockerGateway,partyClientAddress} from "../server/party-address.mjs";
 import {createWorldBoss} from "../server/world-boss.mjs";
-import {PARTY_VERSION} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
+import {createWorldBossArena} from "../server/world-boss-arena.mjs";
+import {PARTY_VERSION, RAID_TRIP} from "../ro-survivors-frontend-2026-12-02/standalone-party-protocol.js";
 
 const profile=name=>({name:"玩家"+name,look:{job:"swordsman",gender:"m",hair:1,hairColor:0,cloth:0,equip:{weapon:1101}}});
 test("production configuration fails closed on missing origins or invalid admission limits",()=>{
@@ -129,6 +131,71 @@ test("an Ant Hell target cannot launch after the world hunt ends while players r
   leader.send({t:"start"});
   assert.equal((await error).error,"world_boss_closed");
   assert.equal(other.messages.some(m=>m.t==="start"),false);
+});
+
+test("tank stance is only advertised for a ready raider, never for ordinary Glast Heim",async t=>{
+  const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
+  const {code,mid,token}=await request(base,"/rooms",{profile:profile("甲"),trip:RAID_TRIP});
+  const leader=await connect(base,{code,mid,token});
+  async function update(packet){
+    const reply=leader.next(m=>m.t==="room" && (packet.t==="trip"
+      ? m.room.trip.stage===packet.trip.stage
+      : m.room.members[0].ready===packet.ready));
+    leader.send(packet);
+    return (await reply).room.members[0];
+  }
+  const tank={t:"ready",ready:true,raidTank:true};
+  assert.equal((await update(tank)).raidTank,true);
+  assert.equal((await update({t:"ready",ready:false})).raidTank,undefined);
+  assert.equal((await update(tank)).raidTank,true);
+  const normal=await update({t:"trip",trip:{stage:"glast_heim",diff:RAID_TRIP.diff}});
+  assert.equal(normal.ready,false);
+  assert.equal(normal.raidTank,undefined);
+  assert.equal((await update(tank)).raidTank,undefined);
+  await update({t:"trip",trip:RAID_TRIP});
+  assert.equal((await update({t:"ready",ready:true})).raidTank,undefined);
+});
+
+test("a ready solo leader can start the raid but not an ordinary expedition",async t=>{
+  const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
+  const {code,mid,token}=await request(base,"/rooms",{profile:profile("甲")});
+  const leader=await connect(base,{code,mid,token});
+  async function send(packet,expect){
+    const reply=leader.next(expect);
+    leader.send(packet);
+    return reply;
+  }
+  const ready=()=>send({t:"ready",ready:true},m=>m.t==="room"&&m.room.members[0].ready);
+  const refused=()=>send({t:"start"},m=>m.t==="error");
+  await ready();
+  assert.equal((await refused()).error,"not_ready");
+  await send({t:"trip",trip:RAID_TRIP},m=>m.t==="room"&&m.room.trip.stage===RAID_TRIP.stage);
+  assert.equal((await refused()).error,"not_ready");
+  await ready();
+  const {room}=await send({t:"start"},m=>m.t==="start");
+  assert.equal(room.members.length,1);
+  assert.deepEqual(room.trip,RAID_TRIP);
+});
+
+test("a raid opens two extra seats and cannot carry them into an ordinary expedition",async t=>{
+  const app=createPartyServer(),base=await app.listen();t.after(()=>app.close());
+  const {code,mid,token}=await request(base,"/rooms",{profile:profile("甲")});
+  const leader=await connect(base,{code,mid,token});
+  const join=name=>request(base,`/rooms/${code}/join`,{profile:profile(name)});
+  await join("乙");await join("丙");
+  assert.equal((await join("丁")).error,"full");
+  const changed=leader.next(m=>m.t==="room"&&m.room.trip.stage===RAID_TRIP.stage);
+  leader.send({t:"trip",trip:RAID_TRIP});
+  await changed;
+  assert.equal((await join("丁")).room.members.length,4);
+  const normal={stage:"glast_heim",diff:RAID_TRIP.diff};
+  const rejected=leader.next(m=>m.t==="error");
+  leader.send({t:"trip",trip:normal});
+  assert.equal((await rejected).error,"party_too_large");
+  const fifth=await join("戊");
+  assert.equal(fifth.room.members.length,5);
+  assert.deepEqual(fifth.room.trip,RAID_TRIP);
+  assert.equal((await join("己")).error,"full");
 });
 
 test("a party can form at Glast Heim and change to Geffen Dungeon with challenges",async t=>{
@@ -418,4 +485,58 @@ test("Caddy clients have separate room request and world boss stream limits", as
   } finally {
     await Promise.all(streams.map(response => response.body.cancel()));
   }
+});
+
+test("an offline member can be removed at once, but not while they still fight on the shared map",async t=>{
+  const boss=createWorldBoss({mode:"world",times:"always",minutes:60}),arena=createWorldBossArena({worldBoss:boss});
+  const app=createPartyServer({sharedBoss:boss,sharedBossArena:arena}),base=await app.listen();t.after(()=>app.close());
+  const owner=await request(base,"/rooms",{profile:profile("甲"),trip:{stage:"shared_boss",diff:{world:1}}}),people=[owner];
+  for(const name of ["乙","丙"])people.push(await request(base,`/rooms/${owner.code}/join`,{profile:profile(name)}));
+  const peers=[];for(const {code,mid,token} of people)peers.push(await connect(base,{code,mid,token}));
+  const [a,b,c]=peers,refused=async(peer,packet)=>{const error=peer.next(m=>m.t==="error");peer.send(packet);return (await error).error;};
+  const settled=(peer,test)=>{const last=peer.messages.findLast(m=>m.room)?.room;return last&&test(last)?last:peer.next(m=>m.t==="room"&&test(m.room)).then(m=>m.room);};
+  const online=(room,mid)=>room.members.find(m=>m.mid===mid)?.online;
+  assert.equal(await refused(b,{t:"kick",mid:3}),"leader_only");
+  assert.equal(await refused(a,{t:"kick",mid:3}),"member_online");
+  assert.equal(await refused(a,{t:"kick",mid:1}),"member_online");
+  assert.equal(await refused(a,{t:"kick",mid:9}),"member_gone");
+  const hunts=peers.map(peer=>peer.next(m=>m.t==="hunt"));
+  for(const peer of peers)peer.send({t:"ready",ready:true});
+  await settled(a,room=>room.members.every(m=>m.ready));a.send({t:"start"});
+  const tickets=(await Promise.all(hunts)).map(m=>m.hunt.ticket);
+  const player=arena.join({key:"anon:c",token:tickets[2],profile:profile("丙"),send(){},close(){}}).player;
+  // Only the party connection dropped: they are still on the map.
+  c.ws.terminate();await settled(a,room=>online(room,3)===false);
+  assert.equal(await refused(a,{t:"kick",mid:3}),"member_online");
+  // The browser is gone. Without the button the party waits three minutes for the slot.
+  arena.leave(player);
+  a.send({t:"lobby"});b.send({t:"lobby"});await settled(a,room=>room.members.filter(m=>m.hunting).length===1);
+  assert.equal(await refused(a,{t:"start"}),"hunting");
+  assert.equal(await refused(a,{t:"rejoin"}),"nobody_hunting");
+  a.send({t:"kick",mid:3});
+  assert.deepEqual((await settled(b,room=>room.members.length===2)).members.map(m=>[m.mid,!!m.hunting]),[[1,false],[2,false]]);
+  assert.equal(arena.renew("nobody",tickets[2]).error,"closed");
+  // The two left can go again.
+  const again=b.next(m=>m.t==="hunt");
+  a.send({t:"ready",ready:true});b.send({t:"ready",ready:true});
+  await settled(a,room=>room.members.every(m=>m.ready));a.send({t:"start"});await again;
+  b.send({t:"lobby"});
+  // The leader closes the game: whoever is left takes over the party.
+  a.ws.terminate();await settled(b,room=>online(room,1)===false);
+  b.send({t:"kick",mid:1});
+  const room=await settled(b,room=>room.members.length===1);
+  assert.deepEqual([room.leader,room.members[0].mid],[2,2]);
+});
+
+test("a connection that never sends a request cannot keep the service from closing and saving",{timeout:5000},async()=>{
+  let saved=0;
+  const boss={tick(){},save(){saved++;}};
+  const service=createPartyServer({worldBoss:boss,closeGraceMs:50});
+  const socket=connectSocket(Number(new URL(await service.listen()).port),"127.0.0.1");
+  socket.on("error",()=>{});
+  await new Promise(resolve=>socket.once("connect",resolve));
+  await new Promise(resolve=>setTimeout(resolve,50));
+  await service.close();
+  assert.equal(saved,1);
+  socket.destroy();
 });

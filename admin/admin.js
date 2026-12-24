@@ -1,4 +1,5 @@
 import {warDashboard} from "./war.js";
+import {guildOverview} from "./guilds.js";
 import {createClient} from "./supabase-client.js";
 import {emblem,validGuildPixels} from "./standalone-guild-war-emblem.js";
 
@@ -12,23 +13,26 @@ const stamp=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeri
 const clock=new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",
   second:"2-digit",hourCycle:"h23"});
 let client, view="pending", page=1, rows=[], selected, decision, generation=0;
-let searchTimer, busy=false, signedIn=false, warUrl, bossUrl;
+let searchTimer, busy=false, signedIn=false, warUrl, bossUrls={};
 const war=warDashboard({rpc,denied:()=>logout("戰鬥管理權限已變更，請重新登入。")});
-function section(isWar,boss=false) {
+const guilds=guildOverview({rpc,denied:()=>logout("公會總覽權限已變更，請重新登入。"),
+  expired:()=>logout("登入已過期，請重新登入。")});
+const sections={"emblems-page":"emblems","guilds-page":"guilds","war-page":"war",
+  "shared-boss-page":"world","boss-page":"dungeon"};
+function section(name) {
   clearTimeout(searchTimer);
   generation++;
   setBusy(false);
-  byId("emblems-page").setAttribute("aria-pressed",String(!isWar));
-  byId("war-page").setAttribute("aria-pressed",String(isWar&&!boss));
-  byId("boss-page").setAttribute("aria-pressed",String(boss));
-  desk.hidden=isWar;
-  byId("war").hidden=!isWar;
-  if(isWar)war.open(boss?bossUrl:warUrl,boss);
-  else {war.close();void refresh();}
+  for(const [id,target] of Object.entries(sections))byId(id).setAttribute("aria-pressed",String(target===name));
+  war.close();
+  guilds.close();
+  desk.hidden=name!=="emblems";
+  byId("war").hidden=!["war","world","dungeon"].includes(name);
+  if(name==="emblems")void refresh();
+  else if(name==="guilds")guilds.open();
+  else war.open(name==="war"?warUrl:bossUrls[name],name==="war"?null:name);
 }
-byId("emblems-page").onclick=()=>section(false);
-byId("war-page").onclick=()=>section(true);
-byId("boss-page").onclick=()=>section(true,true);
+for(const [id,name] of Object.entries(sections))byId(id).onclick=()=>section(name);
 async function enterAdmin(){
   const identity=await rpc("ro_war_admin_identity",{});
   if (!identity?.war && !identity?.emblems) return logout("此帳號沒有會徽審核權限或公會戰管理權限。");
@@ -39,8 +43,8 @@ async function enterAdmin(){
   byId("handle").textContent=identity.handle;
   byId("sections").hidden=!identity.war;
   byId("emblems-page").hidden=!identity.emblems;
-  byId("war-page").hidden=byId("boss-page").hidden=!identity.war;
-  section(!identity.emblems);
+  for(const [id,name] of Object.entries(sections))if(name!=="emblems")byId(id).hidden=!identity.war;
+  section(identity.emblems?"emblems":"war");
 }
 const storageKey="ro-emblem-admin-v1";
 const status=(text="",error=false)=>{
@@ -52,6 +56,7 @@ function reset(message="") {
   generation++;
   signedIn=false;
   war.close();
+  guilds.close();
   byId("sections").hidden=byId("war").hidden=true;
   clearTimeout(searchTimer);
   dialog.close();
@@ -214,7 +219,7 @@ function render(data) {
 }
 
 async function refresh({result="",error=false}={}) {
-  if (!signedIn || dialog.open || !byId("war").hidden) return;
+  if (!signedIn || dialog.open || !byId("war").hidden || !byId("guilds").hidden) return;
   const current=++generation;
   const filter=search.value.trim();
   setBusy(true);
@@ -344,7 +349,7 @@ async function init(){
     const config=await (await fetch("./config.json",{cache:"no-store"})).json();
     const {supabaseUrl,publishableKey}=config;
     warUrl=config.warUrl;
-    bossUrl=config.bossUrl;
+    bossUrls={world:config.sharedBossUrl,dungeon:config.bossUrl};
     client=createClient(supabaseUrl,publishableKey,{
       auth:{storage:sessionStorage,storageKey,persistSession:true,detectSessionInUrl:false,autoRefreshToken:true},
       global:{fetch:(url,options)=>fetch(url,{...options,cache:"no-store",signal:AbortSignal.timeout(15000)})},
@@ -359,6 +364,8 @@ async function init(){
 }
 // Recheck the same server-side permission on returning to a background tab.
 document.addEventListener("visibilitychange",()=>{
-  if (!document.hidden && signedIn && !busy && !dialog.open) void refresh();
+  if (document.hidden || !signedIn || busy || dialog.open) return;
+  guilds.refresh();
+  void refresh();
 });
 void init();

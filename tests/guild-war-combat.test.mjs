@@ -14,7 +14,7 @@ const user=(seat,guild=seat)=>({guild,seat,name:guild,emblem:1});
 const hero=job=>({name:"test",look:{job,gender:"f"}});
 function battle(t,{file,initial=defaults}={}){
   let at=0,roll=.5,arena;
-  const start=()=>arena=createGuildWar({now:()=>at,random:()=>roll,file,initial});
+  const start=()=>arena=createGuildWar({now:()=>at,random:()=>typeof roll==="function"?roll():roll,file,initial});
   start();
   t.after(()=>{arena.close();if(file)rmSync(dirname(file),{recursive:true,force:true});});
   function enter(seat,job="swordsman",build=soldier(),guild=seat,reconnect=false){
@@ -110,6 +110,21 @@ test("server applies PvP setting, armor, shield, evasion and active Endure befor
   assert.ok(damage({roll:.12})>0);
   assert.equal(damage({roll:.12,shield:1}),0);
 });
+test("Martyr pays 5% HP once per siege cast and adds two base damage per HP before mastery",t=>{
+  const g=battle(t,{initial:{...defaults,pvp:10}});
+  const paladin=g.enter("a","crusader",{...freshBuild("crusader"),advancedJob:"paladin",spec:0,
+    talents:{"advanced_martyr.mastery":1},skills:["advanced_martyr"]});
+  const target=g.enter("b"),nearby=g.enter("c");
+  g.time(2500);
+  paladin.cast("advanced_martyr",target);
+  const spent=paladin.spawn[3]*.05;
+  assert.equal(paladin.spawn[3]-paladin.hp(),spent);
+  // The standard crusader has 132 ATK and 30 STR. Rank one adds 8% damage.
+  const melee=(1+.045*((132+3*30)/15.46)**2)*1.25;
+  const raw=Math.round((78+spent*2)*melee*1.08);
+  assert.equal(target.spawn[3]-target.hp(),Math.round((raw*.1-6)*.94*80/93));
+  assert.ok(nearby.hp()<nearby.spawn[3]);
+});
 test("same-guild healing, regeneration and cooldown use server time and never heal an enemy",t=>{
   const g=battle(t),a=g.enter("a"),b=g.enter("b");
   const priest=g.enter("c","acolyte",{...freshBuild("acolyte"),skills:["heal","blessing"]},"b");
@@ -190,6 +205,71 @@ test("two High Orc shields reflect exactly once, including when the attacker cla
   assert.deepEqual(injuries.map(e=>[e.from,e.to]),[[a.id,b.id],[b.id,a.id]]);
   assert.ok(injuries[1].amount<injuries[0].amount);
   assert.ok(a.hp()<a.spawn[3]&&b.hp()<b.spawn[3]);
+});
+
+test("the dragon cards ward and resist magic from players, and raise the two wizard fire spells",t=>{
+  const wizard={spec:0,talents:{"wizard.0.s1":1}};
+  const caster=(job,skill,cards=[])=>({...freshBuild(job),...job==="wizard"?wizard:{},skills:[skill],cards});
+  // One hit on a target wearing `cards`. Only draw number `lucky` comes out as `low`.
+  // The low PvP rate keeps the target alive, so its HP never caps the hit.
+  function duel(cards,{job="mage",skill="firebolt",own,lucky=-1,low=.5}={}){
+    const g=battle(t,{initial:{...defaults,pvp:20}});
+    const a=g.enter("a",job,caster(job,skill,own)),c=g.enter("c",job,caster(job,skill,own));
+    const b=g.enter("b","swordsman",{...soldier(),cards});
+    const hit=(from,at)=>{
+      g.time(at);
+      from.cast(skill,b);
+      const events=g.tick().events;
+      return {hurt:events.filter(e=>e.kind==="hurt"&&e.from===from.id).reduce((n,e)=>n+e.amount,0),
+        miss:events.some(e=>e.kind==="miss"&&e.to===b.id)};
+    };
+    let n=0;
+    g.roll(()=>n++===lucky?low:.5);
+    return {first:hit(a,2500),later:at=>hit(c,at)};
+  }
+  const plain=duel([]).first.hurt,resisted=duel([4386]).first.hurt;
+  assert.ok(plain>0);
+  assert.ok(Math.abs(resisted/plain-.9)<.02,JSON.stringify({plain,resisted}));
+  // A melee hit is not magic.
+  const melee={job:"swordsman",skill:"bash"};
+  assert.equal(duel([4386],melee).first.hurt,duel([],melee).first.hurt);
+  // The only draw that turns a hit into a miss just for the card's wearer is the card's own.
+  const draws=(card,low,options)=>Array.from({length:14},(_,lucky)=>lucky).filter(lucky=>
+    duel([card],{...options,lucky,low}).first.miss&&!duel([],{...options,lucky,low}).first.miss);
+  const [ward]=draws(4386,.049),[spell]=draws(4384,.079);
+  assert.ok(ward>=0&&spell>=0);
+  assert.deepEqual([draws(4386,.05),draws(4384,.08),draws(4386,.049,melee),draws(4384,.079,melee)],[[],[],[],[]]);
+  // Detardeurus stops the next caster too for two seconds. Hydrolancer stops one hit.
+  assert.equal(duel([4386],{lucky:ward,low:.049}).later(4400).miss,true);
+  assert.equal(duel([4386],{lucky:ward,low:.049}).later(4600).miss,false);
+  assert.equal(duel([4384],{lucky:spell,low:.079}).later(4400).miss,false);
+  // An untrained Meteor Storm stays below the arena's burst limit, which would hide the bonus.
+  for(const [skill,factor] of [["meteor_storm",1.08],["firebolt",1]]){
+    const fire=own=>duel([],{job:"wizard",skill,own}).first.hurt;
+    assert.ok(Math.abs(fire([4380])/fire([])-factor)<.01,skill);
+  }
+});
+
+test("Phendark's card drains 1% of melee hits on players, not ranged hits or the Emperium",t=>{
+  function drain(card,skill,target){
+    const g=battle(t,{initial:{...defaults,pvp:50}}),build={...soldier(),cards:card?[4329]:[]};
+    const a=g.enter("a","swordsman",build),b=g.enter("b");
+    g.time(2500);
+    // The drain needs missing HP.
+    b.cast("bash",a);
+    g.tick();
+    if(target==="metal")a.send({actions:[{skill,target:0}]});
+    else a.cast(skill,b);
+    const events=g.tick().events;
+    const hurt=events.filter(e=>e.kind==="hurt"&&e.from===a.id).reduce((n,e)=>n+e.amount,0);
+    return {hurt,heals:events.filter(e=>e.src==="phendark").map(e=>[e.to===a.id,e.amount/hurt])};
+  }
+  const melee=drain(true,"bash");
+  assert.ok(melee.hurt>0);
+  assert.equal(melee.heals.length,1);
+  assert.ok(melee.heals[0][0]&&Math.abs(melee.heals[0][1]-.01)<.002,JSON.stringify(melee));
+  assert.deepEqual(drain(false,"bash").heals,[]);
+  assert.deepEqual(drain(true,"bash","metal").heals,[]);
 });
 
 test("a healing field uses server ticks and does not grant its effect to an enemy",t=>{

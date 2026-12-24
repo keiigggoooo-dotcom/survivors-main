@@ -24,6 +24,7 @@ const names=["星霜騎士團","晨曦旅團","翡翠之森","月影工坊","風
 let db,browser,server;
 const war=createGuildWar({owner:{id:'initial',name:'原城主',emblem:1}});
 const boss=createWorldBoss({now:()=>Date.parse("2026-12-18T12:05:00+08:00"),firstPool:360000});
+const sharedBoss=createWorldBoss({mode:"world",now:()=>Date.parse("2026-12-18T12:35:00+08:00"),firstPool:360000});
 const errors=[],calls=[];
 const list=(view="pending")=>db.rpc("ro_emblem_admin_list",admin,{p_view:view,p_search:"",p_page:1});
 const act=(actor,action,data)=>assert.equal(db.rpc("ro_guild_action",actor,{p_action:action,p_data:data}),"ok");
@@ -69,7 +70,7 @@ try {
     const url=new URL(req.url,"http://127.0.0.1");
     const send=(data,status=200)=>res.writeHead(status,{"Content-Type":"application/json"}).end(JSON.stringify(data));
     try {
-      if(url.pathname==="/config.json")return send({supabaseUrl:"http://"+req.headers.host,publishableKey:"sb_publishable_fixture",warUrl:"http://"+req.headers.host+"/guild-war/control",bossUrl:"http://"+req.headers.host+"/world-boss/control"});
+      if(url.pathname==="/config.json")return send({supabaseUrl:"http://"+req.headers.host,publishableKey:"sb_publishable_fixture",warUrl:"http://"+req.headers.host+"/guild-war/control",sharedBossUrl:"http://"+req.headers.host+"/shared-boss/control",bossUrl:"http://"+req.headers.host+"/world-boss/control"});
       if(url.pathname==="/auth/v1/token"){
         let raw="";for await(const part of req)raw+=part;
         const body=JSON.parse(raw);
@@ -81,17 +82,18 @@ try {
         assert.equal(url.searchParams.get("scope"),"local");
         return res.writeHead(204).end();
       }
-      if(["/guild-war/control","/world-boss/control"].includes(url.pathname)){
+      if(["/guild-war/control","/world-boss/control","/shared-boss/control"].includes(url.pathname)){
         let raw="";for await(const part of req)raw+=part;
         const dto=JSON.parse(raw);
         assert.ok(!req.headers.authorization);
-        const result=(url.pathname==="/world-boss/control"?boss:war).manage(db.redeemAdmin(dto.pass),dto);
+        const result=(url.pathname==="/world-boss/control"?boss:url.pathname==="/shared-boss/control"?sharedBoss:war).manage(db.redeemAdmin(dto.pass),dto);
         return send(result,result.error?422:200);
       }
       if(url.pathname.startsWith("/rest/v1/rpc/")){
         const method=url.pathname.split("/").at(-1);
         calls.push(method);
-        assert.ok(["ro_emblem_admin_list","ro_emblem_admin_action","ro_war_admin_identity","ro_war_admin_pass"].includes(method));
+        assert.ok(["ro_emblem_admin_list","ro_emblem_admin_action","ro_war_admin_identity","ro_war_admin_pass",
+          "ro_guild_admin_list","ro_guild_admin_detail"].includes(method));
         const actor=accounts.find(a=>"Bearer "+a.token===req.headers.authorization);
         assert.ok(actor);
         let raw="";for await(const part of req)raw+=part;
@@ -185,7 +187,29 @@ try {
   await page.getByText(/已由其他人處理或更換/).waitFor();
   assert.ok(!list().items.some(row=>row.id===id));
   assert.ok(list().items.some(row=>row.leader===handle));
+  await click("guilds-page");
+  await loc("g-detail").waitFor();
+  assert.ok(await loc("desk").isHidden());
+  await page.locator("#g-query").fill("星霜");
+  await loc("g-name").getByText(names[0]).waitFor();
+  assert.equal(await page.locator(".g-choice").count(),1);
+  assert.equal(await loc("g-members").locator("tr").count(),1);
+  assert.ok((await loc("g-stats").innerText()).includes("Lv.2"));
+  await loc("g-sort").selectOption("merit");
+  await loc("g-name").getByText(names[0]).waitFor();
+  await shot("guilds");
+  await page.setViewportSize({width:390,height:844});
+  await shot("guilds-mobile-list");
+  await page.locator(".g-choice").first().click();
+  await loc("g-detail").waitFor();
+  await shot("guilds-mobile-detail");
+  await click("g-back");
+  assert.ok(await loc("g-items").isVisible());
+  await page.locator("#g-query").fill("沒有這個公會");
+  await page.getByText("沒有符合的公會").waitFor();
+  await page.setViewportSize({width:1366,height:870});
   await click("war-page");
+  assert.ok(await loc("guilds").isHidden());
   await loc("war-form").waitFor();
   await shot("war-settings");
   await page.locator('[name="hp"]').fill("212000");
@@ -237,7 +261,13 @@ try {
   await page.setViewportSize({width:1366,height:940});
   await shot("dual-desktop");
   await page.setViewportSize({width:390,height:844});
+  await click("shared-boss-page");
+  await page.getByRole("heading",{name:"世界王管理"}).waitFor();
+  await loc("war-form").waitFor();
+  assert.equal(await page.locator('[name="startTime"]').inputValue(),"00:30");
+  await shot("shared-boss-mobile");
   await click("boss-page");
+  await page.getByRole("heading",{name:"副本王管理"}).waitFor();
   await loc("war-form").waitFor();
   await page.evaluate(()=>scrollTo(0,0));
   await shot("boss-mobile");
@@ -281,6 +311,8 @@ try {
   await click("logout");
   await loc("signin").waitFor();
   assert.equal(await loc("items").innerHTML(),"");
+  assert.equal(await loc("g-items").innerHTML(),"");
+  assert.equal(await loc("g-members").innerHTML(),"");
   assert.deepEqual(errors,[]);
   assert.ok(calls.includes("ro_emblem_admin_action"));
   console.log("Dashboard login, denial, review, resubmission, publication, search, mobile and takedown passed. No gameplay lease claimed.");

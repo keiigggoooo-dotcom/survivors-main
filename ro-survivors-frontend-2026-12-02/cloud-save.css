@@ -258,6 +258,10 @@
   overflow-wrap: anywhere;
 }
 
+#cloud-save-actions [data-action="enterTown"] {
+  display: none !important;
+}
+
 #cloud-save-actions.cloud-signed-in-actions .ro-btn:nth-child(-n+2) {
   font-size: var(--fs-lg);
 }
@@ -348,6 +352,12 @@
 
 #cloud-save-actions button {
   margin: 0;
+}
+
+#cloud-save-actions.cloud-official-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 body:not(.ro-game-friends-enabled) #town-friends {

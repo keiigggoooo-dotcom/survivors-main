@@ -3,10 +3,10 @@
   "publishableKey": "sb_publishable_GipzhP-6N6as-mxHtWwe29_kuYPg_rf",
   "emailSender": "RO Survivors",
   "allowedOrigins": [
+    "https://ro.philforge.com",
     "https://unknown-ai-game.github.io",
     "https://irons163.github.io"
   ],
-  "officialAccountEnabled": false,
   "sharedPassword": false,
   "emailRedirectTo": "https://xaidating.com/auth/callback?client=ro-survivors",
   "emailSubject": "RO Survivors 登入驗證碼",

@@ -9,6 +9,7 @@
   <link rel="icon" href="./favicon-ro-64.png">
   <link rel="stylesheet" href="./admin.css">
   <link rel="stylesheet" href="./war.css">
+  <link rel="stylesheet" href="./guilds.css">
   <script type="module" src="./admin.js"></script>
 </head>
 <body>
@@ -44,9 +45,53 @@
   </main>
   <nav id="sections" class="shell" aria-label="管理功能" hidden>
     <button id="emblems-page" aria-pressed="true">會徽管理</button>
+    <button id="guilds-page" aria-pressed="false">公會總覽</button>
     <button id="war-page" aria-pressed="false">公會戰管理</button>
-    <button id="boss-page" aria-pressed="false">世界王管理</button>
+    <button id="shared-boss-page" aria-pressed="false">世界王管理</button>
+    <button id="boss-page" aria-pressed="false">副本王管理</button>
   </nav>
+  <main id="guilds" class="shell" hidden>
+    <div class="title">
+      <h1>公會總覽</h1>
+      <div class="tools"><span id="g-synced"></span><button id="g-refresh">重新整理</button></div>
+    </div>
+    <div class="g-bar">
+      <p id="g-totals"></p>
+      <label>排序 <select id="g-sort">
+        <option value="level">公會等級</option>
+        <option value="merit">累積戰功</option>
+        <option value="members">成員人數</option>
+        <option value="newest">最新成立</option>
+      </select></label>
+      <form id="g-search" role="search">
+        <input type="search" maxlength="32" id="g-query" aria-label="搜尋公會名稱" placeholder="搜尋公會名稱" autocomplete="off">
+      </form>
+    </div>
+    <p id="g-status" role="status"></p>
+    <div id="g-workspace">
+      <section id="g-list" aria-label="公會清單" hidden>
+        <div class="list-head"><strong>公會</strong><span id="g-range"></span></div>
+        <div id="g-items"></div>
+        <div id="g-pager" hidden>
+          <button id="g-prev">上一頁</button><span id="g-pages"></span><button id="g-next">下一頁</button>
+        </div>
+      </section>
+      <section id="g-detail" aria-label="公會詳情" hidden>
+        <button id="g-back">‹ 返回清單</button>
+        <div id="g-head"><span id="g-crest"></span><h2 id="g-name" tabindex="-1"></h2></div>
+        <dl id="g-stats"></dl>
+        <h3 id="g-count"></h3>
+        <table>
+          <thead><tr><th scope="col">成員</th><th scope="col">職位</th><th scope="col">最後遊玩角色</th><th scope="col">加入日期</th><th scope="col">最後上線</th></tr></thead>
+          <tbody id="g-members"></tbody>
+        </table>
+      </section>
+      <section id="g-empty" hidden>
+        <img src="./poring.png" width="53" height="53" alt="">
+        <h2 id="g-empty-title"></h2>
+      </section>
+    </div>
+  </main>
   <main id="war" class="shell" hidden>
     <div class="title">
       <h1 id="war-title">公會戰管理</h1>
@@ -90,7 +135,7 @@
           <p class="hint" id="war-schedule-explanation"></p>
         </section>
         <section id="boss-health" hidden>
-          <h2>世界王血量</h2>
+          <h2>全服血量</h2>
           <div class="war-grid">
             <label>血量模式<select name="hpMode">
               <option value="auto">自動調整</option>
@@ -98,7 +143,28 @@
             </select></label>
             <label><span id="boss-hp-label">預計下場血量</span><input name="fixedHp" type="number" min="1" max="1000000000" required></label>
           </div>
+          <label class="war-enabled" id="boss-crowd"><input type="checkbox" name="crowd"><span>總血量隨參加人數增加</span></label>
           <p id="boss-health-hint" class="hint"></p>
+          <div id="boss-tuning" hidden>
+            <h3>自動升降</h3>
+            <div class="war-grid" id="boss-goal"></div>
+            <p class="hint" id="boss-tuning-hint"></p>
+          </div>
+        </section>
+        <section id="boss-rate" hidden>
+          <h2>每人輸出上限</h2>
+          <div class="war-grid" id="boss-rate-fields"></div>
+          <p class="hint" id="boss-rate-hint"></p>
+        </section>
+        <section id="boss-strength" hidden>
+          <h2>王的強度</h2>
+          <div class="war-grid" id="boss-body"></div>
+          <p class="hint">以原始蟻后為 100。攻擊力包含普攻與所有招式，召喚的兵蟻不受影響。立即生效時，進行中的玩家會在下次回報時更新。</p>
+        </section>
+        <section id="boss-map" hidden>
+          <h2>多人同圖</h2>
+          <div class="war-grid" id="boss-casts"></div>
+          <p class="hint" id="boss-map-hint"></p>
         </section>
         <section class="siege-only"><h2>華麗金屬</h2><div class="war-grid" id="war-metal"></div>
           <p class="hint">變更血量上限會保留目前血量比例。回血比例設為 0 可關閉回血，新的無敵時間從下次重生開始。</p>

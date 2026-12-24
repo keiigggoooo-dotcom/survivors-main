@@ -71,8 +71,8 @@ test("the Snow Festival keeps the Lantern Festival's seasonal rules and boss sch
   for (const id of XMAS_BOSS_IDS) assert.ok(XMAS_SCRIPT.bossHp[id] > 0, id);
   // Snow Festival bosses stay out of the Ms008 arena for now.
   assert.match(data, /t!=="goblin_king_t"&&!XMAS_BOSS_IDS\.includes\(t\)&&/);
-  // Appended last: saved stage indices stay stable.
-  assert.match(main, /\},\{\.\.\.XMAS_STAGE_ENTRY,\.\.\.sn\(XMAS_STAGE\)\}\];/);
+  // Keep the saved Snow Festival index immediately after Biolabs.
+  assert.match(main, /sn\(BIOLAB_ID\)\},\{\.\.\.XMAS_STAGE_ENTRY,\.\.\.sn\(XMAS_STAGE\)\}/);
   // The wiki lists each festival's ball cards under its own stage: the Lantern Festival's balls and the Christmas balls.
   assert.match(main, /for\(const o of s\.id==="louyang"\?Xl:s\.id===XMAS_STAGE\?XMAS_BALL_IDS:\[\]\)for\(const i of oR\[o\]\)/);
 });
@@ -185,6 +185,8 @@ test("the icy patches sit on open snowfield and make the player slide", () => {
   assert.equal(xmasIceStep({ stageId: "louyang", player: { x: patch.x, y: patch.y } }, 0, 0, .05)[0], 0);
   assert.ok(xmasIceFriction(game, patch, .9) > .9);
   assert.equal(xmasIceFriction(game, { x: start[0], y: start[1] }, .9), .9);
+  assert.ok(xmasIceFriction(game, { ...patch, kx: 0, ky: 20 }, .9) > .9);
+  assert.equal(xmasIceFriction(game, { ...patch, kx: 0, ky: 0 }, .9), .9, "Without knockback the ice is not looked up");
   assert.match(main, /c=_\/_l,u=F\/_l\}\}\[c,u\]=xmasIceStep\(this,c,u,e\);xmasBlindStep\(this\)&&this\.events\.onAnnounce\(d\("¡Vuelves a ver!"\)\);const g=/);
   assert.match(main, /p\.kx\*=xmasIceFriction\(this,p,o\),p\.ky\*=xmasIceFriction\(this,p,o\),/);
 });

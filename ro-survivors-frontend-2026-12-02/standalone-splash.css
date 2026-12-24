@@ -20,6 +20,11 @@
   background: linear-gradient(transparent 56%, rgb(19 38 33 / 20%) 76%, rgb(19 38 33 / 48%));
 }
 
+/* Public South Gate entry is unavailable from the login/start screen. */
+#splash #sp-town {
+  display: none !important;
+}
+
 /* Keep the existing logo and native RO windows. The second row gives the
    latest release its own reading space without covering the play controls. */
 #splash:has(#sp-today:not([hidden])):not(.menu, .sp-updating, .sp-checking) {

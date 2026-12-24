@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {existsSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {chromium,webkit} from "playwright";
 import {guildDatabase} from "./fixtures/guild-db.mjs";
+import {createPairingServer} from "../server/login-pairing/pairing.mjs";
 import {officialSite, officialAPI} from "../ro-survivors-frontend-2026-12-02/official-account.js";
 import {createWhisperIdentity,createWhisperTransport} from "../ro-survivors-frontend-2026-12-02/standalone-town-whisper.js";
 
@@ -22,6 +23,9 @@ const jwt = part => Buffer.from(JSON.stringify(part)).toString("base64url");
 const access = [jwt({alg:"HS256",typ:"JWT"}), jwt({sub:alice.id,exp:Math.floor(Date.now()/1000)+3600}),jwt("fixture")].join(".");
 const refresh = randomUUID();
 const password = "fixture-password";
+const loginCode = "016824";
+const mobileWebKit = process.argv.includes("--webkit-home");
+const pairing = createPairingServer({verify:(proof,ip,binding) => proof === "fixture-pair_login-"+binding});
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 let browser, saved, renewals = 0;
 const errors = [], requests = [];
@@ -38,7 +42,171 @@ const gate = createWhisperTransport({
   },
   onWhisper:({text})=>tempMessages.push(text),
 });
-try {
+async function verifyHomeScreen(context, usePassword) {
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  await page.setViewportSize({width:355,height:724});
+  await page.addInitScript(() => {
+    if (window !== top) return;
+    Object.defineProperty(navigator,"standalone",{value:true});
+    window.open = () => { throw new Error("No popup in a Home Screen app"); };
+  });
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  const start = page.getByRole("button",{name:usePassword ? "使用 RO Survivors 官方帳號登入" : "使用 Email 驗證碼登入"});
+  const modal = page.locator("#official-whispers");
+  const frame = page.frameLocator("#official-whispers iframe");
+  const next = frame.locator("#next");
+  const code = frame.locator('[name="code"]');
+  // The official iframe is a new cross-origin input surface. Move the
+  // pointer into it before clicking on desktop, and exercise taps on WebKit.
+  async function activate(target) {
+    if (mobileWebKit) return target.tap();
+    await target.hover();
+    await target.click();
+  }
+  const capture = async (name, target=page) => {
+    if (!process.env.RO_HOME_PREVIEW) return;
+    await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations===1)
+      .map(a=>a.finished.catch(()=>{}))));
+    await target.screenshot({path:process.env.RO_HOME_PREVIEW+"/"+name+".png",fullPage:target!==page});
+  };
+  await start.waitFor();
+  await capture("home");
+  if (!usePassword) {
+    // Password pairing can roll out independently of the existing email path.
+    await page.route(officialAPI+"/ro-login/v1/start",route=>route.fulfill({
+      status:503,headers:{"access-control-allow-origin":officialSite},json:{},
+    }));
+    await page.getByRole("button",{name:"使用 RO Survivors 官方帳號登入"}).click();
+    await frame.getByText(/暫時無法開啟官方登入頁/).waitFor();
+    assert.equal(await frame.locator('input[type="password"]').count(),0);
+    await activate(frame.locator("#cancel"));
+    await modal.waitFor({state:"detached"});
+  }
+  await start.click();
+  await frame.locator("#site").waitFor();
+  assert.equal(await frame.locator("#site").textContent(),fork);
+  assert.equal(await frame.locator('input[type="password"]').count(),0);
+  if (usePassword) await frame.locator("#pair-open").waitFor();
+  await activate(frame.locator("#cancel"));
+  await modal.waitFor({state:"detached"});
+  assert.deepEqual(requests,[]);
+  await start.click();
+  let remember;
+  if (usePassword) {
+    const open = frame.locator("#pair-open");
+    async function follow() {
+      const pending = context.waitForEvent("page",{timeout:10000});
+      await activate(open);
+      const official = await pending;
+      official.setDefaultTimeout(12000);
+      await official.setViewportSize({width:355,height:724});
+      await official.locator("#signin").waitFor();
+      assert.equal(official.url(),officialSite+"/authorize.html");
+      assert.equal(await official.evaluate(()=>window.opener),null);
+      assert.equal(await official.locator("#site").textContent(),fork);
+      const number = await frame.locator("#pair-code").textContent();
+      assert.match(number,/^\d{6}$/);
+      assert.equal(await official.locator("#pair-code").textContent(),number);
+      return official;
+    }
+    await open.waitFor();
+    const expiredLink = await open.getAttribute("href");
+    const declined = await follow();
+    await declined.locator("#cancel").click();
+    await declined.getByText("已取消登入",{exact:true}).waitFor();
+    await declined.close();
+    await modal.waitFor({state:"detached"});
+    const replay = await context.newPage();
+    await replay.goto(expiredLink);
+    await replay.getByText(/連結已失效/).waitFor();
+    assert.equal(await replay.locator("#signin").isVisible(),false);
+    await replay.close();
+    assert.deepEqual(requests,[]);
+    await start.click();
+    await open.waitFor();
+    await capture("pair-link");
+    const official = await follow();
+    // A Home Screen WebView can be suspended through the entire approval.
+    await frame.locator("body").evaluate(() => Object.defineProperty(document,"hidden",{value:true,configurable:true}));
+    await capture("pair-password",official);
+    await official.locator('[name="email"]').fill(alice.email);
+    await official.locator('[name="password"]').fill(password);
+    await official.locator("#next").click();
+    await official.locator("#consent").waitFor();
+    assert.deepEqual(requests,["token"]);
+    remember = await official.locator("#remember").isChecked();
+    assert.ok(!await official.locator("#risk").isChecked() && await official.locator("#allow").isDisabled());
+    assert.equal(await page.evaluate(() => Boolean(window.gamePort)),false);
+    await capture("pair-consent",official);
+    await official.locator("#risk").check();
+    await official.locator("#allow").click();
+    await official.getByText("授權完成",{exact:true}).waitFor();
+    await capture("pair-done",official);
+    await official.close();
+    await page.bringToFront();
+    assert.equal(await page.evaluate(() => Boolean(window.gamePort)),false);
+    await frame.locator("body").evaluate(() => {
+      delete document.hidden;
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+  } else {
+    await frame.locator('[name="email"]').fill(alice.email);
+    await next.click();
+    await code.waitFor();
+    assert.deepEqual(requests,["otp","otp"]);
+    await capture("code");
+    // A short viewport leaves the form scrollable while the keyboard is open.
+    await page.setViewportSize({width:355,height:370});
+    await page.waitForFunction(()=>document.getElementById("official-whispers").clientHeight<=window.visualViewport.height);
+    await code.fill("333333");
+    await next.click();
+    await frame.getByText(/驗證碼錯誤/).waitFor();
+    await page.setViewportSize({width:355,height:724});
+    assert.equal(await page.evaluate(() => Boolean(window.gamePort)),false);
+    await code.fill(loginCode);
+    await next.click();
+    await frame.locator("#consent").waitFor();
+    remember = await frame.locator("#remember").isChecked();
+    assert.ok(!await frame.locator("#risk").isChecked() && await frame.locator("#allow").isDisabled());
+    assert.equal(await page.evaluate(() => Boolean(window.gamePort)),false);
+    await capture("consent");
+    await frame.locator("#risk").check();
+    await frame.locator("#allow").click();
+  }
+  await page.locator("#charselect:not(.hidden)").waitFor({timeout:30000});
+  await modal.waitFor({state:"hidden"});
+  assert.ok(!requests.includes(usePassword ? "otp" : "token"));
+  assert.equal(await page.evaluate(() => Boolean(window.gamePort)),true);
+  const outer = await page.evaluate(()=>JSON.stringify([responses,document.body.innerText,localStorage,sessionStorage]));
+  for (const secret of [password,loginCode,alice.email,access,refresh,"verifier","decision","ticket"]) assert.ok(!outer.includes(secret));
+  await capture("signed-in");
+  if (await page.locator(".phone-save").isVisible()) await page.locator(".phone-save").click();
+  await page.locator("#save-friends").click();
+  await page.locator("#friends-lists [data-whisper]").first().click();
+  await frame.locator("#friend-message").waitFor();
+  assert.equal(await frame.locator("#signin").count(),0);
+  await frame.locator("#guild-whisper-close").click();
+  await modal.waitFor({state:"hidden"});
+  if (remember) {
+    await page.reload({waitUntil:"domcontentloaded"});
+    await page.locator("#charselect:not(.hidden)").waitFor({timeout:30000});
+    assert.equal(requests.filter(r=>r==="verify").length,usePassword ? 0 : 2);
+    assert.equal(requests.filter(r=>r==="token").length,usePassword ? 1 : 0);
+  }
+  if (await page.locator(".phone-save").isVisible() && !await page.locator("#save-cloud").isVisible())
+    await page.locator(".phone-save").click();
+  await page.locator("#save-cloud").click();
+  await page.locator("#cloud-save").getByRole("button",{name:"登出",exact:true}).click();
+  await modal.waitFor({state:"detached"});
+  await page.close();
+  db.setOffline(alice,true);
+  saved = undefined;
+  requests.length = 0;
+  console.log("Home Screen login passed without opener, including",usePassword ? "password pairing" : "OTP", "consent, private whispers and sign-out.");
+}
+
+async function run() {
   db.befriend(alice,bob);
   const p_lease = db.rpc("ro_cloud_claim",bob,{p_device:randomUUID()}).lease_id;
   const identity = await createWhisperIdentity();
@@ -51,9 +219,10 @@ try {
   act("create",{value:"跨站公會",emblem:1});
   const member_id = db.rpc("ro_guild_snapshot",bob).guild.member_id;
   act("invite",{member_id,value:alice.handle});
-  browser = await chromium.launch({...(existsSync(chrome) ? {executablePath:chrome} : {}),
+  browser = mobileWebKit ? await webkit.launch() : await chromium.launch({...(existsSync(chrome) ? {executablePath:chrome} : {}),
     args:["--enable-unsafe-swiftshader"]});
-  const context = await browser.newContext({viewport:{width:390,height:740},locale:"zh-TW",reducedMotion:"reduce",serviceWorkers:"block"});
+  const context = await browser.newContext({viewport:{width:390,height:740},locale:"zh-TW",reducedMotion:"reduce",serviceWorkers:"block",
+    isMobile:mobileWebKit,hasTouch:mobileWebKit});
   context.on("page", page => {
     page.on("pageerror", error => { errors.push(error.message); console.error(error); });
     if (process.env.DEBUG_LOGIN) page.on("console", msg => {
@@ -94,9 +263,16 @@ try {
     });
     ws.onClose(() => channels.delete(alice.id));
   });
-  await context.route("**/*", async route => {
+  let released = false;
+  // WebKit also routes blob: URLs for the local packed startup assets.
+  await context.route(/^https?:/, async route => {
     const req = route.request();
     const url = new URL(req.url());
+    if (url.origin === "https://challenges.cloudflare.com" && url.pathname === "/turnstile/v0/api.js") {
+      assert.equal(new URL(req.frame().url()).pathname,"/official-challenge.html");
+      return route.fulfill({contentType:"application/javascript",body:
+        'window.turnstile={render(_,opts){ opts.callback("fixture-"+opts.action+(opts.cData ? "-"+opts.cData : "")); return 1; },remove(){}};'});
+    }
     if (url.origin === officialSite || req.url().startsWith(base) || url.origin === second) {
       const name = decodeURIComponent(url.pathname.slice(url.origin === fork ? new URL(base).pathname.length : 1)) || "index.html";
       const file = new URL(name,root);
@@ -104,7 +280,26 @@ try {
       return route.fulfill({path:fileURLToPath(file)});
     }
     if (url.origin !== officialAPI) return route.abort();
+    if (url.pathname.startsWith("/ro-login/v1/")) {
+      const body = req.postData();
+      const headers = req.headers();
+      assert.equal(headers.origin,officialSite);
+      assert.equal(headers.authorization,undefined);
+      assert.equal(headers.cookie,undefined);
+      for (const secret of [password,alice.email,access,refresh]) assert.ok(!body?.includes(secret));
+      const result = await fetch("http://127.0.0.1:"+pairing.address().port+url.pathname,{
+        method:req.method(),body,headers:{origin:headers.origin,"content-type":"application/json","x-ro-client-ip":"127.0.0.1"},
+      });
+      return route.fulfill({status:result.status,body:await result.text(),headers:{
+        "access-control-allow-origin":officialSite,"access-control-allow-methods":"POST","access-control-allow-headers":"content-type",
+        "content-type":"application/json",
+      }});
+    }
     const name = url.pathname.split("/").at(-1);
+    if (req.method() === "OPTIONS") return route.fulfill({status:204,headers:{
+      "access-control-allow-origin":officialSite,"access-control-allow-headers":req.headers()["access-control-request-headers"],
+      "access-control-allow-methods":"GET,POST,PATCH,PUT,DELETE",
+    }});
     const body = req.postDataJSON();
     if (url.pathname.includes("/events/")) {
       if (name === "whisper") {
@@ -116,11 +311,31 @@ try {
     requests.push(name);
     const reply = json => route.fulfill({json,headers:{"access-control-allow-origin":officialSite}});
     assert.equal(req.headers().origin,officialSite);
+    if (name === "otp") {
+      assert.equal(body.email,alice.email);
+      assert.equal(body.create_user,false);
+      assert.equal(url.searchParams.get("redirect_to"),"https://xaidating.com/auth/callback?client=ro-survivors");
+      assert.equal(body.gotrue_meta_security.captcha_token,"fixture-otp");
+      if (requests.length===1) return route.fulfill({status:429,json:{},headers:{
+        "access-control-allow-origin":officialSite,"access-control-expose-headers":"x-sb-error-code",
+        "x-sb-error-code":"mail_challenge_required",
+      }});
+      assert.equal(body.gotrue_meta_security.extra_captcha_token,"fixture-confirm_otp");
+      return reply({});
+    }
+    if (name === "verify") {
+      assert.equal(body.type,"email");
+      assert.equal(body.email,alice.email);
+      if (body.token!==loginCode) return route.fulfill({status:403,json:{message:"Invalid code"},headers:{"access-control-allow-origin":officialSite}});
+      return reply({access_token:access,refresh_token:refresh,expires_in:3600,user:alice});
+    }
     if (name === "token") {
       if (url.searchParams.get("grant_type") === "refresh_token") {
         assert.equal(body.refresh_token,refresh);
         renewals++;
       } else {
+        assert.equal(req.frame(),req.frame().page().mainFrame());
+        assert.equal(new URL(req.frame().url()).origin,officialSite);
         assert.equal(body.email,alice.email);
         assert.equal(body.password,password);
       }
@@ -128,7 +343,10 @@ try {
     }
     assert.equal(req.headers().authorization,"Bearer " + access);
     if (name === "user") return reply(alice);
-    if (name === "ro_cloud_release") db.setOffline(alice,true);
+    if (name === "ro_cloud_release") {
+      released = true;
+      db.setOffline(alice,true);
+    }
     if (name === "logout" || name === "ro_cloud_release") return reply(true);
     if (name === "ro_player_profiles") {
       assert.equal(url.searchParams.get("owner_id"),"eq." + alice.id);
@@ -139,7 +357,13 @@ try {
       return reply({revision:saved.revision,updated_at:saved.updated_at});
     }
     if (name === "ro_cloud_saves") return reply(saved ? [saved] : []);
+    // An in-flight roster refresh can arrive after logout releases the lease.
+    // Model PostgREST's permission denial instead of crashing the test server.
+    if (released && name === "ro_guild_snapshot") return route.fulfill({
+      status:403,headers:{"access-control-allow-origin":officialSite},json:{code:"42501",message:"lease_required"},
+    });
     const response = db.rpc(name,alice,body);
+    if (name === "ro_cloud_claim") released = false;
     if (name === "ro_cloud_claim" && saved) response.head = {revision:saved.revision,updated_at:saved.updated_at};
     return reply(response);
   });
@@ -155,6 +379,10 @@ try {
       }
     });
   });
+  await verifyHomeScreen(context,true);
+  await verifyHomeScreen(context,false);
+  assert.deepEqual(errors,[]);
+  if (mobileWebKit) return;
   let page = await context.newPage();
   page.setDefaultTimeout(12000);
   await page.goto(base,{waitUntil:"domcontentloaded"});
@@ -166,8 +394,22 @@ try {
   await page.getByRole("button",{name:"前往官方網站註冊"}).waitFor();
   await page.locator("#sp-login-tab").click();
   await page.evaluate(() => { window.originalOpen = window.open; window.open = () => null; });
-  await login.click();
-  await page.locator("#cloud-save-status").getByText(/彈出式視窗/).waitFor();
+  for (const keyboard of [false,true]) {
+    await login.click();
+    await page.locator("#cloud-save-status").getByText(/彈出式視窗/).waitFor();
+    await page.getByRole("button",{name:"使用 Email 驗證碼登入"}).click();
+    const emailFrame = page.frameLocator("#official-whispers iframe");
+    await emailFrame.getByRole("button",{name:"寄送驗證碼"}).waitFor();
+    const cancel = emailFrame.getByRole("button",{name:"取消",exact:true});
+    if (keyboard) {
+      await cancel.focus();
+      await cancel.press("Enter");
+    } else {
+      await cancel.hover();
+      await cancel.click();
+    }
+    await page.locator("#official-whispers").waitFor({state:"detached"});
+  }
   await page.evaluate(() => { window.open = window.originalOpen; });
   async function start() {
     const pending = page.waitForEvent("popup");
@@ -527,7 +769,12 @@ try {
   console.log("Temporary south-gate whispers stay in the official frame across tabs, commands and the player menu.");
   assert.deepEqual(errors,[]);
   console.log("Official login passed across HTTPS origins, including consent, private realtime, shared PostgreSQL friends and guilds, save, revocation and permission limits.");
+}
+try {
+  await new Promise(resolve => pairing.listen(0,"127.0.0.1",resolve));
+  await run();
 } finally {
+  pairing.close();
   gate.close();
   await browser?.close();
   db.close();
