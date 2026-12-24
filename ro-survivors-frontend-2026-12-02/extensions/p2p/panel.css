@@ -14,6 +14,7 @@
 }
 #ro-private-plaza::backdrop { background: #11213c99; }
 #ro-private-plaza [hidden] { display: none !important; }
+#ro-private-plaza #p2p-exchange { display: none !important; }
 #ro-private-plaza header { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; }
 #p2p-close { border: 0; font-size: 24px; color: inherit; background: none; cursor: pointer; width: 36px; }
 #ro-private-plaza section { padding: 14px 18px 18px; }
