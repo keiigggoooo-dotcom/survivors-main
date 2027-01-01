@@ -36,6 +36,16 @@ class Resources(HTMLParser):
             self.urls.append(attrs["href"])
 
 
+def read_utf8(root, path):
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        relative = path.relative_to(root).as_posix()
+        raise DeploymentError(
+            f"Text file is not valid UTF-8: {relative} (byte {error.start}: {error.reason})"
+        ) from error
+
+
 def resource(root, owner, url):
     parsed = urlsplit(url)
     if parsed.scheme or parsed.netloc or not parsed.path:
@@ -55,7 +65,7 @@ def check(root):
         if not (root / name).is_file():
             raise DeploymentError(f"Missing required file: {name}")
     for name in ("app-manifest.json", "status.json", "assets/manifest.json"):
-        json.loads((root / name).read_text())
+        json.loads(read_utf8(root, root / name))
 
     # sw.js keeps placeholders in git; check that they are intact and that the worker they become is valid.
     try:
@@ -79,12 +89,12 @@ def check(root):
 
     for html in root.glob("*.html"):
         parser = Resources()
-        parser.feed(html.read_text())
+        parser.feed(read_utf8(root, html))
         for url in parser.urls:
             require_cached(html, url)
     scripts = sorted(root.rglob("*.js"))
     for script in scripts:
-        source = script.read_text()
+        source = read_utf8(root, script)
         for pattern in (STATIC_IMPORT, DYNAMIC_IMPORT):
             for match in pattern.finditer(source):
                 require_cached(script, match[1])
