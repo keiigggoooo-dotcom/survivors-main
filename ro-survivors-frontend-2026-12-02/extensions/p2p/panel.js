@@ -1,7 +1,6 @@
 import { createRoom, MAX_PLAYERS } from "./room.js";
 import { createClient } from "./client.js";
 import { createTransport } from "./transport.js";
-import { createRealtime, openRoom } from "./realtime.js";
 import { uiText } from "../../standalone-ui-text.js";
 
 export function createPanel(entry) {
@@ -17,11 +16,10 @@ export function createPanel(entry) {
     '<header class="ro-title"><strong id="p2p-title" data-text="P2P 私人廣場"></strong><button type="button" data-label="關閉" id="p2p-close">×</button></header>',
     '<section><p id="p2p-status" role="status"></p>',
     '<div id="p2p-form">',
-    '<p data-text="房主建立房號，朋友輸入相同的四位數房號配對。"></p>',
+    '<p data-text="房主與每位朋友透過私訊交換一次連線碼。"></p>',
     '<small id="p2p-warning" data-text="⚠️ P2P 直連可能讓對方取得你的 IP，請只與信任的朋友連線。"></small>',
-    '<div class="actions"><button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning" data-text="建立房號"></button><button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning" data-text="加入房號"></button></div>',
+    '<div class="actions"><button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning" data-text="產生邀請碼"></button><button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning" data-text="加入朋友房間"></button></div>',
     '</div>',
-    '<div id="p2p-room-code" hidden><label>房號（四位數）<input id="p2p-code-input" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}"></label><strong id="p2p-room-number"></strong><div class="actions"><button class="ro-btn primary" id="p2p-room-go" data-text="配對"></button><button class="ro-btn" id="p2p-room-cancel" data-text="取消"></button></div></div>',
     '<div id="p2p-exchange" hidden>',
     '<label id="p2p-output"><span data-text="將這串代碼傳給朋友"></span><textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy" data-text="複製連線碼"></button></label>',
     '<label id="p2p-input"><span></span><textarea id="p2p-paste" rows="3" maxlength="1504" spellcheck="false" autocomplete="off"></textarea></label>',
@@ -32,9 +30,7 @@ export function createPanel(entry) {
   ].join("");
   document.body.append(dialog);
   const get = key => dialog.querySelector("#p2p-" + key);
-  let room, client, pending, joining, plazaButton, disposed = false, realtime, pairing;
-  const configUrl = new URL("../../cloud-save-config.json", import.meta.url);
-  const randomRoom = () => String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);
+  let room, client, pending, joining, plazaButton, disposed = false;
   const peers = new Set();
   const note = text => { get("note").textContent = text; };
   const notify = text => { note(text); if (!dialog.open) dialog.showModal(); };
@@ -54,7 +50,7 @@ export function createPanel(entry) {
       : plazaButton ? uiText("私人廣場已中斷，請回首頁重新連線。") : uiText("私人廣場最多 {0} 人（含房主）",MAX_PLAYERS);
     get("form").hidden = !!pending || !!joining || (client ? !room || peers.size >= MAX_PLAYERS - 1 : !!plazaButton);
     get("join").hidden = !!room;
-    get("host").textContent = room ? uiText("建立下一個房號") : uiText("建立房號");
+    get("host").textContent = room ? uiText("邀請下一位朋友") : uiText("產生邀請碼");
     get("exchange").hidden = !pending && !joining;
     get("stop").hidden = !client;
     get("stop").textContent = room ? uiText("結束房間") : uiText("離開房間");
@@ -68,17 +64,11 @@ export function createPanel(entry) {
     const old = pending;
     pending = null;
     old?.stop();
-    pairing?.close();
-    pairing = null;
-    pendingCode = undefined;
     clear();
     update();
   }
   function shutdown() {
     cancel();
-    pairing?.close();
-    pairing = null;
-    pendingCode = undefined;
     const previous = client;
     client = null;
     room?.close();
@@ -97,7 +87,7 @@ export function createPanel(entry) {
     get("next").disabled = false;
     get("next").textContent = joining ? uiText("產生回應碼") : uiText("連線");
   }
-  async function generate(guest, relayCode) {
+  async function generate(guest) {
     if (pending) return;
     let transport;
     try {
@@ -140,7 +130,7 @@ export function createPanel(entry) {
       showExchange();
       get("next").disabled = true;
       note(uiText("正在取得連線位址…"));
-      const code = await transport.generate(guest ? (relayCode ?? get("paste").value) : undefined);
+      const code = await transport.generate(guest ? get("paste").value : undefined);
       if (pending !== transport) return;
       get("paste").value = "";
       get("code").value = code;
@@ -154,60 +144,9 @@ export function createPanel(entry) {
       note(error.message);
     }
   }
-  async function ensureRealtime() {
-    realtime ??= await createRealtime(configUrl);
-  }
-  let pendingCode;
-  get("host").onclick = async () => {
-    if (pending) return;
-    try {
-      await ensureRealtime();
-      const code = randomRoom();
-      get("room-number").textContent = code;
-      get("room-code").hidden = false;
-      get("form").hidden = true;
-      pairing = await openRoom(realtime, code, {
-        join: () => pairing?.send("offer", { code: pendingCode }),
-        answer: async ({ code: answer }) => { if (pending) await pending.accept(answer); },
-      });
-      pendingCode = await generate(false);
-      pairing.send("offer", { code: pendingCode });
-      get("room-code").querySelector("label").hidden = true;
-      get("room-go").hidden = true;
-      note(uiText("房號 {0} 已建立，等待朋友加入。", code));
-    } catch (error) { note(error.message); }
-  };
+  get("host").onclick = () => generate(false);
   get("join").onclick = () => {
-    get("room-code").hidden = false;
-    get("form").hidden = true;
-    get("room-code").querySelector("label").hidden = false;
-    get("room-number").textContent = "";
-    get("room-go").hidden = false;
-    get("code-input").focus();
-  };
-  get("room-go").onclick = async () => {
-    const code = get("code-input").value;
-    if (!/^\d{4}$/.test(code)) { note(uiText("請輸入四位數房號。")); return; }
-    try {
-      await ensureRealtime();
-      pairing = await openRoom(realtime, code, {
-        offer: async ({ code: offer }) => {
-          if (!offer) return;
-          const answer = await generate(true, offer);
-          pairing.send("answer", { code: answer });
-        },
-      });
-      pairing.send("join", {});
-      note(uiText("正在配對房號 {0}…", code));
-    } catch (error) { note(error.message); }
-  };
-  get("room-cancel").onclick = () => {
-    pairing?.close();
-    pairing = null;
-    pendingCode = undefined;
-    cancel();
-    get("room-code").hidden = true;
-    get("form").hidden = false;
+    joining = true; note(""); showExchange(); get("paste").focus();
   };
   get("next").onclick = async () => {
     if (joining) return generate(true);

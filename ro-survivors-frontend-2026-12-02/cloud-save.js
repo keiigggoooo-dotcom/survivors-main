@@ -233,7 +233,6 @@ async function loadConfig() {
     const response = await fetch(configUrl, {signal: AbortSignal.timeout(8000)});
     if (!response.ok) return null;
     const settings = await response.json();
-    if (settings.officialAccountEnabled === false) return null;
     const {supabaseUrl, publishableKey, emailSender, emailRedirectTo, emailSubject, allowedOrigins, friendsEnabled} = settings;
     const sharedPassword = settings.sharedPassword ?? Boolean(settings.sharedAccountService);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);

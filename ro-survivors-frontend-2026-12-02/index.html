@@ -17,16 +17,19 @@
     <link rel="icon" type="image/png" sizes="64x64" href="app-icons/favicon-ro-64.png" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="app-icons/app-ro-apple-180.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Cinzel:wght@900&family=Cinzel+Decorative:wght@900&display=swap" />
     <title>RO Survivors⁠​​‌​​‌​​​‌​​‌‌‌‌‌​‌​‌​‌‌‌‌​‌‌‌‌‌⁠ · Free Ragnarok Online–inspired survivors game in your browser</title>
     <!-- vista previa al compartir el enlace (Reddit, Discord, X...): URLs absolutas al dominio final -->
     <meta name="description" content="RO Survivors: a free, unofficial Ragnarok Online–inspired survivors game. Play in your browser, no sign-up: pick a job, survive the hordes and meet other players in Prontera." />
-    <link rel="canonical" href="https://ro-survivors.com/" />
+    <link rel="canonical" href="https://ro.philforge.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RO Survivors" />
-    <meta property="og:url" content="https://ro-survivors.com/" />
+    <meta property="og:url" content="https://ro.philforge.com/" />
     <meta property="og:title" content="RO Survivors" />
     <meta property="og:description" content="A free Ragnarok Online–inspired survivors game in your browser. No sign-up, no ads." />
-    <meta property="og:image" content="https://ro-survivors.com/splash/og.jpg" />
+    <meta property="og:image" content="https://ro.philforge.com/splash/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -147,6 +150,9 @@
     <template data-scene-styles>
       <link rel="stylesheet" href="./standalone-wiki.css">
       <link rel="stylesheet" href="./standalone-inventory-skills.css">
+      <link rel="stylesheet" href="./kafra-warehouse.css">
+      <link rel="stylesheet" href="./standalone-card-album.css">
+      <link rel="stylesheet" href="./standalone-skill-seals.css">
       <link rel="stylesheet" href="./standalone-skill-test.css">
       <link rel="stylesheet" href="./standalone-tower-defense.css">
       <link rel="stylesheet" href="./save-transfer.css">
@@ -164,30 +170,38 @@
       <link rel="stylesheet" href="./standalone-party.css">
     </template>
     <template id="phone-styles"><link rel="stylesheet" href="./standalone-phone.css"></template>
+    <link data-startup-module rel="modulepreload" crossorigin href="./bag-changes.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./cloud-checkpoint.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./cloud-full-transport.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./cloud-play.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./cloud-save-sync.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./cloud-save.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/builtins.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/gear.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/index.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./extensions/new-year/cards.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./extensions/new-year/index.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./extensions/new-year/monsters.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./extensions/new-year/sky.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./extensions/new-year/texts.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./extensions/registry.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./kafra-storage.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./official-account.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./save-code.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-history.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./save-limits.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-slots.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./save-status.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-storage.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./save-transfer.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-abyss-lake.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-advanced-outfits.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-advanced-progression.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-advanced-skill-names.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-advanced-skills.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-ant-hell.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-asset-timeout.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-audio.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-awakening.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-battle-controls.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-battle-effects.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-battle-entry.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-battle-pace.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-biolab-aura.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-biolab-story.js" />
@@ -200,11 +214,11 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-clock-tower.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-collision.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-content.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-dark-lord-raid.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-duel-protocol.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-duel.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-entry-media.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-falcon.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-festivals.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-flow-field.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-friends.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-gear-score.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-geffen-dungeon.js" />
@@ -212,12 +226,16 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-glast-heim.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-guild-war-emblem.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-guilds.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-ice-dungeon.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-idle-ticker.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-instance-buffer.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-inventory-skills.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-item-pages.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-jeweler.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-labyrinth.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-map-assets.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-mirror-image.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-nameless-abbey.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-news.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-orc-village.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-parade.js" />
@@ -225,12 +243,10 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-combat.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-healing.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-invite.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-loot-feed.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-picker-taps.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-protocol.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-party-ui.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-phreeoni.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-presets.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pt-br.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pvp-balance.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pvp-build-access.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pvp-build-ui.js" />
@@ -240,19 +256,23 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pvp-protocol.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pvp.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pyramid-player.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pyramid-status.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-pyramid.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-raid-menu.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-animations.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-damage.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-jewels.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-test.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-stage-state.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-skill-toggle.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-sphinx.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-startup-assets.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-stealth.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-time-stop.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-tower-runtime.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-tower-skills.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-tower.js" />
-    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-pvp-protocol.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-town-quick-party.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-turtle-island.js" />
+    <link data-startup-module rel="modulepreload" crossorigin href="./standalone-ui-text.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-weapon-drops.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-whisper-history.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-whisper-panel.js" />
@@ -260,9 +280,10 @@
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-world-boss.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-xmas-cards.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./standalone-xmas.js" />
-    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-af0de1b5169b8314.bin" />
-    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-07b9b77a3fd672e1.bin" />
-    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-708775fbdc6412e4.bin" />
+    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-2419f84cf7a7b672.bin" />
+    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-3b96f27ddc6bea40.bin" />
+    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-0d86eeda729662fb.bin" />
+    <link data-startup-pack rel="preload" as="fetch" fetchpriority="low" crossorigin href="./assets/packs/startup-98973beb83a6bace.bin" />
   </head>
   <body>
     <!-- Cloudflare no cifra los correos de la página (su script no corre en la ventana del aviso legal del juego) -->
@@ -281,7 +302,11 @@
           <div class="hud-exp"><span>EXP</span><div class="bar exp"><div id="exp-fill"></div></div><span id="exp-text">0.0%</span></div>
         </div>
       </div>
-      <div id="buffs"></div>
+      <div id="buffs">
+        <button id="card-cooldowns-toggle" type="button" aria-controls="card-cooldowns" hidden></button>
+        <div id="card-cooldowns"></div>
+        <div id="active-buffs"></div>
+      </div>
       <div id="battle-controls" hidden></div>
       <div id="timer-box">
         <div id="timer">00:00</div>
@@ -339,7 +364,13 @@
         <button class="ro-btn" id="lobby-guild" type="button" data-open-guild hidden>公會</button>
         <button class="ro-btn" id="lobby-char">Personaje <kbd class="desktop-only">C</kbd></button>
         <button class="ro-btn" id="lobby-switch">Cambiar personaje <kbd class="desktop-only">X</kbd></button>
-        <button class="ro-btn" id="lobby-options" aria-label="Opciones">⚙ <kbd class="desktop-only">Esc</kbd></button>
+        <button class="ro-btn" id="lobby-options" aria-label="Opciones">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 2h4l.7 2.6 2.4 1.3 2.5-.6 2 3.5-2 2v2.5l2 2-2 3.5-2.5-.7-2.4 1.3L14 22h-4l-.7-2.6-2.4-1.3-2.5.7-2-3.5 2-2v-2.5l-2-2 2-3.5 2.5.6 2.4-1.3z"/>
+            <circle cx="12" cy="12" r="3.5"/>
+          </svg>
+          <kbd class="desktop-only">Esc</kbd>
+        </button>
       </div>
       <button id="chat-toggle" class="touch-only hidden" aria-label="Chat">💬<span id="chat-unread" class="hidden"></span></button>
       <div id="party-frame" class="hidden"></div>
@@ -658,7 +689,12 @@
           </div>
           <div id="cp-tab-cards" class="tab hidden">
             <div class="browse-layout">
-              <div class="inv-box"><div class="box-title">Cartas</div><div id="cp-card-filters" class="inv-filters"></div><div id="cp-cards" class="item-grid"></div></div>
+              <div class="inv-box">
+                <div id="cp-card-summary"></div>
+                <div id="cp-card-filters" class="inv-filters"></div>
+                <div id="cp-card-tools" class="cg-filters"></div>
+                <div id="cp-cards" class="item-grid"></div>
+              </div>
               <div id="cp-card-detail" class="inv-box browse-detail"></div>
             </div>
           </div>
@@ -736,6 +772,7 @@
           <span class="spacer"></span>
           <button class="ro-btn stg-go hidden" id="stg-skip">Saltar historia</button>
           <button class="ro-btn stg-go hidden" id="stg-story">Historia</button>
+          <button class="ro-btn stg-go hidden" id="stg-festival">Gacha y colección</button>
           <button class="ro-btn primary stg-go" id="stg-go" aria-keyshortcuts="Space">Partir</button>
         </div>
       </div>
@@ -788,10 +825,15 @@
         <div class="ro-title">Cronista de hazañas</div>
         <div class="ro-body">
           <div class="shop-top">
-            <div class="tabs"><button class="tab-btn active" data-chr="perks">Mejoras</button><button class="tab-btn" data-chr="log">Logros</button></div>
+            <div class="tabs">
+              <button class="tab-btn active" data-chr="perks">Mejoras</button>
+              <button class="tab-btn" data-chr="seals">Sellos</button>
+              <button class="tab-btn" data-chr="log">Logros</button>
+            </div>
             <span id="chr-points" class="kafra"></span>
           </div>
           <div id="chr-perks"></div>
+          <div id="chr-seals" class="hidden"></div>
           <div id="chr-log-tab" class="hidden">
             <div id="chr-filters" class="inv-filters"></div>
             <div id="chr-log" class="chr-list chr-scroll"></div>
@@ -837,6 +879,7 @@
       </div>
     </div>
 
+    <dialog id="kafra-warehouse" aria-labelledby="kw-title"></dialog>
     <div id="presets" class="overlay hidden">
       <div class="ro-window chronicle-window">
         <div class="ro-title">Kafra de presets</div>
@@ -846,6 +889,7 @@
         </div>
         <div class="btn-row pad">
           <span class="spacer"></span>
+          <button class="ro-btn primary" id="ps-warehouse" hidden></button>
           <button class="ro-btn" id="ps-close">Cerrar</button>
         </div>
       </div>
@@ -941,6 +985,16 @@
     <div id="smith" class="overlay hidden">
       <div class="ro-window smith-window">
         <div class="ro-title">Herrero Hollgrehenn</div>
+        <div id="smith-modes" class="tabs" role="group" hidden>
+          <button type="button" class="tab-btn active" data-mode="refine" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 12-9 9-2-2 9-9m-4-3 5-5 7 7 2-1 2 2-6 6-2-2 1-2-6-6-2 2Z"/></svg>
+            <span></span>
+          </button>
+          <button type="button" class="tab-btn" data-mode="reroll" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5m5 6a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg>
+            <span></span>
+          </button>
+        </div>
         <div class="ro-body smith-body">
           <div class="smith-side">
             <div id="smith-filters" class="inv-filters"></div>
@@ -1040,7 +1094,7 @@
       <div class="sp-logo">
         <div class="sp-logo-name"><span>RO</span><b>Survivors</b></div>
         <small>Un survivors inspirado en Ragnarok Online</small>
-        <div class="sp-tags"><span class="sp-tag">BETA</span><span class="sp-tag light">ro-survivors.com</span></div>
+        <div class="sp-tags"><span class="sp-tag">BETA</span><span class="sp-tag light">ro.philforge.com</span></div>
       </div>
       <div class="ro-window sp-card">
         <div class="ro-title">Geffen te espera</div>
@@ -1271,7 +1325,7 @@
       </div>
     </dialog>
 
-    <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div><button type="button" class="ro-btn" id="pvp-opening-config" lang="zh-Hant">PVP 開場配置</button></div>
+    <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div><button type="button" class="ro-btn" id="pvp-opening-config" lang="zh-Hant" hidden>PVP 開場配置</button></div>
 
     <!--/email_off-->
   </body>
