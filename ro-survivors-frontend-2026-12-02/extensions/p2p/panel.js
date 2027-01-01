@@ -87,72 +87,72 @@ export function createPanel(entry) {
     get("join").disabled = false;
     update();
   }
-  function showExchange() {
-    update();
-    get("output").hidden = true;
-    get("input").hidden = false;
-    get("input").querySelector("span").textContent = joining ? uiText("貼上房主的邀請碼") : uiText("貼上朋友的回應碼");
-    get("next").hidden = false;
-    get("next").disabled = false;
-    get("next").textContent = joining ? uiText("產生回應碼") : uiText("連線");
-  }
-  async function generate(guest) {
-    if (pending) return;
+  async function createHostTransport(peer) {
+    if (pending || peers.size) return;
     let transport;
     try {
-      if (!globalThis.RTCPeerConnection || !crypto.subtle) throw Error(uiText("請使用支援 WebRTC 的瀏覽器，並透過 HTTPS 或本機開啟。"));
       transport = createTransport({
         open(send) {
           if (pending !== transport) return;
           pending = null;
           peers.add(transport);
-          let endpoint;
-          if (guest) {
-            client = createClient(send, notify);
-            endpoint = { receive: client.receive, drop: () => {} };
-          } else {
-            if (!room) {
-              room = createRoom();
-              const host = room.add(m => queueMicrotask(() => local.receive(m)));
-              const local = client = createClient(m => { queueMicrotask(() => host.receive(m)); return true; }, notify);
-            }
-            endpoint = room.add(send);
+          if (!room) {
+            room = createRoom();
+            const host = room.add(m => queueMicrotask(() => local.receive(m)));
+            const local = client = createClient(m => { queueMicrotask(() => host.receive(m)); return true; }, notify);
           }
-          clear();
+          const endpoint = room.add(send);
           update();
-          note(uiText("已連線。可以關閉視窗，連線會保留。"));
+          note(uiText("已連線。房號配對完成。"));
           return endpoint;
         },
         close(reason) {
-          if (pending === transport) {
-            pending = null;
-            clear();
-          } else if (peers.delete(transport) && guest && client) {
-            shutdown();
-            if (!disposed && plazaButton) notify(reason);
-          }
+          if (pending === transport) pending = null;
+          if (peers.delete(transport) && client) shutdown();
           note(reason);
           update();
         },
       });
       pending = transport;
-      showExchange();
-      get("next").disabled = true;
-      note(uiText("正在取得連線位址…"));
-      const code = await transport.generate(guest ? get("paste").value : undefined);
-      if (pending !== transport) return;
-      get("paste").value = "";
-      get("code").value = code;
-      get("output").hidden = false;
-      get("input").hidden = get("next").hidden = guest;
-      get("next").disabled = false;
-      note(guest ? uiText("請將回應碼傳回房主，並保持視窗開啟。") : uiText("請將邀請碼傳給一位朋友，在兩分鐘內完成連線。"));
+      const code = await transport.generate();
+      await signaler?.send({ type: "offer", peer, code });
+      note(uiText("房間已建立，等待朋友輸入房號 ") + hostCode + "。");
+      update();
     } catch (error) {
-      if (transport && pending !== transport) return;
       cancel();
       note(error.message);
     }
   }
+  async function createGuestTransport(code) {
+    let transport;
+    try {
+      transport = createTransport({
+        open(send) {
+          if (pending !== transport) return;
+          pending = null;
+          peers.add(transport);
+          client = createClient(send, notify);
+          update();
+          note(uiText("已連線。房號配對完成。"));
+          return { receive: client.receive, drop: () => {} };
+        },
+        close(reason) {
+          if (pending === transport) pending = null;
+          if (peers.delete(transport) && client) shutdown();
+          note(reason);
+          update();
+        },
+      });
+      pending = transport;
+      const answer = await transport.generate(code);
+      await signaler?.send({ type: "answer", peer: peerId, code: answer });
+      note(uiText("已送出配對回應，等待房主連線。"));
+    } catch (error) {
+      cancel();
+      note(error.message);
+    }
+  }
+  function showExchange() {}
   get("host").onclick = async () => {
     shutdown();
     hostCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
