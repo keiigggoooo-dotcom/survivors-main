@@ -1,4 +1,5 @@
 {
   "enabled": true,
-  "serverUrl": "https://party.philforge.com/v2/"
+  "supabaseUrl": "https://thxmwkeoluyefwpzkkpy.supabase.co",
+  "publishableKey": "sb_publishable_r0Mlk_Li2SgYrZ5cZmlW_g_ZeYBkIZA"
 }
