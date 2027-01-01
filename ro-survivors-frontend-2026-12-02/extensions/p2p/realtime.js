@@ -18,6 +18,7 @@ export async function createRealtimeSignaler(code, onSignal) {
   const channel = client.channel("ro4-" + code, {
     config: { broadcast: { self: false, ack: false } },
   });
+  // Localized: No global broadcast, restricted to the room-specific channel.
   channel.on("broadcast", { event: "signal" }, ({ payload }) => {
     if (payload && typeof payload === "object") onSignal(payload);
   });

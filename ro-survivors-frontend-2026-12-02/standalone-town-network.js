@@ -111,8 +111,10 @@ export async function createTownNetwork({ config, id, metadata, area, jobs, equi
   function syncPeers() {
     if (disposed || !online) return;
     const active = new Set();
-    for (const [peerId, entries] of Object.entries(channels.room.presenceState())) {
-      if (peerId === id || active.size >= 500 || !Array.isArray(entries)) continue;
+      // only peer IDs present in the current private room are processed.
+      const roomPeerIds = new Set([id, ...peers.keys()]);
+      for (const [peerId, entries] of Object.entries(channels.room.presenceState())) {
+        if (!roomPeerIds.has(peerId) || peerId === id || active.size >= 500 || !Array.isArray(entries)) continue;
       const peer = entries.slice(-3).map(value => parsePeer(value, peerId, area, jobs, equipment)).find(Boolean);
       if (!peer) continue;
       active.add(peerId);

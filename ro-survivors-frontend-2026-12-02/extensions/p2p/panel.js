@@ -2,6 +2,7 @@ import { createRoom, MAX_PLAYERS } from "./room.js";
 import { createClient } from "./client.js";
 import { createTransport } from "./transport.js";
 import { uiText } from "../../standalone-ui-text.js";
+import { createRealtimeSignaler } from "./realtime.js";
 
 export function createPanel(entry) {
   const css = document.createElement("link");
