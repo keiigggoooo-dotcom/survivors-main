@@ -52,10 +52,12 @@ export function createPanel(entry) {
     if (plazaButton) plazaButton.textContent = client ? (room ? uiText("管理房間") : uiText("離開房間")) : uiText("房間已關閉");
     
     get("form").hidden = !!client;
-    get("info").hidden = !client;
-    get("reset").hidden = !client;
+    const info = get("info");
+    const reset = get("reset");
+    if (info) info.hidden = !client;
+    if (reset) reset.hidden = !client;
     
-    if (client) {
+    if (client && get("info-text")) {
       get("info-text").textContent = hostCode ? uiText("房主已開房：{0}（等待朋友加入）", hostCode) : uiText("已加入房間");
     }
   }
@@ -152,7 +154,9 @@ export function createPanel(entry) {
       note(error.message);
     }
   }
-  function showExchange() {}
+  function showExchange() {
+    update();
+  }
   get("host").onclick = async () => {
     shutdown();
     hostCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
