@@ -124,7 +124,7 @@ async function cacheFirst(req, cacheName, version) {
 // Older workers could cache a truncated 200 response. Check existing entries
 // as well as new downloads, without making WASM a prerequisite for startup.
 async function collisionModule(req) {
-  if (!COLLISION_HASH) return Response.error();
+  if (!COLLISION_HASH) return fetch(req).catch(() => Response.error());
   const cache = await openCache(SHELL);
   const hit = await cached(cache, req, { ignoreVary: true });
   const valid = hit?.status === 200 && await matchesHash(hit, COLLISION_HASH).catch(() => false);
@@ -135,7 +135,7 @@ async function collisionModule(req) {
   // A forced refresh may fail offline. Only the current verified build is safe to reuse.
   const response = await fetch(url.href, { cache: 'no-store' }).catch(() => null);
   if (response?.status !== 200 || !await matchesHash(response, COLLISION_HASH).catch(() => false)) {
-    return valid ? hit : Response.error();
+    return valid ? hit : fetch(req).catch(() => Response.error());
   }
   await cache?.put(req, response.clone()).catch(() => {});
   return response;
