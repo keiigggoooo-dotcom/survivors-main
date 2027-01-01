@@ -1,9 +1,8 @@
 {
-  "supabaseUrl": "https://supabase.xaidating.com",
-  "publishableKey": "sb_publishable_GipzhP-6N6as-mxHtWwe29_kuYPg_rf",
+  "supabaseUrl": "",
+  "publishableKey": "",
   "emailSender": "RO Survivors",
   "allowedOrigins": [
-    "https://ro.philforge.com",
     "https://unknown-ai-game.github.io",
     "https://irons163.github.io"
   ],
@@ -19,6 +18,5 @@
   "guildsEnabled": true,
   "saveProtection": true,
   "confirmedImports": true,
-  "liveHandoff": true,
-  "accountDeletion": true
+  "liveHandoff": true
 }

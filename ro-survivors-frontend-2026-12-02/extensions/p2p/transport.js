@@ -42,7 +42,7 @@ export function wire(channel, receive, stop) {
 }
 
 export function createTransport({ open, close }, Peer = RTCPeerConnection) {
-  const pc = new Peer({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+  const pc = new Peer({ iceServers: [] });
   let dc, peer, tag, stopped = false, wait, failure;
   const expires = setTimeout(() => stop(uiText("連線碼逾時，請重新產生。")), 120000);
   function stop(reason = uiText("連線已結束。")) {

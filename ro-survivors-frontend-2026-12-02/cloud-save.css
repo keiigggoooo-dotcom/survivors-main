@@ -110,11 +110,6 @@
   margin: 0;
 }
 
-#cloud-save .cloud-delete {
-  color: #fff;
-  background: linear-gradient(#b3453d, #942b25);
-}
-
 .cloud-transfer-save h3 {
   margin: 0 0 4px;
   color: var(--ro-blue-3);
@@ -575,31 +570,6 @@ body:not(.ro-game-friends-enabled) #town-friends {
 
 .cloud-history-list time {
   font-variant-numeric: tabular-nums;
-}
-
-/* Still modal while a returning player's device is confirmed, but unseen at
-   first and then only a line of text. */
-#cloud-device.quiet:not(.hint), #cloud-device.quiet::backdrop {
-  visibility: hidden;
-}
-
-#cloud-device.quiet {
-  inset: 0;
-  width: fit-content;
-  margin: calc(12px + env(safe-area-inset-top)) auto auto;
-}
-
-#cloud-device.quiet > .ro-body {
-  padding: 8px 18px;
-}
-
-#cloud-device.quiet p {
-  min-height: 0;
-  margin: 0;
-}
-
-#cloud-device.quiet > :is(.ro-title, .btn-row) {
-  display: none;
 }
 
 #cloud-device .btn-row {

@@ -1,4 +1,5 @@
 /* South-gate mode inherits the existing game's RO windows and buttons. */
+#sp-town { display: none !important; }
 .sp-start-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .sp-start-actions .sp-submit { min-width: 0; margin: 0; white-space: normal; line-height: 1.35; }
 #lobby-options {
