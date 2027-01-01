@@ -30,10 +30,3 @@
 #ro-private-plaza #p2p-note:not(:empty) { margin: 12px 0; color: #355984; font-weight: 600; }
 #ro-private-plaza #p2p-note:empty { display: none; }
 #lobby-place #p2p-room { pointer-events: auto; margin: 4px 0 0; }
-#ro-private-plaza #p2p-exchange,
-#ro-private-plaza #p2p-paste,
-#ro-private-plaza #p2p-code { display: none !important; }
-#ro-private-plaza .p2p-room-code { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
-#ro-private-plaza .p2p-room-code #p2p-host { grid-column: 1 / -1; }
-#ro-private-plaza .p2p-room-code label { margin: 0; }
-#ro-private-plaza .p2p-room-code input { width: 100%; min-height: 42px; box-sizing: border-box; text-align: center; letter-spacing: 4px; font-size: 18px; }

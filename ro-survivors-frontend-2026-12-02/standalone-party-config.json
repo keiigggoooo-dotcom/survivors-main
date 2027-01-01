@@ -1,9 +1,4 @@
 {
-  "enabled": false,
-  "serverUrl": "",
-  "p2p": {
-    "enabled": true,
-    "supabaseUrl": "https://supabase.xaidating.com",
-    "publishableKey": "sb_publishable_GipzhP-6N6as-mxHtWwe29_kuYPg_rf"
-  }
+  "enabled": true,
+  "serverUrl": "https://party.philforge.com/v2/"
 }

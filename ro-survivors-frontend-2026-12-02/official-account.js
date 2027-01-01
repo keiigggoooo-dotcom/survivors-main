@@ -1,8 +1,8 @@
 // These endpoints are owned by the official game. A fork's config cannot
 // choose the origin of the password form or where the official client sends it.
-export const officialSite = "";
-export const officialAPI = "";
-const directSites = new Set();
+export const officialSite = "https://ro.philforge.com";
+export const officialAPI = "https://supabase.xaidating.com";
+const directSites = new Set([officialSite, "https://unknown-ai-game.github.io", "https://irons163.github.io"]);
 
 export function accountMode(url, origin, allowedOrigins, local) {
   if (url.origin === officialAPI && !local && !directSites.has(origin)) {

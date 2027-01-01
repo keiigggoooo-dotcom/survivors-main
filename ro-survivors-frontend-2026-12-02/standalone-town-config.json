@@ -1,10 +1,10 @@
 {
-  "supabaseUrl": "",
-  "publishableKey": "",
+  "supabaseUrl": "https://supabase.xaidating.com",
+  "publishableKey": "sb_publishable_GipzhP-6N6as-mxHtWwe29_kuYPg_rf",
   "room": "ro-survivors-south-gate-v1",
-  "roomsUrl": "",
+  "roomsUrl": "wss://supabase.xaidating.com/town-rooms/v1",
   "chatRelay": {
-    "enabled": false,
+    "enabled": true,
     "publicKey": {
       "kty": "EC",
       "crv": "P-256",

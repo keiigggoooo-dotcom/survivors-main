@@ -16,7 +16,7 @@ const INDEX = new URL('index.html', SCOPE).href;
 
 const TOTAL = PRECACHE.reduce((n, [, size]) => n + size, 0) || 1;
 
-// lo que lleva bajado, a las páginas abiertas (como mucho cada 100 ms): la portada enseña «Actualizando??X%» (pwa.ts)
+// lo que lleva bajado, a las páginas abiertas (como mucho cada 100 ms): la portada enseña «Actualizando… X%» (pwa.ts)
 let loaded = 0;
 let lastReport = 0;
 async function report(force) {
@@ -124,7 +124,7 @@ async function cacheFirst(req, cacheName, version) {
 // Older workers could cache a truncated 200 response. Check existing entries
 // as well as new downloads, without making WASM a prerequisite for startup.
 async function collisionModule(req) {
-  if (!COLLISION_HASH) return fetch(req).catch(() => Response.error());
+  if (!COLLISION_HASH) return Response.error();
   const cache = await openCache(SHELL);
   const hit = await cached(cache, req, { ignoreVary: true });
   const valid = hit?.status === 200 && await matchesHash(hit, COLLISION_HASH).catch(() => false);
@@ -135,7 +135,7 @@ async function collisionModule(req) {
   // A forced refresh may fail offline. Only the current verified build is safe to reuse.
   const response = await fetch(url.href, { cache: 'no-store' }).catch(() => null);
   if (response?.status !== 200 || !await matchesHash(response, COLLISION_HASH).catch(() => false)) {
-    return valid ? hit : fetch(req).catch(() => Response.error());
+    return valid ? hit : Response.error();
   }
   await cache?.put(req, response.clone()).catch(() => {});
   return response;
@@ -222,5 +222,5 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(cacheFirst(req, ASSETS));
     return;
   }
-  e.respondWith(caches.match(req, { cacheName: SHELL, ignoreSearch: true, ignoreVary: true }).catch(() => undefined).then((r) => r || fetch(req).catch(() => caches.match(req) || Response.error())));
+  e.respondWith(caches.match(req, { cacheName: SHELL, ignoreSearch: true, ignoreVary: true }).catch(() => undefined).then((r) => r || fetch(req)));
 });

@@ -246,3 +246,15 @@
   background: linear-gradient(45deg, transparent 45%, #839dcf 46% 54%, transparent 55%) center / 16px 16px no-repeat,
               linear-gradient(-45deg, transparent 45%, #839dcf 46% 54%, transparent 55%) center / 16px 16px no-repeat;
 }
+
+/* Endless decorative animations force a full-screen repaint 60 times a second
+   while the title or roster is open. Keep the scene still; only the parade moves. */
+#splash .sp-bg,
+#splash .sp-logo-name,
+body.sp-backdrop #charselect .brand-name,
+.sp-news-btn.fresh:after {
+  animation: none !important;
+}
+#splash .sp-motes {
+  display: none !important;
+}
