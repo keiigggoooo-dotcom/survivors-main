@@ -24,14 +24,13 @@ export function createPanel(entry) {
     '<label for="p2p-code-input" data-text="房號"></label><input id="p2p-code-input" class="ro-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="1234">',
     '<button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning" data-text="加入房間"></button>',
     '</div>',
+    '<div id="p2p-info" hidden class="p2p-info">',
+    '<p id="p2p-info-text"></p>',
+    '<button class="ro-btn small" id="p2p-copy-room" data-text="複製房號"></button>',
     '</div>',
-    '<div id="p2p-legacy" hidden>',
-    '<div id="p2p-exchange" hidden>',
-    '<label id="p2p-output"><span data-text="將這串代碼傳給朋友"></span><textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy" data-text="複製連線碼"></button></label>',
-    '<label id="p2p-input"><span></span><textarea id="p2p-paste" rows="3" maxlength="1504" spellcheck="false" autocomplete="off"></textarea></label>',
-    '<div class="actions"><button class="ro-btn primary" id="p2p-next"></button><button class="ro-btn" id="p2p-cancel" data-text="取消"></button></div></div></div>',
+    '</div>',
     '<p id="p2p-note" aria-live="polite"></p>',
-    '<div class="actions"><button class="ro-btn" id="p2p-stop" hidden></button><button class="ro-btn primary" id="p2p-done" hidden data-text="完成"></button></div>',
+    '<div class="actions"><button class="ro-btn" id="p2p-reset" data-text="離開／重設房間" hidden></button></div>',
     '</section>',
   ].join("");
   document.body.append(dialog);
@@ -51,16 +50,14 @@ export function createPanel(entry) {
     const title = room ? uiText("房主 · 已連線 {0} 位朋友",peers.size) : client ? uiText("已加入私人廣場") : uiText("P2P 私人廣場");
     entry.textContent = title;
     if (plazaButton) plazaButton.textContent = client ? (room ? uiText("管理房間") : uiText("離開房間")) : uiText("房間已關閉");
-    const hint = plazaButton ? uiText("點選朋友即可邀請組隊。") : uiText("按「完成」，再從首頁開始遊戲，進入噴泉廣場。");
-    get("status").textContent = client ? title + " · " + hint + " " + uiText("房主要保持分頁開啟。")
-      : plazaButton ? uiText("私人廣場已中斷，請回首頁重新連線。") : uiText("私人廣場最多 {0} 人（含房主）",MAX_PLAYERS);
-    get("form").hidden = !!pending || !!joining || (client ? !room || peers.size >= MAX_PLAYERS - 1 : !!plazaButton);
-    get("join").hidden = !!room;
-    get("host").textContent = room ? uiText("邀請下一位朋友") : uiText("產生邀請碼");
-    get("exchange").hidden = !pending && !joining;
-    get("stop").hidden = !client;
-    get("stop").textContent = room ? uiText("結束房間") : uiText("離開房間");
-    get("done").hidden = !client || !!pending || joining;
+    
+    get("form").hidden = !!client;
+    get("info").hidden = !client;
+    get("reset").hidden = !client;
+    
+    if (client) {
+      get("info-text").textContent = hostCode ? uiText("房主已開房：{0}（等待朋友加入）", hostCode) : uiText("已加入房間");
+    }
   }
   function clear() {
     get("paste").value = get("code").value = "";
@@ -199,13 +196,12 @@ export function createPanel(entry) {
     try { await current.accept(get("paste").value); }
     catch (error) { if (current === pending) { note(error.message); get("next").disabled = false; } }
   };
-  get("copy").onclick = async () => {
-    try { await navigator.clipboard.writeText(get("code").value); note(uiText("已複製。請私下傳送，等待連線時保持視窗開啟。")); }
-    catch { get("code").select(); note(uiText("請手動複製已選取的代碼。")); }
+  get("copy-room").onclick = () => {
+    navigator.clipboard.writeText(hostCode);
+    note(uiText("房號已複製"));
   };
-  get("cancel").onclick = () => { cancel(); note(""); };
-  get("close").onclick = get("done").onclick = () => dialog.close();
-  get("stop").onclick = () => { shutdown(); dialog.close(); };
+  get("reset").onclick = shutdown;
+  get("close").onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) cancel(); };
   dialog.onkeydown = dialog.onkeyup = e => e.stopPropagation();
   const open = () => {
