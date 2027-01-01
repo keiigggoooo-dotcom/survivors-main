@@ -80,6 +80,14 @@ test("invalid required JSON fails lightweight validation",()=>fixture(({root,che
   writeFileSync(join(root,"status.json"),"{invalid}");assert.equal(check().status,1);
 }));
 
+test("invalid UTF-8 text names the offending deployable file",()=>fixture(({root,check})=>{
+  mkdirSync(join(root,"build"));
+  writeFileSync(join(root,"build","broken.js"),Buffer.from([0x3d,0x99,0x65]));
+  const result=check();
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/Text file is not valid UTF-8: build\/broken\.js/);
+}));
+
 test("a broken index or corrupt pack cannot become a new offline release",()=>fixture(({root,check})=>{
   const index = join(root, "assets/startup-packs.json");
   writeFileSync(join(root, "standalone-startup-assets.js"), "export {};");
