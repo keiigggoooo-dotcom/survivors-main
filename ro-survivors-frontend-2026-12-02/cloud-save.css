@@ -1,3 +1,7 @@
+#lobby-town, #btn-town, #sp-town {
+  display: none !important;
+}
+
 #sp-cloud, .sp-start-actions .cloud-sync-status {
   grid-column: 1 / -1;
 }
