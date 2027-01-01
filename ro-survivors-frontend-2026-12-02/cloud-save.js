@@ -2255,3 +2255,4 @@ export async function installCloudSave({translate, canManage, canRestore, readLo
     });
   }
 }
+export function deferGearMigration() {}
