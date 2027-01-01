@@ -16,21 +16,26 @@ export function createPanel(entry) {
     '<header class="ro-title"><strong id="p2p-title" data-text="P2P 私人廣場"></strong><button type="button" data-label="關閉" id="p2p-close">×</button></header>',
     '<section><p id="p2p-status" role="status"></p>',
     '<div id="p2p-form">',
-    '<p data-text="房主與每位朋友透過私訊交換一次連線碼。"></p>',
+    '<p data-text="房主建立 4 位數房號，朋友輸入相同房號配對。"></p>',
     '<small id="p2p-warning" data-text="⚠️ P2P 直連可能讓對方取得你的 IP，請只與信任的朋友連線。"></small>',
-    '<div class="actions"><button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning" data-text="產生邀請碼"></button><button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning" data-text="加入朋友房間"></button></div>',
+    '<div class="p2p-room-code">',
+    '<button id="p2p-host" class="ro-btn primary" aria-describedby="p2p-warning" data-text="建立 4 位數房間"></button>',
+    '<label for="p2p-code-input" data-text="房號"></label><input id="p2p-code-input" class="ro-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="1234">',
+    '<button id="p2p-join" class="ro-btn" aria-describedby="p2p-warning" data-text="加入房間"></button>',
     '</div>',
+    '</div>',
+    '<div id="p2p-legacy" hidden>',
     '<div id="p2p-exchange" hidden>',
     '<label id="p2p-output"><span data-text="將這串代碼傳給朋友"></span><textarea id="p2p-code" readonly rows="3"></textarea><button class="ro-btn small" id="p2p-copy" data-text="複製連線碼"></button></label>',
     '<label id="p2p-input"><span></span><textarea id="p2p-paste" rows="3" maxlength="1504" spellcheck="false" autocomplete="off"></textarea></label>',
-    '<div class="actions"><button class="ro-btn primary" id="p2p-next"></button><button class="ro-btn" id="p2p-cancel" data-text="取消"></button></div></div>',
+    '<div class="actions"><button class="ro-btn primary" id="p2p-next"></button><button class="ro-btn" id="p2p-cancel" data-text="取消"></button></div></div></div>',
     '<p id="p2p-note" aria-live="polite"></p>',
     '<div class="actions"><button class="ro-btn" id="p2p-stop" hidden></button><button class="ro-btn primary" id="p2p-done" hidden data-text="完成"></button></div>',
     '</section>',
   ].join("");
   document.body.append(dialog);
   const get = key => dialog.querySelector("#p2p-" + key);
-  let room, client, pending, joining, plazaButton, disposed = false;
+  let room, client, pending, joining, plazaButton, disposed = false, signaler, hostCode, peerId;
   const peers = new Set();
   const note = text => { get("note").textContent = text; };
   const notify = text => { note(text); if (!dialog.open) dialog.showModal(); };
@@ -69,6 +74,9 @@ export function createPanel(entry) {
   }
   function shutdown() {
     cancel();
+    const oldSignaler = signaler;
+    signaler = null;
+    if (oldSignaler) queueMicrotask(() => oldSignaler.close().catch(() => {}));
     const previous = client;
     client = null;
     room?.close();
@@ -76,6 +84,9 @@ export function createPanel(entry) {
     for (const peer of peers) peer.stop();
     peers.clear();
     previous?.close();
+    get("code-input").disabled = false;
+    get("host").disabled = false;
+    get("join").disabled = false;
     update();
   }
   function showExchange() {
@@ -144,9 +155,40 @@ export function createPanel(entry) {
       note(error.message);
     }
   }
-  get("host").onclick = () => generate(false);
-  get("join").onclick = () => {
-    joining = true; note(""); showExchange(); get("paste").focus();
+  get("host").onclick = async () => {
+    shutdown();
+    hostCode = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, "0");
+    try {
+      signaler = await createRealtimeSignaler(hostCode, payload => {
+        if (payload.type === "join" && typeof payload.peer === "string") void createHostTransport(payload.peer);
+        if (payload.type === "answer" && typeof payload.code === "string") void pending?.accept(payload.code).catch(error => note(error.message));
+      });
+      get("code-input").value = hostCode;
+      get("code-input").disabled = true;
+      get("host").disabled = true;
+      get("join").disabled = true;
+      note(uiText("房號 ") + hostCode + uiText("，請把房號私下傳給朋友。"));
+    } catch (error) {
+      note(error.message);
+    }
+  };
+  get("join").onclick = async () => {
+    const code = get("code-input").value.trim();
+    if (!/^\d{4}$/.test(code)) { note(uiText("請輸入 4 位數房號。")); get("code-input").focus(); return; }
+    shutdown();
+    peerId = crypto.randomUUID();
+    try {
+      signaler = await createRealtimeSignaler(code, payload => {
+        if (payload.type === "offer" && payload.peer === peerId && typeof payload.code === "string") void createGuestTransport(payload.code);
+      });
+      get("code-input").disabled = true;
+      get("host").disabled = true;
+      get("join").disabled = true;
+      await signaler.send({ type: "join", peer: peerId });
+      note(uiText("已送出配對請求，等待房主回應。"));
+    } catch (error) {
+      note(error.message);
+    }
   };
   get("next").onclick = async () => {
     if (joining) return generate(true);
