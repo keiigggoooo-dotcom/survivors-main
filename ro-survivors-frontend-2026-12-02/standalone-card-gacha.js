@@ -21,7 +21,7 @@ export function looseCards(cards, definitions) {
 
 // Called once on confirmation. Only loose cards are stored in stash.cards.
 // Prepare both sides of the exchange before making a single save.
-export function drawCard(selection, { definitions, pool, readStash, saveStash, random = Math.random }) {
+export function drawCard(selection, { definitions, pool, readStash, saveStash, isMvp, random = Math.random }) {
   const stash = readStash();
   if (!stash?.cards || !pool.length || !(selection instanceof Map)) return null;
   const cards = { ...stash.cards };
@@ -36,7 +36,10 @@ export function drawCard(selection, { definitions, pool, readStash, saveStash, r
   const kafra = balance(stash);
   if (total !== CARDS_PER_DRAW || kafra < KAFRA_PER_DRAW) return null;
 
-  const reward = pool[Math.floor(random() * pool.length)];
+  const MVP_RATE = 0.95;
+  const mvpPool = typeof isMvp === "function" ? pool.filter(id => isMvp(id)) : [];
+  const drawPool = mvpPool.length && random() < MVP_RATE ? mvpPool : pool;
+  const reward = drawPool[Math.floor(random() * drawPool.length)];
   if (!eligible(reward, definitions)) return null;
   const count = (cards[reward] ?? 0) + 1;
   if (!positive(count)) return null;
