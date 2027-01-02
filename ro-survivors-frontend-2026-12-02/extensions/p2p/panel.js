@@ -62,7 +62,8 @@ export function createPanel(entry) {
     }
   }
   function clear() {
-    get("paste").value = get("code").value = "";
+    const pasteEl = get("paste"); if (pasteEl) pasteEl.value = "";
+    const codeEl = get("code"); if (codeEl) codeEl.value = "";
     joining = false;
   }
   function cancel() {
@@ -192,7 +193,8 @@ export function createPanel(entry) {
       note(error.message);
     }
   };
-  get("next").onclick = async () => {
+  const nextBtn = get("next");
+  if (nextBtn) nextBtn.onclick = async () => {
     if (joining) return generate(true);
     const current = pending;
     get("next").disabled = true;
