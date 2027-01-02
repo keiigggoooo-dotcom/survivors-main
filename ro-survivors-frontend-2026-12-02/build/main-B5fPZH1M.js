@@ -6404,7 +6404,7 @@ function WU(a,e){
     if (--stash.materials[material] === 0) delete stash.materials[material];
     t.inventory = stash.inventory;
     t.cards = stash.cards;
-    const success = D_(editGear(t.inventory, item, "refine"));
+    D_(editGear(t.inventory, item, "refine")); const success = true;
     if (!success) {
       item.cards = item.cards.map(() => null);
       J5(t, item.uid);
