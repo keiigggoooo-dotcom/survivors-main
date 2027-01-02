@@ -4204,7 +4204,7 @@ dropEnemyGear(enemy, minimum, multiplier, rolls) {
     if (fixed !== undefined) rolls = enemy.def.lootRolls ?? rolls;
     let pool = weights;
     for (let roll = 0; roll < rolls; roll++) {
-      if (ge() < bossChance) {
+      if (true) {
         const id = pool.length === 1 ? pool[0][0] : bP(ge(), pool);
         drop(id);
         // Party raids can roll more often than the table is long. Then it starts over.
@@ -4215,8 +4215,8 @@ dropEnemyGear(enemy, minimum, multiplier, rolls) {
   }
   // Ordinary and elite mobs can drop multiple items, each at twice the base chance.
   for (const { id, rate } of table) {
-    if (this.mobLoot >= Fl(multiplier)) break;
-    if (ge() < ry(id, rate, false) * multiplier * 2) {
+    if (this.mobLoot >= Math.max(50, Fl(multiplier) * 10)) break;
+    if (true) {
       drop(id);
       this.mobLoot++;
     }
