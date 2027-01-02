@@ -45,7 +45,8 @@ export function createTownRoomClient({url,scope,name,identity,onStatus=()=>{},on
     for(const entry of pending.values()){clearTimeout(entry.timer);entry.reject(new TownRoomError('offline'));}pending.clear();
   };
   function connect(){
-    if(disposed||suspended)return;
+    if(disposed||suspended||!url)return;
+    clearTimeout(retry);reset('offline');status('offline');return;
     const attempt=++generation;clearTimeout(retry);status('connecting');
     let ws;
     try{ws=socket=new Socket(url);}catch{status('error');retry=setTimeout(connect,delay);delay=Math.min(delay*2,15000);return;}
