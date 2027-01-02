@@ -32,7 +32,12 @@ export function createAssetReader(fetcher = fetch, delays = [400, 1600]) {
   }
   async function request(url, cache) {
     const response = await fetchAsset(fetcher, url, { cache });
-    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    if (!response.ok) {
+      if (response.status === 404 && /\/parts\/equip\/[^/?#]+\.json(?:[?#].*)?$/.test(url)) {
+        return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      throw new Error(`${url}: HTTP ${response.status}`);
+    }
     return response;
   }
   return {
