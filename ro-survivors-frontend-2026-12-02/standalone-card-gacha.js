@@ -1,7 +1,7 @@
 import { arenaPrizes, isPermanentCard as eligible, cardSortControls, bindCardSort, compareCards, cardGachaName } from "./standalone-card-catalog.js";
 
-const CARDS_PER_DRAW = 40;
-const KAFRA_PER_DRAW = 500_000;
+const CARDS_PER_DRAW = 5;
+const KAFRA_PER_DRAW = 500000;
 const formatPoints = value => value.toLocaleString("en-US");
 
 const positive = n => Number.isSafeInteger(n) && n > 0;
