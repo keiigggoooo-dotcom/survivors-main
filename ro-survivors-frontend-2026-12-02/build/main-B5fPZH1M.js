@@ -4227,7 +4227,7 @@ rollGearQuality(minimum){
   // discovery; easy keeps Epic x0.7 and Legendary x0.33), except that mobs drop no Common on normal and half the Common on easy.
   const easy=this.difficulty.easy===1,enemy=Math.max(0,Math.min(2,minimum)),floor=!easy&&enemy===0?1:enemy;
   const raw=Math.max(0,this.stats.discovery),discovery=raw/(1+raw);
-  const w=[55,25,13,6.6,1.5,0].map((weight,tier)=>tier>=floor?weight*Math.pow(1+discovery,tier):0);
+  const w=[20,25,25,22,12,6].map((weight,tier)=>tier>=floor?weight*Math.pow(1+discovery,Math.min(tier,3)):0);
   if(easy&&enemy===0)w[0]*=.5;
   if(easy){const keep=[1,1,1,.7,.33,.33];let lost=0,kept=0;for(let tier=0;tier<6;tier++)keep[tier]<1?lost+=w[tier]*(1-keep[tier]):kept+=w[tier];if(lost&&kept){const lift=(kept+lost)/kept;for(let tier=0;tier<6;tier++)w[tier]*=keep[tier]<1?keep[tier]:lift;}}
   let pick=ge()*w.reduce((a,b)=>a+b,0);
