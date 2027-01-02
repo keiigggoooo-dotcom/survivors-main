@@ -26,7 +26,7 @@ export const p2p = {
           panel ??= createPanel(entry);
           panel.open();
         } catch (error) {
-          console.warn("[p2p]", error.name);
+          console.warn("[p2p]", error?.name, error?.message, error?.stack || error);
           failed = true;
           label();
         } finally { entry.disabled = false; }
